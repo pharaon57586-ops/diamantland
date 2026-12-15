@@ -2184,6 +2184,9 @@ function toggleAdminInvisible(){
    bouton pour appliquer (marque la ligne comme faite, aucun vrai changement
    de serveur). Inaccessible aux autres rôles. */
 var SITE_UPDATES = [
+  {id:"envoi-fichiers-salons", title:"15 décembre 2026 — Photos, musique et clips du téléphone : envoi RÉEL dans les salons",
+   desc:"C'est branché pour de vrai : dans les salons, les photos (8 Mo maximum), la musique (12 Mo maximum) et les clips vidéo pris sur ton téléphone (40 Mo maximum) s'envoient vraiment au serveur, et tout le monde dans le salon les voit, peut les écouter ou les regarder. Pour un clip du téléphone : appuie sur le bouton 🎬 YouTube du salon, puis sur « 📱 Ou choisir un clip de mon téléphone ». Les clips YouTube par lien marchent comme avant, et les règles ne changent pas : photos et musique dès le diamant blanc.",
+   done:true},
   {id:"clips-youtube-salons", title:"Clips YouTube pour tout le monde dans les salons",
    desc:"Demande de Roland : dans chaque salon, le bouton 🎬 s'appelle maintenant « YouTube ». Toi et les gens du salon, vous appuyez dessus, vous collez le lien d'un clip YouTube (Partager → Copier le lien sur YouTube), et le clip se joue directement dans les messages du salon, pour tout le monde — plus besoin du Premium pour les clips, et plus de fichier vidéo à envoyer. On peut aussi coller le lien YouTube directement dans la case des messages et appuyer sur ENVOYER : le lecteur du clip s'affiche tout seul. Photos et musique restent dès le diamant blanc.",
    done:true},
@@ -4335,6 +4338,7 @@ function openYouTubeClipSheet(){
     + '<p class="yt-error" id="ytError" role="alert"></p>'
     + '<div class="actions"><button class="btn" type="button" id="ytPostBtn" style="flex:1 1 220px;padding:16px;font-size:1.08rem">🎬 Mettre le clip dans le salon</button>'
     + '<button class="btn ghost" type="button" onclick="closeSheet()">Annuler</button></div>'
+    + '<button class="btn ghost" type="button" id="ytPhoneClipBtn" style="display:block;width:100%;margin-top:12px;padding:15px;font-size:1.05rem">📱 Ou choisir un clip de mon téléphone</button>'
     + '<p style="margin-top:12px">Astuce : tu peux aussi <b style="color:var(--txt)">coller le lien YouTube directement dans la case des messages</b> du salon et appuyer sur ENVOYER : le lecteur du clip s\'affichera tout seul.</p>');
   var input = $("ytLinkInput");
   if(input) setTimeout(function(){ try{ input.focus(); }catch(e){} }, 60);
@@ -4350,6 +4354,13 @@ function openYouTubeClipSheet(){
     ytPostToSalon(found.id);
   });
   if(input) input.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); $("ytPostBtn").click(); } });
+  var phoneBtn = $("ytPhoneClipBtn");
+  if(phoneBtn) phoneBtn.addEventListener("click", function(){
+    closeSheet();
+    var ci = $("salonClipFileInput");
+    if(ci) ci.click();
+    else toast("Reviens dans le salon pour choisir un clip de ton téléphone.");
+  });
 }
 function blancLockedSheet(){
   openSheet('<h2>💎 Photos et musique : dès le diamant blanc</h2>'
@@ -4376,7 +4387,8 @@ function mediaButtonsHTML(scope){
         + '</span></button>';
     }).join("")
     + '<input id="salonPhotoInput" type="file" accept="image/*" hidden aria-label="Choisir une photo à envoyer" onchange="handleMediaFile(this,\'photo\',\'salon\')">'
-    + '<input id="salonMusicInput" type="file" accept="audio/*" hidden aria-label="Choisir une musique à envoyer" onchange="handleMediaFile(this,\'musique\',\'salon\')">';
+    + '<input id="salonMusicInput" type="file" accept="audio/*" hidden aria-label="Choisir une musique à envoyer" onchange="handleMediaFile(this,\'musique\',\'salon\')">'
+    + '<input id="salonClipFileInput" type="file" accept="video/*" hidden aria-label="Choisir un clip vidéo de ton téléphone" onchange="handleMediaFile(this,\'clip\',\'salon\')">';
   }
   var lock = premium ? "" : " locked";
   var pre = premium ? "" : "🔒";
@@ -4427,6 +4439,58 @@ function fmtFileSize(bytes){
   if(bytes < 1024*1024) return Math.round(bytes/1024) + " Ko";
   return (bytes/(1024*1024)).toFixed(1).replace(".", ",") + " Mo";
 }
+/* Le salon ouvert est-il branché au serveur ? Même test « live » que
+   ytPostToSalon (salon connu du serveur + liveRoomId correspondant),
+   plus dlApi, nécessaire pour l'envoi de fichiers. */
+function salonIsLive(){
+  return !!(currentRoom && typeof ROOM_SERVER_IDS !== "undefined" && ROOM_SERVER_IDS[currentRoom.id]
+    && typeof liveRoomId !== "undefined" && liveRoomId === ROOM_SERVER_IDS[currentRoom.id]
+    && typeof dlApi === "function");
+}
+/* ===== 📤 Envoi RÉEL d'un fichier dans un salon branché au serveur =====
+   POST /api/media/upload (jeton Bearer via dlApi) : le serveur stocke le
+   fichier et diffuse un message « media » à tout le salon par le
+   WebSocket ; l'historique du salon le renvoie aussi. dlAppendLiveMessage
+   dédoublonne par id, donc l'appel direct après le succès est sans risque. */
+function dlUploadSalonMedia(file, kind){
+  var type = kind === "photo" ? "photo" : kind === "musique" ? "musique" : "video";
+  var maxMo = kind === "photo" ? 8 : kind === "musique" ? 12 : 40;
+  var quoi = kind === "photo" ? "une photo" : kind === "musique" ? "une musique" : "un clip vidéo";
+  if(file.size > maxMo*1024*1024){
+    toast("Fichier trop gros : " + maxMo + " Mo maximum pour " + quoi + ".");
+    return;
+  }
+  var envoiTxt = kind === "photo" ? "ta photo" : kind === "musique" ? "ta musique" : "ton clip";
+  toast("⏳ Envoi de " + envoiTxt + " dans le salon… (le serveur gratuit peut être lent, patiente un peu)");
+  var reader = new FileReader();
+  reader.onload = function(){
+    var dataUrl = String(reader.result || "");
+    var comma = dataUrl.indexOf(",");
+    var b64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
+    dlApi("POST", "/api/media/upload", {
+      roomId: liveRoomId,
+      type: type,
+      mime: file.type || "",
+      name: file.name || "",
+      data: b64
+    }).then(function(res){
+      if(res.ok && res.data && res.data.ok !== false){
+        toast(kind === "photo" ? "📷 Photo envoyée dans le salon : tout le monde la voit !"
+          : kind === "musique" ? "🎵 Musique envoyée dans le salon : tout le monde peut l'écouter !"
+          : "🎬 Clip envoyé dans le salon : tout le monde peut le regarder !");
+        if(res.data.message && typeof dlAppendLiveMessage === "function") dlAppendLiveMessage(res.data.message);
+      } else if(res.status === 0){
+        toast(dlServerDownMsg());
+      } else {
+        toast((res.data && res.data.erreur) || "Le serveur a refusé cet envoi. Réessaie dans un moment.");
+      }
+    });
+  };
+  reader.onerror = function(){
+    toast("Impossible de lire ce fichier sur ton appareil. Réessaie avec un autre fichier.");
+  };
+  reader.readAsDataURL(file);
+}
 function handleMediaFile(input, kind, scope){
   var file = input.files && input.files[0];
   input.value = "";
@@ -4449,6 +4513,13 @@ function handleMediaFile(input, kind, scope){
     floodState.times = floodState.times.filter(function(t){ return now - t < 10000; });
     if(floodState.times.length >= 5){ registerFlood("plein d'envois trop rapides, tu inondes le tchat"); return; }
     floodState.times.push(now);
+  }
+  /* Salon branché au serveur : envoi RÉEL du fichier (tout le salon le
+     reçoit). Salon non branché (créé par un membre) : on garde l'aperçu
+     local honnête ci-dessous. */
+  if(scope === "salon" && salonIsLive()){
+    dlUploadSalonMedia(file, kind);
+    return;
   }
   var log = $(scope === "salon" ? "chatLog" : "privLog");
   if(!log) return;
@@ -7098,9 +7169,30 @@ function dlMsgHTML(m){
     if(!isNaN(d.getTime()))
       heure = ' <span class="msg-time">' + d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}) + '</span>';
   }
-  var yt = (typeof ytFindInText === "function") ? ytFindInText(m.text) : null;
-  var body = esc(m.text);
-  if(yt) body += '<br>' + ytEmbedHTML(yt.id);
+  var body;
+  if(m.type === "media" && m.url){
+    /* 📷🎵🎬 Fichier réel envoyé dans le salon : le serveur l'a stocké et
+       l'adresse du message est relative → on la préfixe par DL_API.
+       Le texte YouTube ne s'applique pas à ces messages (text vide). */
+    var src = DL_API + m.url;
+    var nom = esc(m.name || "fichier");
+    var taille = (typeof m.size === "number") ? fmtFileSize(m.size) : "";
+    if(m.mediaType === "photo")
+      body = '<img class="msg-media" src="' + src + '" alt="Photo envoyée : ' + nom + '">'
+        + '<span class="media-note">📷 Photo « ' + nom + ' »' + (taille ? ' (' + taille + ')' : '') + '</span>';
+    else if(m.mediaType === "musique")
+      body = '<audio controls src="' + src + '"></audio>'
+        + '<span class="media-note">🎵 Musique « ' + nom + ' »' + (taille ? ' (' + taille + ')' : '') + ' — appuie sur lecture pour l\'écouter.</span>';
+    else if(m.mediaType === "video")
+      body = '<video controls src="' + src + '"></video>'
+        + '<span class="media-note">🎬 Clip « ' + nom + ' »' + (taille ? ' (' + taille + ')' : '') + ' — appuie sur lecture pour le regarder.</span>';
+    else
+      body = '<span class="file-chip">📁 <span>' + nom + '<br><small>' + taille + '</small></span></span>';
+  } else {
+    var yt = (typeof ytFindInText === "function") ? ytFindInText(m.text) : null;
+    body = esc(m.text);
+    if(yt) body += '<br>' + ytEmbedHTML(yt.id);
+  }
   return '<div class="msg' + (mine ? ' mine' : '') + '"><span class="who">'
     + esc(m.pseudo) + ' ' + dlGemHTML(m.diamant, m.role, 16) + heure + '</span>'
     + body + '</div>';
