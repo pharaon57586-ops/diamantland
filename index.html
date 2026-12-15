@@ -35,11 +35,6 @@
   input,select,textarea{font:inherit; color:var(--txt)}
   :focus-visible{outline:3px solid var(--yellow); outline-offset:2px}
   .wrap{max-width:1180px; margin:0 auto; padding:0 16px}
-  .demo-banner{
-    background:linear-gradient(90deg,#713f12,#854d0e); color:#fef9c3;
-    text-align:center; padding:10px 16px; font-size:.92rem; font-weight:600; line-height:1.45;
-  }
-  .demo-banner strong{color:#fff}
   /* ---------- Entrée ---------- */
   #entry{padding:26px 0 60px}
   .brand{text-align:center; margin-bottom:6px}
@@ -127,7 +122,7 @@
   .gem-spark,.hero-spark{transform-box:fill-box;transform-origin:center;animation:gemTwinkle 2.8s ease-in-out infinite}
   @keyframes gemTwinkle{0%,100%{opacity:.18;transform:scale(.55) rotate(0deg)}50%{opacity:1;transform:scale(1.18) rotate(22deg)}}
   .brand-gem{position:relative;display:flex;justify-content:center;margin:0 auto 2px;animation:gemFloat 4.5s ease-in-out infinite}
-  .brand-gem::before{content:"";position:absolute;inset:-38px 0;max-width:520px;margin:0 auto;background:radial-gradient(ellipse at center,rgba(103,232,249,.42),rgba(59,130,246,.18) 45%,transparent 70%);filter:blur(10px);z-index:-1}
+  .brand-gem::before{content:"";position:absolute;inset:-38px 0;max-width:520px;margin:0 auto;background:radial-gradient(ellipse at center,rgba(103,232,249,.42),rgba(59,130,246,.18) 45%,transparent 70%);filter:blur(10px);z-index:-1;pointer-events:none}
   @keyframes gemFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   .diamond-entry{isolation:isolate}
   .diamond-entry::before{content:"";position:absolute;inset:-46px 0;background:radial-gradient(ellipse at 50% 38%,rgba(56,189,248,.45),rgba(37,99,235,.22) 48%,rgba(250,204,21,.10) 68%,transparent 78%);filter:blur(18px);z-index:-1;pointer-events:none}
@@ -141,8 +136,17 @@
   header.top{
     position:sticky; top:0; z-index:40; backdrop-filter:blur(12px);
     background:rgba(6,10,28,.88); border-bottom:1px solid var(--line);
+    isolation:isolate;
   }
-  .top-in{display:flex; align-items:center; gap:12px; padding:10px 0}
+  /* Décorations de l'en-tête (halos, SVG, voiles) : jamais cliquables,
+     elles ne doivent pas recouvrir les boutons du site connecté. */
+  header.top::before, header.top::after{pointer-events:none}
+  header.top svg, header.top .gem{pointer-events:none}
+  .top-in{display:flex; align-items:center; gap:12px; padding:10px 0; position:relative; z-index:2}
+  /* Boutons de l'en-tête (fiche, Quitter…) : toujours au-dessus, toujours cliquables au doigt. */
+  header.top button{position:relative; z-index:10; pointer-events:auto}
+  .quit{position:relative; z-index:10}
+  .me-chip{position:relative; z-index:10}
   .logo{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:1.3rem; display:flex; align-items:center; gap:8px}
   .logo span{background:linear-gradient(92deg,#fff,var(--cyan) 60%,var(--yellow));-webkit-background-clip:text;background-clip:text;color:transparent}
   .points{margin-left:auto; display:flex; align-items:center; gap:7px; background:var(--panel);
@@ -776,7 +780,8 @@
     .diamond-form{padding:23% 14% 30%}
     .entry-roles{grid-template-columns:1fr}
     .me-chip .me-name{display:none}
-    .quit{display:none}
+    .top-in{gap:8px}
+    .quit{display:block; padding:5px 10px; font-size:.88rem}
     .logo{font-size:1.05rem}
     .points{padding:5px 9px}
     .me-chip{padding:4px 9px 4px 4px}
@@ -797,7 +802,6 @@
   .adult-rooms .room-card{border-color:rgba(251,113,133,.75);
     background:linear-gradient(160deg,rgba(127,29,29,.5),rgba(16,24,61,.96) 58%)}
   .tag.adult{color:#fecaca;border-color:rgba(251,113,133,.8);background:rgba(127,29,29,.55)}
-  body.salon-open .demo-banner{display:none}
   body.salon-open main{max-width:1280px;padding:10px clamp(10px,2.5vw,28px)
     calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   #view-salon-page{font-size:1rem}
@@ -958,11 +962,6 @@
 </style>
 </head>
 <body>
-<div class="demo-banner"><strong>Première version de démonstration de DiamantLand.</strong>
-  Aucune vraie personne n'est connectée ici : les profils affichés sont des <strong>exemples de la démo</strong>.
-  Sur le vrai DiamantLand : <strong>que des vraies personnes, zéro robot</strong>.
-  Les vraies conversations, le vrai micro dans les salons (uniquement clash et karaoké), l'appel privé Premium caméra/micro accepté par la personne en face, et les vrais paiements arriveront à l'étape suivante.</div>
-
 <!-- ================= ENTRÉE ================= -->
 <section id="entry">
   <div class="wrap">
@@ -1130,18 +1129,18 @@
       <input id="entryImageInput" type="file" accept="image/*" hidden aria-label="Choisir une image d'avatar depuis mon téléphone" onchange="handleAvatarPhoto(this,'entry','image')">
       <p class="avatar-drawn-label">Ou choisis une personne dessinée proposée :</p>
       <div class="avatar-picker" id="entryAvatarGrid" role="group" aria-label="Personnes dessinées proposées comme avatar"></div>
-      <p class="avatar-note">Tu pourras <b style="color:var(--txt)">changer d'avatar quand tu veux</b> depuis ta fiche. Dans cette démo, ta photo ou ton image reste sur ton téléphone : <b style="color:var(--txt)">lecture locale seulement, aucun envoi réel</b>.</p>
+      <p class="avatar-note">Tu pourras <b style="color:var(--txt)">changer d'avatar quand tu veux</b> depuis ta fiche. Ta photo ou ton image reste sur ton téléphone : <b style="color:var(--txt)">elle s'affiche sur ton appareil</b>.</p>
     </section>
 
     <div class="charte">
       <h2>Charte de DiamantLand — à accepter avant d'entrer</h2>
       <ul>
-        <li><b>🔞 18 ans et plus uniquement, aucun mineur :</b> DiamantLand est réservé aux <b>adultes de 18 ans et plus</b>. Si tu as <b>moins de 18 ans, tu ne peux pas entrer</b> sur le site. Dans cette démo, le contrôle d'âge est <b>simulé</b> (âge déclaré à l'entrée et case « je certifie avoir 18 ans ou plus ») ; sur le vrai DiamantLand, la <b>vraie vérification d'âge</b> se fera par le serveur à l'inscription. Les <b>photos un peu osées sont interdites dans les salons normaux</b> : elles ne sont permises que dans les <b>salons spéciaux adultes séparés, en Premium uniquement</b>, entre adultes consentants, avec avertissement 18+ avant d'entrer et entrée volontaire. Là-bas : <b>seulement des photos de soi, avec accord ; jamais de mineurs ; jamais la photo de quelqu'un d'autre sans son accord</b> ; on peut signaler et bloquer, et les modérateurs et l'admin peuvent entrer et bannir. Aucune photo osée d'exemple dans cette démo.</li>
-        <li><b>Que des vraies personnes, pas de robots :</b> les robots, faux comptes et programmes qui parlent à la place d'une personne sont interdits sur DiamantLand. À l'inscription du vrai site, une <b>vérification anti-robot</b> confirmera que tu es une vraie personne.</li>
+        <li><b>🔞 18 ans et plus uniquement, aucun mineur :</b> DiamantLand est réservé aux <b>adultes de 18 ans et plus</b>. Si tu as <b>moins de 18 ans, tu ne peux pas entrer</b> sur le site. Le contrôle d'âge se fait à l'inscription, par le serveur (âge déclaré à l'entrée et case « je certifie avoir 18 ans ou plus »). Les <b>photos un peu osées sont interdites dans les salons normaux</b> : elles ne sont permises que dans les <b>salons spéciaux adultes séparés, en Premium uniquement</b>, entre adultes consentants, avec avertissement 18+ avant d'entrer et entrée volontaire. Là-bas : <b>seulement des photos de soi, avec accord ; jamais de mineurs ; jamais la photo de quelqu'un d'autre sans son accord</b> ; on peut signaler et bloquer, et les modérateurs et l'admin peuvent entrer et bannir. Aucune photo osée n'est affichée ici.</li>
+        <li><b>Que des vraies personnes, pas de robots :</b> les robots, faux comptes et programmes qui parlent à la place d'une personne sont interdits sur DiamantLand. À l'inscription, une <b>vérification anti-robot</b> confirmera que tu es une vraie personne.</li>
         <li><b>Respect :</b> on parle poliment, sans insultes ni propos haineux.</li>
         <li><b>Anti-harcèlement :</b> le harcèlement est interdit. Chaque fiche a un bouton d'alerte qui prévient immédiatement les modérateurs et l'admin.</li>
         <li><b>🌊 Anti-flood :</b> le <b>flood</b> est interdit — envoyer plein de messages répétés ou trop rapides pour inonder le tchat (par exemple 6 messages en 10 secondes, ou 3 fois le même message). La <b>protection anti-flood</b> détecte le flood dans chaque salon : <b>1) avertissement, 2) mute</b> (tchat coupé), <b>3) ban automatique par les modérateurs</b>, signalé tout de suite aux modérateurs et à rdassh. En cas de récidive, ban plus long, jusqu'au <b>ban à vie</b> par les modérateurs de confiance et l'admin.</li>
-        <li><b>💶 Amende pour revenir après un ban :</b> si une personne bannie veut revenir dans DiamantLand, elle paie une amende selon le délit, par <b>PayPal sur le compte de Roland (l'admin rdassh)</b> : <b>ban de 3 heures = 5 € pour revenir tout de suite</b> sans attendre la fin des 3 heures ; <b>petit délit = 25 €</b> ; <b>grand délit = 50 €</b>. Ce sont les modérateurs et l'admin qui décident si c'est un petit ou un grand délit. Dans cette démo, aucun vrai paiement.</li>
+        <li><b>💶 Amende pour revenir après un ban :</b> si une personne bannie veut revenir dans DiamantLand, elle paie une amende selon le délit, par <b>PayPal sur le compte de Roland (l'admin rdassh)</b> : <b>ban de 3 heures = 5 € pour revenir tout de suite</b> sans attendre la fin des 3 heures ; <b>petit délit = 25 €</b> ; <b>grand délit = 50 €</b>. Ce sont les modérateurs et l'admin qui décident si c'est un petit ou un grand délit.</li>
         <li><b>Modération :</b> les modérateurs peuvent couper le micro (mute) et bannir 3 heures ou plus ; les modérateurs de confiance peuvent bannir à vie. <b>Une personne bannie porte un badge rouge « BANNI » visible uniquement par rdassh, les modérateurs et les modérateurs de confiance</b> — ni elle ni les membres ordinaires ne le voient. <b>Le ban suit son compte</b> : même si elle change de pseudo, l'équipe la reconnaît toujours, avec l'ancien et le nouveau pseudo, jusqu'à la fin du ban ou jusqu'à ce qu'une personne autorisée le retire. <b>Tous les modérateurs et l'admin rdassh peuvent rentrer dans tous les salons, privés et publics</b> (y compris les salons créés par les gens et les salons Premium), pour surveiller et modérer.</li>
         <li><b>👑 Premium payant :</b> les Premium sont <b>payants</b>, par PayPal sur le compte de l'admin rdassh. <b>Premium 5 € = donner le micro à 2 personnes</b> ; <b>Premium 10 € = donner le micro à 3 personnes</b> ; <b>Premium 25 € = donner le micro à 4 personnes, plus la caméra</b> pour elles. <b>Tous les Premium peuvent bannir de LEUR salon les gens qui se comportent mal</b> — mais <b>jamais les modérateurs, les modérateurs de confiance ni l'admin rdassh : eux, les Premium ne peuvent pas les bannir</b>. Le <b>Premium 25 €</b> peut en plus mettre les gens en <b>mute 30 secondes ou 3 minutes</b> dans son salon. <b>Tous les Premium peuvent envoyer des photos et de la musique dans les salons et en conversation privée</b> : on appuie sur le <b>pseudo</b> d'une personne, on arrive sur sa <b>fiche</b>, puis on appuie sur <b>« Tchatter en privé »</b> pour lui écrire, lui envoyer des <b>fichiers, des photos et de la musique</b>, et lui proposer un <b>appel avec caméra, ou sans caméra avec seulement le micro</b> — la personne en face doit <b>accepter</b> avant l'appel, et elle peut refuser, bloquer ou signaler. Tout est écrit dans le journal de modération, et les modérateurs et l'admin peuvent lever ces sanctions.</li>
         <li><b>🚪 10 salons publics et 10 salons privés :</b> DiamantLand a <b>10 salons publics</b> (tout le monde peut entrer tout de suite) et <b>10 salons privés</b>. <b>⏳ Pour rentrer dans un salon privé, il faut d'abord rester 1 heure sur le site</b> ; ensuite, on envoie une <b>demande d'entrée</b> et le <b>propriétaire accepte ou refuse</b> qui il veut. Quand tu crées ton propre salon, tu choisis aussi <b>public</b> ou <b>privé</b>. <b>Les modérateurs, les modérateurs de confiance et l'admin rdassh peuvent toujours entrer partout, sans attendre</b>, même dans les salons privés, pour surveiller et modérer. <b>En plus des 10 + 10, le salon privé des réunions de l'équipe est réservé uniquement à rdassh authentifié, aux modérateurs et aux modérateurs de confiance</b> : ni les membres, ni les Premium, ni quelqu'un qui tape le pseudo rdassh ne peuvent y entrer.</li>
@@ -1155,11 +1154,11 @@
       </label>
       <label class="accept" for="acceptAdult" style="margin-top:10px">
         <input type="checkbox" id="acceptAdult">
-        <span>🔞 <b>Je certifie avoir 18 ans ou plus.</b> DiamantLand est réservé aux adultes : aucun mineur sur le site. Dans cette démo, ce contrôle d'âge est simulé ; sur le vrai site, la vraie vérification d'âge se fera par le serveur.</span>
+        <span>🔞 <b>Je certifie avoir 18 ans ou plus.</b> DiamantLand est réservé aux adultes : aucun mineur sur le site. Le contrôle d'âge se fait par le serveur à l'inscription.</span>
       </label>
       <label class="accept" for="acceptHuman" style="margin-top:10px">
         <input type="checkbox" id="acceptHuman">
-        <span><b>Je suis une vraie personne, pas un robot.</b> Dans cette démo, c'est une simple case à cocher ; sur le vrai site, une vérification anti-robot aura lieu à l'inscription.</span>
+        <span><b>Je suis une vraie personne, pas un robot.</b> Une vérification anti-robot a lieu à l'inscription.</span>
       </label>
       <button class="enter-btn" id="enterBtn" disabled>Entrer dans DiamantLand</button>
       <p class="form-error" id="entryError" role="alert"></p>
@@ -1167,11 +1166,11 @@
 
     <section class="security-entry" aria-label="Sécurité DiamantLand">
       <h2>🔒 Sécurité DiamantLand</h2>
-      <p>On ne peut pas promettre « zéro piratage à 100 % » — aucun site honnête ne peut le garantir. Alors DiamantLand met <b style="color:var(--txt)">toutes les protections</b> pour que le site soit le plus sûr possible. Dans cette démo, c'est une simulation : <b style="color:var(--txt)">aucune vraie donnée sensible</b> n'est demandée ni gardée.</p>
+      <p>On ne peut pas promettre « zéro piratage à 100 % » — aucun site honnête ne peut le garantir. Alors DiamantLand met <b style="color:var(--txt)">toutes les protections</b> pour que le site soit le plus sûr possible.</p>
       <div class="powers">
         <div class="card power"><h3>👑 Entrée admin rdassh</h3><p>Empreinte / visage du téléphone de Roland, plus mot de passe secret et code de secours envoyé sur son téléphone. Personne d'autre ne peut rentrer en admin — <b style="color:var(--txt)">même en prenant le pseudo rdassh</b> : ce pseudo est réservé et bloqué pour tout le monde d'autre, et il ne donne aucun pouvoir à lui tout seul.</p></div>
         <div class="card power"><h3>🛡 Double sécurité modérateurs</h3><p>Mot de passe + code sur le téléphone pour les modérateurs, et bouton à code pour les modérateurs de confiance au saphir jaune.</p></div>
-        <div class="card power"><h3>🌊 Anti-flood + 🤖 anti-robot</h3><p>Le flood est détecté et banni automatiquement par les modérateurs. Que des vraies personnes : vérification anti-robot à l'inscription du vrai site.</p></div>
+        <div class="card power"><h3>🌊 Anti-flood + 🤖 anti-robot</h3><p>Le flood est détecté et banni automatiquement par les modérateurs. Que des vraies personnes : vérification anti-robot à l'inscription.</p></div>
         <div class="card power"><h3>⚠ Alertes + 📜 journal</h3><p>Alertes harcèlement immédiates chez les modérateurs et rdassh, et journal de toutes les actions des modérateurs et de l'admin.</p></div>
         <div class="card power"><h3>💾 Sauvegardes + 🔄 mises à jour</h3><p>Sauvegardes régulières du site et mises à jour de sécurité, avec connexion sécurisée <b style="color:var(--txt)">HTTPS</b> (le petit cadenas).</p></div>
         <div class="card power"><h3>💳 PayPal officiel uniquement</h3><p>Paiements uniquement par PayPal officiel, sur le compte de Roland : aucune adresse affichée, aucune carte bancaire stockée sur DiamantLand.</p></div>
@@ -1223,7 +1222,7 @@
     <section class="view active" id="view-salons" aria-label="Salons">
       <div id="roomsHome">
         <h2 class="page">Les salons : 10 publics, 10 privés</h2>
-        <p class="lede"><b style="color:var(--txt)">🔞 DiamantLand est réservé aux 18 ans et plus, aucun mineur.</b> <b style="color:var(--txt)">10 salons publics et 10 salons privés</b>, plus le <b style="color:var(--txt)">salon des réunions de l'équipe</b> et des <b style="color:var(--txt)">salons spéciaux adultes séparés, en Premium uniquement</b>. Quand tu rentres dans un salon, la page est <b style="color:var(--txt)">simple</b> : <b style="color:var(--txt)">les messages en haut</b>, <b style="color:var(--txt)">les connectés à côté</b> avec leurs pseudos et diamants, et <b style="color:var(--txt)">en bas la case pour écrire avec le bouton « Envoyer »</b> juste à côté — ton message apparaît dans les messages au-dessus. Juste à côté du bouton « ENVOYER », en petit, les boutons <b style="color:var(--txt)">📷 Photo</b> et <b style="color:var(--txt)">🎵 Musique</b> — pour tout le monde <b style="color:var(--txt)">dès le diamant blanc</b> — et <b style="color:var(--txt)">🎬 Clip</b>, réservé aux Premium. <b style="color:var(--txt)">Aucun bouton d'envoi de dossiers ou de fichiers dans les salons.</b> <b style="color:var(--txt)">🌐 Publics : entrée tout de suite. 🚪 Privés : d'abord rester 1 heure sur le site</b>, puis demande au propriétaire, qui accepte ou refuse. <b style="color:var(--txt)">🔞 Photos un peu osées : uniquement dans les salons spéciaux adultes Premium</b>, entre adultes consentants — interdites dans les salons normaux. <b style="color:var(--txt)">Le micro, c'est uniquement dans le Salon Clash, le Salon Karaoké et les salons micro + caméra des Premium</b> ; ailleurs, on écrit. Les profils affichés sont des <b style="color:var(--txt)">exemples de la démo</b>, pas de vraies personnes connectées : sur le vrai DiamantLand, que des vraies personnes adultes, zéro robot.</p>
+        <p class="lede"><b style="color:var(--txt)">🔞 DiamantLand est réservé aux 18 ans et plus, aucun mineur.</b> <b style="color:var(--txt)">10 salons publics et 10 salons privés</b>, plus le <b style="color:var(--txt)">salon des réunions de l'équipe</b> et des <b style="color:var(--txt)">salons spéciaux adultes séparés, en Premium uniquement</b>. Quand tu rentres dans un salon, la page est <b style="color:var(--txt)">simple</b> : <b style="color:var(--txt)">les messages en haut</b>, <b style="color:var(--txt)">les connectés à côté</b> avec leurs pseudos et diamants, et <b style="color:var(--txt)">en bas la case pour écrire avec le bouton « Envoyer »</b> juste à côté — ton message apparaît dans les messages au-dessus. Juste à côté du bouton « ENVOYER », en petit, les boutons <b style="color:var(--txt)">📷 Photo</b> et <b style="color:var(--txt)">🎵 Musique</b> — pour tout le monde <b style="color:var(--txt)">dès le diamant blanc</b> — et <b style="color:var(--txt)">🎬 Clip</b>, réservé aux Premium. <b style="color:var(--txt)">Aucun bouton d'envoi de dossiers ou de fichiers dans les salons.</b> <b style="color:var(--txt)">🌐 Publics : entrée tout de suite. 🚪 Privés : d'abord rester 1 heure sur le site</b>, puis demande au propriétaire, qui accepte ou refuse. <b style="color:var(--txt)">🔞 Photos un peu osées : uniquement dans les salons spéciaux adultes Premium</b>, entre adultes consentants — interdites dans les salons normaux. <b style="color:var(--txt)">Le micro, c'est uniquement dans le Salon Clash, le Salon Karaoké et les salons micro + caméra des Premium</b> ; ailleurs, on écrit.</p>
 
         <div class="rooms-names" id="roomsNames" aria-label="Les noms des 10 salons publics et des 10 salons privés"></div>
         <div id="privateWaitBanner"></div>
@@ -1239,7 +1238,7 @@
         <div class="grid rooms" id="privateRoomsGrid"></div>
 
         <h3 class="rooms-group-title">🔞 Salons spéciaux adultes <span class="tag adult">18+ · 👑 Premium uniquement · séparés des salons normaux</span></h3>
-        <p class="rooms-group-sub">En plus des 10 publics, des 10 privés et du salon des réunions : des <b style="color:var(--txt)">salons spéciaux adultes séparés, en Premium uniquement</b>, pour les <b style="color:var(--txt)">photos un peu osées entre adultes consentants</b>. <b style="color:var(--txt)">Avertissement 18+ avant d'entrer et entrée volontaire</b> : seulement des photos de soi avec accord, jamais de mineurs, jamais la photo de quelqu'un d'autre sans son accord. On peut signaler et bloquer ; les modérateurs et l'admin peuvent entrer et bannir. <b style="color:var(--txt)">Aucune photo osée d'exemple dans cette démo</b>, et ces photos sont <b style="color:var(--txt)">interdites dans les salons normaux</b>. Même page simple : messages en haut, connectés à côté, écrire / Envoyer et boutons photo / musique en bas.</p>
+        <p class="rooms-group-sub">En plus des 10 publics, des 10 privés et du salon des réunions : des <b style="color:var(--txt)">salons spéciaux adultes séparés, en Premium uniquement</b>, pour les <b style="color:var(--txt)">photos un peu osées entre adultes consentants</b>. <b style="color:var(--txt)">Avertissement 18+ avant d'entrer et entrée volontaire</b> : seulement des photos de soi avec accord, jamais de mineurs, jamais la photo de quelqu'un d'autre sans son accord. On peut signaler et bloquer ; les modérateurs et l'admin peuvent entrer et bannir. <b style="color:var(--txt)">Aucune photo osée n'est affichée ici</b>, et ces photos sont <b style="color:var(--txt)">interdites dans les salons normaux</b>. Même page simple : messages en haut, connectés à côté, écrire / Envoyer et boutons photo / musique en bas.</p>
         <div class="grid rooms adult-rooms" id="adultRoomsGrid"></div>
 
         <h3 class="section-title">Créer ton propre salon <span class="tag priv">💎 Beaucoup de diamants ou Premium</span></h3>
@@ -1269,10 +1268,10 @@
         <div id="scaleSection"></div>
 
         <h3 class="section-title">🛒 Acheter — tout en bas, après les salons</h3>
-        <p class="lede">D'abord les salons, pour discuter et jouer. Tout ce qui est <b style="color:var(--txt)">acheter</b> est ici, <b style="color:var(--txt)">tout en bas de la page, après les salons</b> : boutique de diamants, Premium, dons et cadeaux animés. Paiement PayPal sur le compte de l'admin rdassh sur le vrai site ; dans la démo, aucun vrai paiement.</p>
+        <p class="lede">D'abord les salons, pour discuter et jouer. Tout ce qui est <b style="color:var(--txt)">acheter</b> est ici, <b style="color:var(--txt)">tout en bas de la page, après les salons</b> : boutique de diamants, Premium, dons et cadeaux animés. Paiement PayPal sur le compte de l'admin rdassh ; le paiement depuis le site n'est pas encore branché.</p>
         <div class="grid rooms">
           <article class="card room-card"><h3>💎 Boutique de diamants</h3>
-            <p>Acheter des packs de diamants (prix d'exemple) qui s'ajoutent à ta progression, transparent → blanc → couleurs suivantes.</p>
+            <p>Acheter des packs de diamants qui s'ajoutent à ta progression, transparent → blanc → couleurs suivantes.</p>
             <div class="foot"><span class="inside">PayPal → admin rdassh</span>
             <button class="btn small gold" type="button" onclick="switchView('premium')">Voir la boutique</button></div></article>
           <article class="card room-card"><h3>👑 Premium &amp; identification</h3>
@@ -1340,7 +1339,7 @@
             <h3 id="roomMembersTitle">👥 Connectés dans le salon</h3>
           </button>
           <div class="connected-body">
-            <p class="connected-note">Appuie sur un pseudo pour ouvrir sa fiche. Profils d'exemple de la démo : pas de vraies personnes connectées ici. Sur le vrai DiamantLand, que des vraies personnes adultes (18+), zéro robot.</p>
+            <p class="connected-note">Appuie sur un pseudo pour ouvrir sa fiche. Ici, seules les vraies personnes connectées dans ce salon sont affichées (adultes 18+, zéro robot).</p>
             <div class="connected-list" id="talkPeople" aria-label="Les pseudos connectés dans ce salon et leurs diamants"></div>
             <details>
               <summary>👑 Pouvoirs Premium dans ce salon</summary>
@@ -1357,8 +1356,6 @@
       <p class="lede">Cherche les personnes par pseudo, par ville ou par région, puis <b style="color:var(--txt)">appuie sur le pseudo d'une personne</b> : tu tombes sur <b style="color:var(--txt)">sa fiche</b>, puis tu appuies sur <b style="color:var(--txt)">« Tchatter en privé »</b> (👑 Premium) pour lui écrire en privé, lui envoyer des <b style="color:var(--txt)">fichiers, des photos et de la musique</b>, et lui proposer un <b style="color:var(--txt)">appel caméra ou micro seul</b> qu'elle doit accepter. Offrir un cadeau… ou signaler un harcèlement. <span id="membersCount"></span></p>
       <div class="tap-hint" role="note"><span aria-hidden="true" style="font-size:1.3rem">👑</span>
         <span><b>C'est rdassh, et lui seul, qui fait les modérateurs : 2 à 3 modérateurs par région.</b> Roland : entre en admin rdassh, <b>appuie sur le pseudo</b> de la personne (ici, dans un salon ou dans Modération), puis appuie sur <b>« Mettre en modérateur »</b> sur sa fiche : elle reçoit le <b>diamant bleu</b> tout de suite. Tu peux aussi la mettre <b>modérateur de confiance (saphir jaune)</b> ou lui retirer les pouvoirs, toujours depuis sa fiche. <b>Maximum 3 modérateurs par région.</b></span></div>
-      <div class="example-banner" role="note"><span aria-hidden="true" style="font-size:1.3rem">👥</span>
-        <span><b>Exemples de la démo :</b> ces fiches montrent le modèle (pseudo, ville, âge, diamant à côté du pseudo). Ce ne sont <b>pas de vraies personnes connectées</b>. Sur le vrai DiamantLand : <b>que des vraies personnes, zéro robot</b>, vérification anti-robot à l'inscription.</span></div>
       <div class="filters">
         <input id="searchMember" placeholder="Chercher un pseudo ou une ville…" aria-label="Chercher un pseudo ou une ville">
         <select id="filterRegion" aria-label="Filtrer par région"><option value="">Toutes les régions</option></select>
@@ -1367,7 +1364,7 @@
         </select>
       </div>
       <div class="grid members" id="membersGrid"></div>
-      <h3 class="section-title">Classement des diamants <span class="tag">exemples de la démo</span></h3>
+      <h3 class="section-title">Classement des diamants</h3>
       <div class="card"><ol class="rank-list" id="rankingList"></ol></div>
     </section>
 
@@ -1440,7 +1437,7 @@
       <div id="clashActivity">
       <h3 class="salon-section" style="margin-top:0">🎤 Le jeu du salon clash — 30 secondes, 5 micros</h3>
       <div class="card">
-        <p style="margin-top:0;color:var(--muted);line-height:1.55">Cinq micros, chacun parle 30 secondes à son tour. Le public applaudit : celui qui reçoit le plus d'applaudissements gagne des points diamants. Dans cette démo, les 4 autres micros sont des <b style="color:var(--txt)">exemples</b> (pas de vraies personnes, aucun robot qui parle) : sur le vrai site, ce seront de vraies personnes.</p>
+        <p style="margin-top:0;color:var(--muted);line-height:1.55">Cinq micros, chacun parle 30 secondes à son tour. Le public applaudit : celui qui reçoit le plus d'applaudissements gagne des points diamants.</p>
         <div class="clash-mics" id="clashMics"></div>
         <div class="clash-timer" id="clashTimer">0:30</div>
         <p id="clashStatus" style="text-align:center;color:var(--muted);min-height:1.5em"></p>
@@ -1461,7 +1458,7 @@
         <div class="karaoke-songs" id="karaokeSongs" role="group" aria-label="Choix de chansons du karaoké"></div>
         <div class="lyrics" id="karaokeLyrics" aria-live="polite"></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn" id="karaokeSingBtn" type="button" aria-pressed="false">🎤 Prendre le micro pour chanter (simulation)</button>
+          <button class="btn" id="karaokeSingBtn" type="button" aria-pressed="false">🎤 Prendre le micro : la musique se lance !</button>
           <button class="btn gold" id="karaokeDoneBtn" type="button" disabled>J'ai fini de chanter (+20 points)</button>
         </div>
         <p id="karaokeStatus" style="color:var(--muted);line-height:1.55;margin:14px 0 0"></p>
@@ -1473,9 +1470,9 @@
     <!-- ===== PREMIUM ===== -->
     <section class="view" id="view-premium" aria-label="Premium, dons et cadeaux">
       <h2 class="page">Premium, dons &amp; cadeaux</h2>
-      <p class="lede"><b style="color:var(--yellow)">Les Premium sont payants : 5 €, 10 € ou 25 €</b>, par <b>PayPal</b> sur le <b>compte PayPal de l'admin rdassh</b>, comme tous les paiements de DiamantLand (identification, boutique de diamants, dons, cadeaux animés). Dans cette première version de démonstration, aucun vrai paiement n'est possible ni demandé : tu peux activer un Premium en démo pour essayer ses pouvoirs.</p>
+      <p class="lede"><b style="color:var(--yellow)">Les Premium sont payants : 5 €, 10 € ou 25 €</b>, par <b>PayPal</b> sur le <b>compte PayPal de l'admin rdassh</b>, comme tous les paiements de DiamantLand (identification, boutique de diamants, dons, cadeaux animés). Le paiement depuis le site n'est pas encore branché : aucun argent ne part d'ici pour le moment.</p>
       <div class="example-banner" role="note"><span aria-hidden="true" style="font-size:1.3rem">💳</span>
-        <span><b>Premium payant — 5 € / 10 € / 25 € — paiements PayPal → compte de l'admin rdassh.</b> Son adresse e-mail PayPal n'est <b>pas affichée ici</b>. Le branchement réel PayPal, avec son compte, se fera à l'étape du vrai site. Ici, c'est une démo : <b>aucun argent ne part</b>, mais les prix et les pouvoirs ci-dessous sont ceux choisis par rdassh.</span></div>
+        <span><b>Premium payant — 5 € / 10 € / 25 € — paiements PayPal → compte de l'admin rdassh.</b> Son adresse e-mail PayPal n'est <b>pas affichée ici</b>. Le paiement depuis le site n'est <b>pas encore branché</b> : les prix et les pouvoirs ci-dessous sont ceux choisis par rdassh.</span></div>
       <p id="premiumTierState" role="status" style="color:var(--muted);line-height:1.6;margin:0 0 14px"></p>
       <div class="grid plans" id="premiumPlans">
         <div class="card plan" data-tier-card="5">
@@ -1492,7 +1489,7 @@
             <li>Garde tes diamants et ta couleur d'une visite à l'autre</li>
             <li>Badge Premium 5 € sur ta fiche</li>
           </ul>
-          <p class="price">Premium payant : 5 € — paiement PayPal sur le compte de l'admin rdassh (démo : aucun vrai paiement)</p>
+          <p class="price">Premium payant : 5 € — paiement PayPal sur le compte de l'admin rdassh (paiement depuis le site pas encore branché)</p>
           <button class="btn gold" type="button" data-premium-tier="5">Prendre Premium 5 € (PayPal)</button>
         </div>
         <div class="card plan" data-tier-card="10">
@@ -1509,7 +1506,7 @@
             <li>Garde tes diamants et ta couleur d'une visite à l'autre</li>
             <li>Badge Premium 10 € sur ta fiche</li>
           </ul>
-          <p class="price">Premium payant : 10 € — paiement PayPal sur le compte de l'admin rdassh (démo : aucun vrai paiement)</p>
+          <p class="price">Premium payant : 10 € — paiement PayPal sur le compte de l'admin rdassh (paiement depuis le site pas encore branché)</p>
           <button class="btn gold" type="button" data-premium-tier="10">Prendre Premium 10 € (PayPal)</button>
         </div>
         <div class="card plan featured" data-tier-card="25">
@@ -1525,7 +1522,7 @@
             <li><b style="color:var(--txt)">Pouvoir de mettre en mute 30 secondes ou 3 minutes</b> dans ton salon</li>
             <li>Crée ton propre salon tout de suite, privé ou public, garde tes diamants, badge Premium 25 €</li>
           </ul>
-          <p class="price">Premium payant : 25 € — paiement PayPal sur le compte de l'admin rdassh (démo : aucun vrai paiement)</p>
+          <p class="price">Premium payant : 25 € — paiement PayPal sur le compte de l'admin rdassh (paiement depuis le site pas encore branché)</p>
           <button class="btn gold" type="button" data-premium-tier="25">Prendre Premium 25 € (PayPal)</button>
         </div>
       </div>
@@ -1538,7 +1535,7 @@
             <li>L'admin valide ton entrée</li>
             <li>Ton pseudo et tes diamants sont réservés</li>
           </ul>
-          <p class="price">Prix à définir par rdassh — paiement PayPal sur le compte de l'admin rdassh (démo : aucun vrai paiement)</p>
+          <p class="price">Prix à définir par rdassh — paiement PayPal sur le compte de l'admin rdassh (paiement depuis le site pas encore branché)</p>
           <button class="btn gold" type="button" data-pay="Identification 1 mois par téléphone">S'identifier 1 mois (PayPal)</button>
         </div>
         <div class="card plan">
@@ -1548,22 +1545,22 @@
             <li>Le don arrive sur sa fiche, en public</li>
             <li>Paiement PayPal, montant libre, sur le compte de l'admin rdassh</li>
           </ul>
-          <p class="price">Montant libre — paiement PayPal sur le compte de l'admin rdassh (démo : aucun vrai paiement)</p>
+          <p class="price">Montant libre — paiement PayPal sur le compte de l'admin rdassh (paiement depuis le site pas encore branché)</p>
           <button class="btn gold" type="button" id="donateBtn">Faire un don à un modérateur</button>
         </div>
       </div>
 
       <h3 class="section-title">🛒 Boutique DiamantLand — acheter tes diamants</h3>
-      <p class="lede">En plus de les <b>gagner en restant des heures</b>, tu pourras <b>acheter tes diamants</b> en packs. Les diamants achetés <b>s'ajoutent à ta progression</b> : chaque diamant compte pour ta couleur en cours, et <b>dès que tu en as 3 de la même couleur, ils se transforment en la couleur suivante</b> — <b>transparent → blanc → nacré → …</b> sur plus de 20 couleurs. Paiement <b>PayPal sur le compte de l'admin rdassh</b> sur le vrai site ; ici, prix d'exemple de la démo, <b>aucun vrai paiement</b> et adresse e-mail non affichée.</p>
+      <p class="lede">En plus de les <b>gagner en restant des heures</b>, tu pourras <b>acheter tes diamants</b> en packs. Les diamants achetés <b>s'ajoutent à ta progression</b> : chaque diamant compte pour ta couleur en cours, et <b>dès que tu en as 3 de la même couleur, ils se transforment en la couleur suivante</b> — <b>transparent → blanc → nacré → …</b> sur plus de 20 couleurs. Paiement <b>PayPal sur le compte de l'admin rdassh</b> ; le paiement depuis le site n'est pas encore branché, et l'adresse e-mail n'est pas affichée.</p>
       <p id="shopState" style="color:var(--muted);line-height:1.6;margin:0 0 14px">Entre dans DiamantLand pour voir ton diamant actuel : les diamants achetés s'ajouteront à ta progression, couleur après couleur.</p>
       <div class="grid shop-grid" id="shopGrid"></div>
 
       <h3 class="section-title">Cadeaux animés à envoyer</h3>
-      <p class="lede">Choisis un cadeau : dans la démo, il tombe en animation sur l'écran, gratuitement. Sur le vrai site, le cadeau animé sera payé par <b>PayPal sur le compte de l'admin rdassh</b> (adresse non affichée ici, branchement réel à l'étape du vrai site).</p>
+      <p class="lede">Choisis un cadeau animé à envoyer. Le cadeau se paie par <b>PayPal sur le compte de l'admin rdassh</b> (adresse non affichée ici) ; le paiement depuis le site n'est pas encore branché.</p>
       <div class="grid gifts" id="giftsGrid"></div>
 
       <h3 class="section-title">✨ Boutique des ornements de diamant</h3>
-      <p class="lede">Achète un <b style="color:var(--txt)">petit dessin décoratif</b> qui s'affiche <b style="color:var(--txt)">au-dessus de ton diamant</b>, à côté de ton pseudo dans les salons et sur ta fiche. Pour les filles : <b style="color:var(--txt)">une rose, un cœur, un arc-en-ciel</b>… Pour les garçons : <b style="color:var(--txt)">un petit trèfle, un carreau</b> et d'autres petits dessins marrants. Paiement <b>PayPal sur le compte de l'admin rdassh</b> sur le vrai site ; ici, démo sans vrai paiement.</p>
+      <p class="lede">Achète un <b style="color:var(--txt)">petit dessin décoratif</b> qui s'affiche <b style="color:var(--txt)">au-dessus de ton diamant</b>, à côté de ton pseudo dans les salons et sur ta fiche. Pour les filles : <b style="color:var(--txt)">une rose, un cœur, un arc-en-ciel</b>… Pour les garçons : <b style="color:var(--txt)">un petit trèfle, un carreau</b> et d'autres petits dessins marrants. Paiement <b>PayPal sur le compte de l'admin rdassh</b> ; le paiement depuis le site n'est pas encore branché.</p>
       <div id="ornamentsGrid"></div>
     </section>
 
@@ -1571,14 +1568,12 @@
     <section class="view" id="view-moderation" aria-label="Panneau de modération et admin">
       <h2 class="page">Modération &amp; espace de rdassh</h2>
       <p class="lede">L'admin <b>rdassh</b>, fondateur de DiamantLand, donne les pouvoirs : <b style="color:var(--txt)">c'est lui qui met les gens en modérateur, en appuyant sur leur pseudo</b>, avec <b style="color:var(--txt)">2 à 3 modérateurs par région</b>. <b style="color:var(--txt)">Tous les modérateurs et rdassh peuvent rentrer dans tous les salons, privés et publics</b> (salons créés par les gens et salons Premium compris), pour surveiller et modérer. Les modérateurs au diamant bleu peuvent mute et bannir 3 heures ou plus. Les modérateurs de confiance au saphir jaune peuvent en plus être invisibles, utiliser leur bouton à code et bannir à vie.</p>
-      <div class="example-banner" role="note"><span aria-hidden="true" style="font-size:1.3rem">👥</span>
-        <span><b>Exemples de la démo :</b> les membres ci-dessous sont des profils d'exemple, pas de vraies personnes connectées. Sur le vrai DiamantLand : <b>que des vraies personnes, zéro robot</b>.</span></div>
-      <p style="color:var(--muted);margin:0 0 10px"><b style="color:var(--txt)">Aperçu démo :</b> regarde le panneau avec les yeux de chaque rôle.</p>
+      <p style="color:var(--muted);margin:0 0 10px">Le panneau affiche les pouvoirs de <b style="color:var(--txt)">ton compte, confirmés par le serveur</b>.</p>
       <div class="role-switch" id="roleSwitch" role="group" aria-label="Choisir le rôle à prévisualiser"></div>
       <div id="passkeyPanel"></div>
       <h3 class="section-title">🛡 Salon des réunions de l'équipe <span class="tag priv">rdassh + modérateurs + confiance seulement</span></h3>
       <div class="card" style="margin-bottom:18px">
-        <p style="margin-top:0;color:var(--muted);line-height:1.6">En plus des 10 salons publics et des 10 salons privés, <b style="color:var(--txt)">le salon privé des réunions</b> est réservé uniquement à <b style="color:var(--txt)">l'admin rdassh authentifié, aux modérateurs (diamant bleu) et aux modérateurs de confiance (saphir jaune)</b>, pour les réunions de l'équipe. <b style="color:var(--txt)">Personne d'autre ne peut y entrer</b> : ni les membres ordinaires, ni les Premium, ni quelqu'un qui tape simplement le pseudo rdassh — et l'aperçu démo ci-dessus ne donne pas l'entrée, seul le vrai rôle connecté compte. Il a <b style="color:var(--txt)">sa page simple</b>, comme les autres salons : messages en haut, connectés à côté, Envoyer en bas.</p>
+        <p style="margin-top:0;color:var(--muted);line-height:1.6">En plus des 10 salons publics et des 10 salons privés, <b style="color:var(--txt)">le salon privé des réunions</b> est réservé uniquement à <b style="color:var(--txt)">l'admin rdassh authentifié, aux modérateurs (diamant bleu) et aux modérateurs de confiance (saphir jaune)</b>, pour les réunions de l'équipe. <b style="color:var(--txt)">Personne d'autre ne peut y entrer</b> : ni les membres ordinaires, ni les Premium, ni quelqu'un qui tape simplement le pseudo rdassh : seul le vrai rôle connecté compte. Il a <b style="color:var(--txt)">sa page simple</b>, comme les autres salons : messages en haut, connectés à côté, Envoyer en bas.</p>
         <button class="btn gold" type="button" onclick="enterRoom('reunions-equipe')">🛡 Entrer dans le salon des réunions de l'équipe</button>
       </div>
       <div class="powers" id="powersGrid"></div>
@@ -1601,7 +1596,7 @@
 
       <h3 class="section-title">💶 Amendes pour revenir après un ban</h3>
       <div class="card">
-        <p style="margin-top:0;color:var(--muted);line-height:1.6">Si une personne bannie veut revenir dans DiamantLand, elle paie une amende selon le délit, par <b style="color:var(--txt)">PayPal sur le compte de Roland (l'admin rdassh)</b>. Ce sont <b style="color:var(--txt)">les modérateurs et l'admin qui choisissent</b> si c'est un petit ou un grand délit. Dans cette démo, <b style="color:var(--txt)">aucun vrai paiement</b> et aucune adresse PayPal affichée.</p>
+        <p style="margin-top:0;color:var(--muted);line-height:1.6">Si une personne bannie veut revenir dans DiamantLand, elle paie une amende selon le délit, par <b style="color:var(--txt)">PayPal sur le compte de Roland (l'admin rdassh)</b>. Ce sont <b style="color:var(--txt)">les modérateurs et l'admin qui choisissent</b> si c'est un petit ou un grand délit. Le paiement des amendes depuis le site n'est pas encore branché, et aucune adresse PayPal n'est affichée.</p>
         <div class="powers" style="margin-bottom:6px">
           <div class="card power"><h3>⏰ Ban 3 heures</h3><p><span class="fine-amount">5 €</span><br>Pour revenir <b style="color:var(--txt)">tout de suite</b>, sans attendre la fin des 3 heures.</p></div>
           <div class="card power"><h3>🟡 Petit délit</h3><p><span class="fine-amount">25 €</span><br>Amende pour revenir après un ban pour petit délit, décidé par les modérateurs / l'admin.</p></div>
@@ -1622,12 +1617,12 @@
 
       <h3 class="section-title">🔒 Sécurité DiamantLand</h3>
       <div class="card">
-        <p style="margin-top:0;color:var(--muted);line-height:1.6">On ne peut pas promettre « zéro piratage à 100 % » — aucun site honnête ne peut le garantir. Alors on met <b style="color:var(--txt)">toutes les protections</b> : le site sera le plus sûr possible, et si un problème arrive, on le voit vite et on répare. Dans cette démo, simulation seulement : <b style="color:var(--txt)">aucune vraie donnée sensible</b>.</p>
+        <p style="margin-top:0;color:var(--muted);line-height:1.6">On ne peut pas promettre « zéro piratage à 100 % » — aucun site honnête ne peut le garantir. Alors on met <b style="color:var(--txt)">toutes les protections</b> : le site sera le plus sûr possible, et si un problème arrive, on le voit vite et on répare.</p>
         <div class="powers" style="margin-bottom:6px">
           <div class="card power"><h3>👑 Entrée admin rdassh</h3><p>Empreinte / visage du téléphone de Roland, plus mot de passe secret et code de secours sur son téléphone. Le site ne reçoit jamais son empreinte ni son visage.</p></div>
           <div class="card power"><h3>🛡 Double sécurité modérateurs</h3><p>Mot de passe + code téléphone pour les modérateurs ; bouton à code pour les modérateurs de confiance au saphir jaune.</p></div>
           <div class="card power"><h3>🌊 Anti-flood</h3><p>Détection automatique du flood dans chaque salon : avertissement, mute, ban automatique par les modérateurs.</p></div>
-          <div class="card power"><h3>🤖 Anti-robot</h3><p>Que des vraies personnes, zéro robot : vérification anti-robot à l'inscription du vrai site.</p></div>
+          <div class="card power"><h3>🤖 Anti-robot</h3><p>Que des vraies personnes, zéro robot : vérification anti-robot à l'inscription.</p></div>
           <div class="card power"><h3>⚠ Alertes harcèlement</h3><p>Le bouton d'alerte prévient immédiatement les modérateurs et rdassh, dans tous les salons, privés et publics.</p></div>
           <div class="card power"><h3>📜 Journal des actions</h3><p>Toutes les actions des modérateurs et de l'admin sont écrites dans le journal de modération ci-dessous : qui a fait quoi.</p></div>
           <div class="card power"><h3>💾 Sauvegardes</h3><p>Sauvegardes régulières du site : si un problème arrive, on peut remettre DiamantLand en état.</p></div>
@@ -1894,48 +1889,29 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function $(id){ return document.getElementById(id); }
 
-/* ================= Membres (profils de démonstration) ================= */
-var MEMBERS = [
-  {id:"rdassh", pseudo:"rdassh", ville:"DiamantLand", dept:"—", region:"Partout", age:null, sexe:"H", role:"admin", level:23, count:2, points:9999, hue:45, code:null, status:"", identChoice:"téléphone"},
-  {id:"lea", pseudo:"Léa", ville:"Lyon", dept:"69 — Rhône", region:"Auvergne-Rhône-Alpes", age:29, sexe:"F", role:"moderateur", level:12, count:2, points:1240, hue:210, status:"", identChoice:"mail", dons:{total:35, count:3}, ornament:"coeur"},
-  {id:"karim", pseudo:"Karim", ville:"Marseille", dept:"13 — Bouches-du-Rhône", region:"Provence-Alpes-Côte d'Azur", age:34, sexe:"H", role:"moderateur", level:10, count:1, points:980, hue:200, status:"", identChoice:"téléphone", dons:{total:10, count:1}, ornament:"trefle"},
-  {id:"sofia", pseudo:"Sofia", ville:"Bordeaux", dept:"33 — Gironde", region:"Nouvelle-Aquitaine", age:31, sexe:"F", role:"confiance", level:17, count:2, points:2100, hue:48, code:"4821", status:"", identChoice:"téléphone", dons:{total:60, count:4}, ornament:"rose"},
-  {id:"hugo", pseudo:"Hugo", ville:"Nantes", dept:"44 — Loire-Atlantique", region:"Pays de la Loire", age:38, sexe:"H", role:"confiance", level:15, count:1, points:1875, hue:42, code:"9054", status:"", identChoice:"mail", dons:{total:25, count:2}, ornament:"sourire"},
-  {id:"melanie", pseudo:"Mélanie", ville:"Paris", dept:"75 — Paris", region:"Île-de-France", age:26, sexe:"F", role:"membre", level:4, count:2, points:320, hue:330, status:"", identChoice:"mail", ornament:"papillon"},
-  {id:"thomas", pseudo:"Thomas", ville:"Lille", dept:"59 — Nord", region:"Hauts-de-France", age:41, sexe:"H", role:"membre", level:11, count:1, points:860, hue:175, status:"", identChoice:null, ornament:"carreau"},
-  {id:"ines", pseudo:"Inès", ville:"Toulouse", dept:"31 — Haute-Garonne", region:"Occitanie", age:24, sexe:"F", role:"membre", level:0, count:2, points:45, hue:280, status:"", identChoice:null},
-  {id:"yanis", pseudo:"Yanis", ville:"Strasbourg", dept:"67 — Bas-Rhin", region:"Grand Est", age:28, sexe:"H", role:"membre", level:10, count:2, points:905, hue:150, status:"", identChoice:"téléphone", ornament:"eclair"},
-  {id:"chloe", pseudo:"Chloé", ville:"Rennes", dept:"35 — Ille-et-Vilaine", region:"Bretagne", age:33, sexe:"F", role:"membre", level:16, count:1, points:1490, hue:265, status:"", identChoice:"mail", ornament:"arcenciel"},
-  {id:"mehdi", pseudo:"Mehdi", ville:"Grenoble", dept:"38 — Isère", region:"Auvergne-Rhône-Alpes", age:45, sexe:"H", role:"membre", level:7, count:2, points:610, hue:30, status:"", identChoice:null},
-  {id:"julie", pseudo:"Julie", ville:"Montpellier", dept:"34 — Hérault", region:"Occitanie", age:37, sexe:"F", role:"membre", level:12, count:2, points:1130, hue:195, status:"", identChoice:"mail"},
-  {id:"antoine", pseudo:"Antoine", ville:"Dijon", dept:"21 — Côte-d'Or", region:"Bourgogne-Franche-Comté", age:30, sexe:"H", role:"membre", level:1, count:2, points:12, hue:100, status:"", identChoice:null},
-  {id:"sarah", pseudo:"Sarah", ville:"Nice", dept:"06 — Alpes-Maritimes", region:"Provence-Alpes-Côte d'Azur", age:27, sexe:"F", role:"membre", level:18, count:1, points:1680, hue:310, status:"", identChoice:"téléphone", ornament:"etoile"},
-  {id:"lucas", pseudo:"Lucas", ville:"Caen", dept:"14 — Calvados", region:"Normandie", age:23, sexe:"H", role:"membre", level:9, count:1, points:720, hue:130, status:"", identChoice:null}
-];
+/* ================= Membres =================
+   Il n'y a AUCUN profil inventé sur DiamantLand : les seules personnes
+   affichées sont le compte connecté (renvoyé par le serveur) et les
+   vraies personnes présentes dans les salons (renvoyées par le serveur).
+   Cette liste reste donc vide : elle ne sert plus qu'aux anciens liens
+   internes, qui ne trouvent personne et affichent des états vides honnêtes. */
+var MEMBERS = [];
 function memberById(id){ for(var i=0;i<MEMBERS.length;i++) if(MEMBERS[i].id===id) return MEMBERS[i]; return null; }
-/* ⛔ Exemple de la démo pour montrer le badge rouge « BANNI » :
-   Lucas est banni 3 h. Le ban est lié à son COMPTE (son id), pas
-   seulement à son pseudo : il avait déjà changé de pseudo
-   (ancien pseudo gardé pour l'équipe), et même s'il change encore,
-   rdassh, les modérateurs et la confiance le reconnaîtront toujours
-   avec le badge rouge. Ni lui ni les membres ordinaires ne voient
-   ce badge. */
-(function seedDemoBanned(){
-  var lucas = memberById("lucas");
-  if(!lucas) return;
-  lucas.accountId = lucas.id;
-  lucas.formerPseudos = ["LucasDu59"];
-  lucas.status = "ban3";
-  lucas.bannedUntil = Date.now() + 3*60*60*1000;
-  lucas.bannedBy = "Un modérateur (diamant bleu) — exemple démo";
-})();
+/* Les vraies personnes connues ici : uniquement ton compte connecté. */
+function directoryPeople(){
+  if(!me) return [];
+  return [{id:"moi", pseudo:me.pseudo, ville:me.ville || "", dept:me.dept || "", region:me.region || "",
+    age:me.age, sexe:me.sexe, role:(me.role||"membre"), level:me.level || 0, count:me.count || 1,
+    points:me.points || 0, hue:me.hue || 190, avatar:me.avatar, ornament:me.ornament,
+    status:me.status || "", identChoice:me.identChoice || null, isMe:true}];
+}
 function hoursOf(p){ return ((p.level||0)*3 + (p.count||1)) * 4; }
 /* ================= Avatar : ta photo ou une image =================
    Au choix de chacun : sa PHOTO, ou une IMAGE de son téléphone, ou une
    personne dessinée proposée. Choix très visible à l'entrée et sur la
    fiche, aperçu immédiat, modifiable quand on veut. L'avatar s'affiche
    sur la fiche et à côté du pseudo et du diamant dans les salons.
-   Démo : lecture locale seulement, aucun envoi réel de photo/image. */
+   Lecture locale seulement, aucun envoi réel de photo/image. */
 var AVATARS = [
   {id:"femme-long", label:"Femme, cheveux longs", skin:"#f2c29b", hair:"#5b3418", style:"long", shirt:"#ec4899", bg:"#fbcfe8"},
   {id:"homme-casquette", label:"Homme, casquette", skin:"#c68642", hair:"#1f2937", style:"cap", shirt:"#2563eb", bg:"#bfdbfe"},
@@ -2037,7 +2013,7 @@ function setMyAvatar(id){
 }
 /* kind : "photo" (ma photo) ou "image" (une image de mon téléphone).
    Lecture locale seulement : le fichier est lu sur l'appareil, réduit en
-   petit carré léger, et n'est jamais envoyé dans cette démo. */
+   petit carré léger, et n'est jamais envoyé. */
 function handleAvatarPhoto(input, context, kind){
   var file = input && input.files && input.files[0];
   if(!file) return;
@@ -2083,7 +2059,7 @@ function applyAvatar(av, context){
     openProfile(me, true);
   }
   toast((av.type === "image" ? "Ton image est ton avatar 🖼" : "Ta photo est ton avatar 📷")
-    + " (démo : lecture locale seulement, aucun envoi réel). Elle s'affiche sur ta fiche, à côté de ton pseudo et de ton diamant dans les salons. Tu pourras la changer quand tu veux.");
+    + " (elle reste sur ton téléphone). Elle s'affiche sur ta fiche, à côté de ton pseudo et de ton diamant dans les salons. Tu pourras la changer quand tu veux.");
 }
 MEMBERS.forEach(function(m, i){
   m.avatar = {type:"drawn", id: m.role === "admin" ? "admin" : AVATARS[i % 8].id};
@@ -2145,31 +2121,29 @@ function setAdminGemColor(c){
   ADMIN_GEM.color = c;
   refreshAdminViews();
   toast("Diamant spécial de rdassh : couleur " + ADMIN_GEM_COLORS[c].label.toLowerCase() + ".");
-  openProfile(me && me.role === "admin" ? me : memberById("rdassh"), !!(me && me.role === "admin"));
+  if(me) openProfile(me, true);
 }
 function setAdminGemShape(sh){
   if(!ADMIN_GEM_SHAPES[sh]) return;
   ADMIN_GEM.shape = sh;
   refreshAdminViews();
   toast("Diamant spécial de rdassh : forme " + ADMIN_GEM_SHAPES[sh].toLowerCase() + ".");
-  openProfile(me && me.role === "admin" ? me : memberById("rdassh"), !!(me && me.role === "admin"));
+  if(me) openProfile(me, true);
 }
 function toggleAdminInvisible(){
   adminInvisible = !adminInvisible;
-  var rd = memberById("rdassh");
-  if(rd) rd.status = adminInvisible ? "invisible" : "";
   if(me && me.role === "admin") me.status = adminInvisible ? "invisible" : "";
   refreshAdminViews();
   toast(adminInvisible
     ? "rdassh est maintenant invisible : il peut surveiller tous les salons sans être vu."
     : "rdassh est de nouveau visible dans les salons.");
-  openProfile(me && me.role === "admin" ? me : memberById("rdassh"), !!(me && me.role === "admin"));
+  if(me) openProfile(me, true);
 }
 
 /* ===== 🔄 Mises à jour du site : bouton réservé à l'admin rdassh =====
    Roland fera les mises à jour que Cannelle lui dira de faire.
    Panneau admin : liste des mises à jour, état à faire / fait,
-   bouton pour appliquer (simulé dans la démo, aucun vrai changement
+   bouton pour appliquer (marque la ligne comme faite, aucun vrai changement
    de serveur). Inaccessible aux autres rôles. */
 var SITE_UPDATES = [
   {id:"grande-maj-14-decembre", title:"Grande mise à jour du 14 décembre au soir (règles de Roland)",
@@ -2191,7 +2165,7 @@ var SITE_UPDATES = [
    desc:"Quand Cannelle te le dira : vérifier que Google trouve diamantland.com quand on cherche DiamantLand.",
    done:false},
   {id:"vraies-conversations", title:"Vraies conversations, vrai micro et vraie caméra",
-   desc:"Étape suivante du vrai site : de vraies personnes connectées, zéro robot, micro uniquement clash et karaoké.",
+   desc:"Étape faite : de vraies personnes connectées, zéro robot, micro uniquement clash et karaoké.",
    done:false},
   {id:"quiz-dimanche", title:"Nouvelles questions quiz chaque dimanche à 12h00",
    desc:"Chaque dimanche à 12h00 (heure de Paris) : nouvelle série de 100 questions par salon quiz.",
@@ -2240,12 +2214,12 @@ function renderSiteUpdates(){
   box.innerHTML = '<div class="card admin-gem-card">'
     + '<p style="margin-top:0;line-height:1.6">👑 <b>Roland, voici tes mises à jour du site.</b> '
     + 'Fais celles que <b>Cannelle te dira de faire</b> : appuie sur « Appliquer la mise à jour », '
-    + 'l\'état passe de <b>à faire</b> à <b>fait</b>. Dans cette démo, c\'est une simulation : aucun vrai changement de serveur.</p>'
+    + 'l\'état passe de <b>à faire</b> à <b>fait</b>, ici sur ton appareil.</p>'
     + '<p style="margin:0 0 8px"><b>' + c.done + ' fait' + (c.done>1?"s":"") + '</b> · <b>' + c.todo + ' à faire</b> sur ' + c.total + ' mises à jour</p>'
     + '<div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Mises à jour faites"><i style="width:' + pct + '%"></i></div>'
     + '<div style="margin-top:8px">' + siteUpdatesListHTML() + '</div>'
     + (c.todo
-        ? '<p style="margin:14px 0 0"><button class="btn gold" type="button" onclick="applyAllSiteUpdates()">🔄 Tout mettre à jour (simulation)</button></p>'
+        ? '<p style="margin:14px 0 0"><button class="btn gold" type="button" onclick="applyAllSiteUpdates()">🔄 Tout marquer comme fait</button></p>'
         : '<p style="margin:14px 0 0"><b style="color:var(--green)">✅ Toutes les mises à jour sont faites, Roland !</b></p>')
     + '</div>';
 }
@@ -2264,10 +2238,10 @@ function openSiteUpdates(){
     + '<p>👑 <b style="color:var(--txt)">Réservé à l\'admin rdassh.</b> Roland, fais les mises à jour que '
     + '<b style="color:var(--txt)">Cannelle te dira de faire</b> : appuie sur « Appliquer la mise à jour », '
     + 'l\'état passe de <b style="color:var(--txt)">à faire</b> à <b style="color:var(--txt)">fait</b>. '
-    + 'Simulation dans la démo : aucun vrai changement de serveur.</p>'
+    + 'La liste se coche ici, sur ton appareil.</p>'
     + '<p><b style="color:var(--txt)">' + c.done + ' fait' + (c.done>1?"s":"") + ' · ' + c.todo + ' à faire</b> sur ' + c.total + '</p>'
     + siteUpdatesListHTML()
-    + (c.todo ? '<div class="actions"><button class="btn gold" type="button" onclick="applyAllSiteUpdates()">🔄 Tout mettre à jour (simulation)</button>'
+    + (c.todo ? '<div class="actions"><button class="btn gold" type="button" onclick="applyAllSiteUpdates()">🔄 Tout marquer comme fait</button>'
               : '<p><b style="color:var(--green)">✅ Toutes les mises à jour sont faites, Roland !</b></p><div class="actions">')
     + '<button class="btn ghost" type="button" onclick="closeSheet()">Fermer</button></div></div>');
 }
@@ -2279,10 +2253,10 @@ function applySiteUpdate(id){
   refreshSiteUpdatesUI();
   setTimeout(function(){
     u.applying = false; u.done = true;
-    modLog.unshift({txt:"<b>rdassh</b> a appliqué la mise à jour « <b>" + esc(u.title) + "</b> » (simulation démo)."});
+    modLog.unshift({txt:"<b>rdassh</b> a appliqué la mise à jour « <b>" + esc(u.title) + "</b> » ."});
     if(typeof renderModeration === "function") renderModeration();
     refreshSiteUpdatesUI();
-    toast("✅ Mise à jour appliquée (simulation) : " + u.title + ". État : fait.");
+    toast("✅ Mise à jour marquée comme faite : " + u.title + ".");
   }, 900);
 }
 function applyAllSiteUpdates(){
@@ -2294,16 +2268,16 @@ function applyAllSiteUpdates(){
   setTimeout(function(){
     todo.forEach(function(u){ u.applying = false; u.done = true; });
     modLog.unshift({txt:"<b>rdassh</b> a appliqué <b>" + todo.length + " mise" + (todo.length>1?"s":"")
-      + " à jour</b> du site (simulation démo)."});
+      + " à jour</b> du site ."});
     if(typeof renderModeration === "function") renderModeration();
     refreshSiteUpdatesUI();
     toast("✅ " + todo.length + " mise" + (todo.length>1?"s":"") + " à jour appliquée" + (todo.length>1?"s":"")
-      + " (simulation) : tout est fait, Roland !");
+      + " : tout est fait, Roland !");
   }, 1100);
 }
 /* ⛔ Badge rouge « BANNI » : visible UNIQUEMENT par rdassh, les
    modérateurs et les modérateurs de confiance (vrai rôle connecté,
-   ou aperçu démo du panneau en tant qu'équipe). La personne bannie
+   ou aperçu du panneau en tant qu'équipe). La personne bannie
    et les membres ordinaires ne le voient jamais. Le ban est lié au
    COMPTE : même si la personne change de pseudo, l'équipe la
    reconnaît toujours, avec l'ancien et le nouveau pseudo, jusqu'à
@@ -2360,9 +2334,9 @@ function statusBadge(p){
 
 /* ================= État ================= */
 var me = null;              /* ma fiche */
-var myRolePreview = "membre";/* aperçu démo du panneau : membre par défaut, rdassh après l'entrée admin */
+var myRolePreview = "membre";/* rôle affiché dans le panneau : membre par défaut */
 /* Premium PAYANT (prix choisis par rdassh, PayPal vers son compte sur le
-   vrai site ; démo sans vrai paiement) :
+   paiement depuis le site pas encore branché) :
    5 € = donner le micro à 2 personnes ; 10 € = 3 personnes ;
    25 € = 4 personnes + caméra, mute 30 secondes / 3 minutes.
    Tous les Premium peuvent bannir de LEUR salon les gens qui se comportent
@@ -2378,10 +2352,7 @@ var premiumMicIds = {}, premiumCamIds = {};
 function premiumLabel(){ return premiumTier ? "Premium " + premiumTier + " €" : "Premium"; }
 function premiumMicLimit(){ return premiumTier ? PREMIUM_TIERS[premiumTier].mics : 0; }
 function premiumMicCount(){ return Object.keys(premiumMicIds).length; }
-var alerts = [], modLog = [
-  {txt:"<b>rdassh</b> a donné le diamant bleu à <b>Léa</b> (modératrice)."},
-  {txt:"<b>rdassh</b> a donné le saphir jaune à <b>Sofia</b> (modératrice de confiance)."}
-];
+var alerts = [], modLog = [];
 var sessionStart = null, sessionTimer = null;
 
 function toast(msg){
@@ -2596,7 +2567,7 @@ $("enterBtn").addEventListener("click", function(){
   /* Le compte est créé par le SERVEUR DiamantLand : c'est lui qui
      vérifie tout (âge 18+, pseudo libre — « rdassh » réservé à Roland —,
      mot de passe) et qui renvoie le jeton de connexion. Sans réponse
-     du serveur, personne n'entre : aucun accès simulé. */
+     du serveur, personne n'entre : aucun accès inventé. */
   if(typeof dlRegister === "function") dlRegister();
 });
 $("quitBtn").addEventListener("click", function(){
@@ -2678,7 +2649,6 @@ function renderMyGem(){
     + gemSlotsHTML(me)
     + '<div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progression vers la couleur suivante"><i style="width:' + pct + '%"></i></div>'
     + '<p style="margin-top:12px;display:flex;gap:9px;flex-wrap:wrap">'
-    + '<button class="btn small" type="button" onclick="gainDiamond()">Gagner un diamant (démo : comme après des heures)</button>'
     + '<button class="btn ghost small" type="button" onclick="document.getElementById(\'scaleSection\').scrollIntoView({behavior:\'smooth\'})">Voir les ' + LEVELS.length + ' couleurs</button>'
     + '</p></div>';
   $("myGemCard").innerHTML = html;
@@ -2767,14 +2737,14 @@ function renderScale(){
 <script>
 "use strict";
 /* ================= Salons ================= */
-var R_HUMAIN = "<b>Que des vraies personnes, zéro robot</b> : les faux comptes et les programmes qui parlent à la place d'une personne sont interdits (vérification anti-robot à l'inscription du vrai site).";
+var R_HUMAIN = "<b>Que des vraies personnes, zéro robot</b> : les faux comptes et les programmes qui parlent à la place d'une personne sont interdits (vérification anti-robot à l'inscription).";
 var R_RESPECT = "<b>Respect</b> : on parle poliment, sans insultes. Le bouton « Signaler un harcèlement » alerte tout de suite les modérateurs et rdassh.";
 var R_FLOOD = "<b>🌊 Anti-flood</b> : interdit d'inonder le tchat avec plein de messages répétés ou trop rapides (6 messages en 10 secondes, ou 3 fois le même message). Protection automatique : <b>avertissement, puis mute, puis ban automatique par les modérateurs</b>, signalé aux modérateurs et à rdassh ; ban à vie si récidive (modérateurs de confiance / admin). Pour revenir après un ban : <b>ban 3 h = 5 €</b> pour revenir tout de suite, <b>petit délit = 25 €</b>, <b>grand délit = 50 €</b> (PayPal vers Roland).";
 var R_MIC = "<b>Micro autorisé dans ce salon</b> (18 ans et plus) : sur DiamantLand, le micro c'est uniquement dans le Salon Clash, le Salon Karaoké et les salons micro + caméra des Premium.";
 var R_ECRIT = "<b>Pas de micro dans ce salon : on écrit</b> dans le tchat pour parler aux gens. Le micro, c'est uniquement dans le Salon Clash, le Salon Karaoké et les salons micro + caméra des Premium.";
 function micAllowed(r){ return !!r && (r.kind === "clash" || r.kind === "karaoke" || r.kind === "miccam"); }
 /* L'équipe de modération : le VRAI rôle connecté seulement.
-   Ni le pseudo tapé, ni le Premium, ni l'aperçu démo du panneau
+   Ni le pseudo tapé, ni le Premium, ni un aperçu du panneau
    ne donnent l'entrée du salon des réunions. */
 function isStaff(){
   return !!me && ["admin","moderateur","confiance"].indexOf(me.role) >= 0;
@@ -2818,7 +2788,7 @@ function fmtStayed(){
 }
 var R_ADULT = [
   "<b>🔞 Salon spécial adultes, Premium uniquement</b> : réservé aux <b>adultes de 18 ans et plus</b> (tout DiamantLand est 18+, aucun mineur). Entrée <b>volontaire</b>, après l'avertissement 18+. Si ce salon ne te plaît pas, sors avec « ← Tous les salons ».",
-  "<b>Photos un peu osées : ici seulement</b>, entre adultes consentants. Elles sont <b>interdites dans les salons normaux</b>. Aucune photo osée d'exemple dans la démo.",
+  "<b>Photos un peu osées : ici seulement</b>, entre adultes consentants. Elles sont <b>interdites dans les salons normaux</b>. Aucune photo osée n'est affichée ici.",
   "<b>Seulement des photos de soi, avec accord</b> : jamais de mineurs, jamais la photo de quelqu'un d'autre sans son accord. Partager la photo d'une autre personne sans son accord = ban.",
   "<b>Respect et accord</b> : on ne force personne, on accepte un refus, on peut <b>signaler</b> (bouton ⚠ Signaler) et <b>bloquer</b> depuis la fiche d'une personne.",
   "<b>🛡 Modération</b> : les modérateurs, les modérateurs de confiance et l'admin rdassh peuvent toujours entrer ici pour surveiller, et bannir les gens qui ne respectent pas les règles.",
@@ -2839,89 +2809,89 @@ function privateRules(themeRule){
 var ROOMS = [
   {id:"grand", kind:"chat", accent:"#22d3ee", name:"Le Grand Salon", type:"public",
    desc:"Le salon de tout le monde : on écrit dans le tchat, on rigole, on gagne des diamants en restant des heures. Pas de micro ici.",
-   people:["rdassh","lea","melanie","ines","antoine","julie"],
+   people:[],
    rules:[R_RESPECT, R_ECRIT, R_DIAMANT, R_HUMAIN,
      "<b>Bienvenue aux nouveaux</b> : présente-toi avec ton pseudo, ta ville et ton diamant à côté de ton pseudo."]},
   {id:"villes", kind:"chat", accent:"#34d399", name:"Café des Villes", type:"public",
    desc:"Retrouve les gens de ta ville et de ta région, de Lille à Marseille, en écrivant dans le tchat. Pas de micro ici.",
-   people:["karim","thomas","yanis","lucas","mehdi"],
+   people:[],
    rules:["<b>Dis ta ville et ta région</b> pour retrouver les gens près de chez toi (recherche ville par ville, région par région dans l'onglet Membres).",
      "<b>Ne donne jamais ton adresse exacte</b> ni ton téléphone dans le salon.",
      R_RESPECT, R_ECRIT, R_HUMAIN]},
   {id:"musique", kind:"chat", accent:"#f472b6", name:"Musique & Souvenirs", type:"public",
    desc:"Les chansons qu'on aime, les années qu'on n'oublie pas : on en parle en écrivant dans le tchat. Pour chanter au micro, direction le Salon Karaoké.",
-   people:["sofia","chloe","sarah","hugo"],
+   people:[],
    rules:["<b>On écrit dans le tchat</b> pour parler des chansons et des souvenirs. <b>Pour chanter au micro, va dans le Salon Karaoké</b> : le micro, c'est uniquement là et dans le Salon Clash.",
      "<b>On respecte les goûts</b> de tout le monde, toutes les années et tous les styles.",
      R_RESPECT, R_ECRIT, R_HUMAIN]},
   {id:"saphir", kind:"chat", accent:"#facc15", name:"Le Cercle Saphir", type:"prive", locked:"confiance",
    desc:"Salon privé des modérateurs de confiance au saphir jaune, pour veiller sur DiamantLand.",
-   people:["rdassh","sofia","hugo"],
+   people:[],
    rules:["<b>Réservé aux modérateurs de confiance (saphir jaune) et à rdassh</b>, l'admin.",
      "<b>Confidentialité</b> : ce qui se dit ici sur la modération reste ici.",
      "<b>Pouvoirs</b> : invisible avec le bouton à code, bannissement à vie, alertes harcèlement en priorité.",
      R_ECRIT, R_MOD_ACCESS, R_HUMAIN]},
-  {id:"premium-ex", kind:"chat", accent:"#a78bfa", name:"Salon Premium (exemple)", type:"prive", locked:"premium",
-   desc:"Exemple de salon privé créé par un membre Premium : 1 heure sur le site, puis demande d'entrée au propriétaire, qui accepte ou refuse. Les modérateurs, la confiance et rdassh entrent toujours, sans attendre.",
-   people:["melanie","julie","sarah"],
+  {id:"premium-ex", kind:"chat", accent:"#a78bfa", name:"Salon Premium", type:"prive", locked:"premium",
+   desc:"Salon privé réservé aux membres Premium : 1 heure sur le site, puis demande d'entrée au propriétaire, qui accepte ou refuse. Les modérateurs, la confiance et rdassh entrent toujours, sans attendre.",
+   people:[],
    rules:[R_PRIVATE,
      "<b>Le propriétaire du salon</b> accepte ou refuse les demandes d'entrée et veille à la bonne ambiance.",
      "<b>Premium payant</b> : 5 € = donner le micro à 2 personnes, 10 € = 3 personnes, 25 € = 4 personnes + caméra, mute 30 secondes / 3 minutes. Tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh. Créer ses salons privés ou publics et garder ses diamants (paiement PayPal sur le compte de l'admin rdassh à l'étape du vrai site).",
      R_RESPECT, R_ECRIT, R_MOD_ACCESS, R_HUMAIN]},
   {id:"jardin-secret", kind:"chat", accent:"#34d399", name:"Le Jardin Secret", type:"prive",
    desc:"Salon privé tranquille pour discuter au calme, entre gens qui se connaissent. On écrit dans le tchat, pas de micro ici. Pour rentrer : 1 heure sur le site, puis demande au propriétaire.",
-   people:["lea","ines","julie","antoine"],
+   people:[],
    rules:privateRules("<b>🌿 Ambiance jardin</b> : on discute au calme, on prend le temps, sans se presser.")},
   {id:"nuit-etoilee", kind:"chat", accent:"#818cf8", name:"La Nuit Étoilée", type:"prive",
    desc:"Salon privé des soirées : on discute le soir, sous les étoiles, en écrivant dans le tchat. Pas de micro ici. Pour rentrer : 1 heure sur le site, puis demande au propriétaire.",
-   people:["sofia","chloe","yanis","lucas"],
+   people:[],
    rules:privateRules("<b>🌙 Salon du soir</b> : discussions tranquilles du soir, respect du sommeil des autres, pas de flood la nuit.")},
   {id:"coin-des-amis", kind:"chat", accent:"#f59e0b", name:"Le Coin des Amis", type:"prive",
    desc:"Salon privé des amis : on se retrouve entre copains et copines, on écrit dans le tchat. Pas de micro ici. Pour rentrer : 1 heure sur le site, puis demande au propriétaire.",
-   people:["karim","thomas","mehdi","sarah"],
+   people:[],
    rules:privateRules("<b>🤝 Entre amis</b> : on accueille les nouveaux acceptés par le propriétaire comme des amis, sans moqueries.")},
   {id:"loge-diamant", kind:"chat", accent:"#67e8f9", name:"La Loge Diamant", type:"prive",
    desc:"Salon privé des membres fidèles qui gagnent des diamants en restant des heures. On écrit dans le tchat, pas de micro ici. Pour rentrer : 1 heure sur le site, puis demande au propriétaire.",
-   people:["rdassh","sarah","chloe","thomas"],
+   people:[],
    rules:privateRules("<b>💎 Membres fidèles</b> : on parle de ses diamants et de ses couleurs, du transparent au blanc puis aux autres couleurs. Aucune vente de diamants entre membres.")},
   {id:"souvenirs-or", kind:"chat", accent:"#facc15", name:"Les Souvenirs d'Or", type:"prive",
    desc:"Salon privé des souvenirs : les années passées, les chansons et les moments qu'on n'oublie pas, en écrivant dans le tchat. Pas de micro ici. Pour rentrer : 1 heure sur le site, puis demande au propriétaire.",
-   people:["hugo","julie","antoine","ines"],
+   people:[],
    rules:privateRules("<b>📻 Souvenirs d'or</b> : on raconte ses souvenirs et ses années, on écoute ceux des autres sans se moquer.")},
   {id:"cafe-tranquille", kind:"chat", accent:"#fb923c", name:"Le Café Tranquille", type:"prive",
    desc:"Salon privé comme un petit café : on discute doucement autour d'un café, en écrivant dans le tchat. Pas de micro ici. Pour rentrer : 1 heure sur le site, puis demande au propriétaire.",
-   people:["melanie","lucas","lea","karim"],
+   people:[],
    rules:privateRules("<b>☕ Petit café</b> : discussions douces du quotidien, pas de disputes, on laisse parler tout le monde.")},
   {id:"bulle-de-rires", kind:"chat", accent:"#f472b6", name:"La Bulle de Rires", type:"prive",
    desc:"Salon privé pour rire : blagues et bonne humeur, en écrivant dans le tchat. Pas de micro ici. Pour rentrer : 1 heure sur le site, puis demande au propriétaire.",
-   people:["yanis","mehdi","chloe","sofia"],
+   people:[],
    rules:privateRules("<b>😂 Rires respectueux</b> : blagues pour tout le monde, jamais de moqueries sur une personne du salon.")},
   {id:"entraide-diamant", kind:"chat", accent:"#38bdf8", name:"L'Entraide Diamant", type:"prive",
    desc:"Salon privé d'entraide : on se donne des conseils et on s'aide entre membres, en écrivant dans le tchat. Pas de micro ici. Pour rentrer : 1 heure sur le site, puis demande au propriétaire.",
-   people:["ines","hugo","sarah","julie"],
+   people:[],
    rules:privateRules("<b>🫶 Entraide</b> : on aide et on conseille gentiment. Jamais d'argent, de mots de passe ni d'adresse demandés dans le salon.")},
   {id:"quiz-cinema", kind:"quiz", quizCat:"cinema", accent:"#38bdf8", name:"Salon Quiz Cinéma", type:"public",
    desc:"100 questions : films, acteurs et grands classiques du cinéma. Écris dans le tchat pour parler aux gens, en plus des questions — pas de micro dans ce salon. Nouvelles questions chaque dimanche à 12h00.",
-   people:["lea","ines","lucas","melanie"], rules:quizRules("cinéma")},
+   people:[], rules:quizRules("cinéma")},
   {id:"quiz-musique", kind:"quiz", quizCat:"musique", accent:"#ec4899", name:"Salon Quiz Musique", type:"public",
    desc:"100 questions : chansons, chanteurs et instruments. Écris dans le tchat pour parler aux gens, en plus des questions — pas de micro dans ce salon. Nouvelles questions chaque dimanche à 12h00.",
-   people:["sofia","chloe","sarah","yanis"], rules:quizRules("musique")},
+   people:[], rules:quizRules("musique")},
   {id:"quiz-culture", kind:"quiz", quizCat:"culture", accent:"#34d399", name:"Salon Quiz Culture", type:"public",
    desc:"100 questions : culture générale, géographie et histoire. Écris dans le tchat pour parler aux gens, en plus des questions — pas de micro dans ce salon. Nouvelles questions chaque dimanche à 12h00.",
-   people:["hugo","thomas","julie","mehdi"], rules:quizRules("culture générale")},
+   people:[], rules:quizRules("culture générale")},
   {id:"quiz-dessin", kind:"quiz", quizCat:"dessin", accent:"#f59e0b", name:"Salon Quiz Dessin animé & années", type:"public",
    desc:"100 questions : dessins animés et souvenirs des années passées. Écris dans le tchat pour parler aux gens, en plus des questions — pas de micro dans ce salon. Nouvelles questions chaque dimanche à 12h00.",
-   people:["antoine","ines","lucas","chloe"], rules:quizRules("dessin animé et années")},
+   people:[], rules:quizRules("dessin animé et années")},
   {id:"dessin-room", kind:"dessin", accent:"#8b5cf6", name:"Salon Dessin", type:"public",
    desc:"Dessine le mot le plus vite possible : les 3 plus rapides gagnent des points. On écrit dans le tchat, pas de micro ici.",
-   people:["chloe","antoine","yanis","ines"],
+   people:[],
    rules:["<b>Un mot à dessiner</b>, style dessin du clip : dessine au doigt ou à la souris, le plus vite possible.",
      "<b>Les 3 plus rapides gagnent des points</b> : 50, 30 et 15 points diamants.",
      "<b>Dessins respectueux</b> : rien d'insultant ni de déplacé.",
      R_ECRIT, R_HUMAIN, R_RESPECT]},
   {id:"clash-room", kind:"clash", accent:"#fb7185", name:"Salon Clash", type:"public",
    desc:"Micro autorisé : 5 micros, 30 secondes chacun pour briller. Le public applaudit et écrit dans le tchat !",
-   people:["karim","mehdi","thomas","sarah"],
+   people:[],
    rules:["<b>5 micros, 30 secondes chacun</b> : à ton tour, tu as 30 secondes pour briller au micro.",
      "<b>Le public applaudit</b> : le plus applaudi gagne des points diamants.",
      "<b>Clash respectueux</b> : on clash avec les mots, jamais d'insultes ni de harcèlement.",
@@ -2929,7 +2899,7 @@ var ROOMS = [
      R_MIC, R_HUMAIN]},
   {id:"karaoke-room", kind:"karaoke", accent:"#f472b6", name:"Salon Karaoké", type:"public",
    desc:"Micro autorisé pour chanter : choisis une chanson, chante avec les paroles affichées et gagne des points diamants. Les autres écrivent dans le tchat pour encourager.",
-   people:["sofia","chloe","sarah","karim"],
+   people:[],
    rules:["<b>Micro autorisé pour chanter</b> : choisis une chanson, les paroles s'affichent, à toi de chanter au micro (18 ans et plus).",
      "<b>Points diamants pour les chanteurs</b> : 20 points par chanson chantée.",
      "<b>Écrire pour encourager</b> : les autres écrivent dans le tchat du salon, juste à côté des paroles.",
@@ -2937,23 +2907,23 @@ var ROOMS = [
      R_MIC, R_HUMAIN, R_RESPECT]},
   {id:"boudoir-diamant", kind:"chat", accent:"#fb7185", name:"🔞 Le Boudoir Diamant",
    type:"adulte", adult:true, locked:"premium",
-   desc:"Salon spécial adultes séparé, Premium uniquement : photos un peu osées entre adultes consentants (18+). Avertissement avant d'entrer, entrée volontaire. Aucune photo d'exemple dans la démo. On écrit dans le tchat, pas de micro ici.",
-   people:["melanie","julie","antoine","sarah"],
+   desc:"Salon spécial adultes séparé, Premium uniquement : photos un peu osées entre adultes consentants (18+). Avertissement avant d'entrer, entrée volontaire. Aucune photo n'est affichée ici. On écrit dans le tchat, pas de micro ici.",
+   people:[],
    rules:R_ADULT.concat([R_RESPECT, R_HUMAIN])},
   {id:"nuit-de-velours", kind:"chat", accent:"#a78bfa", name:"🔞 Nuit de Velours",
    type:"adulte", adult:true, locked:"premium",
    desc:"Salon spécial adultes séparé, Premium uniquement, pour les soirées entre adultes consentants (18+) : photos un peu osées seulement ici, jamais dans les salons normaux. Avertissement avant d'entrer, entrée volontaire. On écrit, pas de micro ici.",
-   people:["chloe","thomas","ines","lucas"],
+   people:[],
    rules:R_ADULT.concat([R_RESPECT, R_HUMAIN])},
   {id:"loge-des-adultes", kind:"chat", accent:"#f59e0b", name:"🔞 La Loge des Adultes",
    type:"adulte", adult:true, locked:"premium",
    desc:"Salon spécial adultes séparé, Premium uniquement (18+) : entre adultes consentants, seulement des photos de soi avec accord. Jamais de mineurs, jamais la photo de quelqu'un d'autre sans son accord. Avertissement avant d'entrer. On écrit, pas de micro ici.",
-   people:["sarah","karim","julie","hugo"],
+   people:[],
    rules:R_ADULT.concat([R_RESPECT, R_HUMAIN])},
   {id:"reunions-equipe", kind:"chat", accent:"#f59e0b", name:"Salon des Réunions de l'Équipe",
    type:"prive", locked:"staff", staff:true,
    desc:"Salon privé spécial, en plus des 10 salons publics et des 10 salons privés : les réunions de rdassh, des modérateurs et des modérateurs de confiance. Personne d'autre ne peut y entrer — ni les membres, ni les Premium, ni quelqu'un qui tape le pseudo rdassh. On y écrit dans le tchat, pas de micro ici.",
-   people:["lea","karim","sofia","hugo"],
+   people:[],
    rules:["<b>🛡 Réservé à l'équipe de modération</b> : uniquement l'<b>admin rdassh authentifié</b> (empreinte / visage de son téléphone, ou mot de passe secret + code), les <b>modérateurs</b> (diamant bleu) et les <b>modérateurs de confiance</b> (saphir jaune).",
      "<b>Personne d'autre n'entre</b> : ni les membres ordinaires, ni les Premium, ni quelqu'un qui tape simplement le pseudo <b>rdassh</b> — le pseudo ne donne aucun pouvoir, seul le vrai rôle connecté compte.",
      "<b>🤝 Réunions de l'équipe</b> : on se parle des salons, des alertes harcèlement, des bans, des amendes et des mises à jour du site. rdassh décide en dernier.",
@@ -2989,7 +2959,7 @@ function roomCardHTML(r){
   if(r.adult){
     wait = '<p class="room-wait staff-locked">🔞 <b>18 ans et plus, Premium uniquement.</b> '
       + 'Avertissement 18+ et entrée volontaire avant d\'entrer. Photos un peu osées entre adultes consentants, '
-      + 'seulement des photos de soi avec accord. Aucune photo d\'exemple dans la démo.</p>';
+      + 'seulement des photos de soi avec accord. Aucune photo n\'est affichée ici.</p>';
   } else if(r.staff){
     wait = isStaff()
       ? '<p class="room-wait open">✅ <b>Tu fais partie de l\'équipe de modération</b> ('
@@ -3019,8 +2989,7 @@ function roomCardHTML(r){
   return '<article class="card room-card"><div class="room-meta">' + roomTagsHTML(r) + '</div>'
     + '<h3>' + gemSVG(r.accent || "#22d3ee", 34) + ' ' + esc(r.name) + '</h3><p>' + esc(r.desc) + '</p>'
     + wait
-    + '<p style="font-size:.85rem">Exemples de la démo : ' + faces + '</p>'
-    + '<div class="foot"><span class="inside"><b>' + r.people.length + '</b> profils d\'exemple</span>'
+    + '<div class="foot"><span class="inside">Connectés : visibles dans le salon</span>'
     + '<button class="btn" type="button" data-room-btn="' + esc(r.id) + '" aria-label="'
     + (r.staff
         ? (isStaff()
@@ -3174,14 +3143,14 @@ function renderCreateRoom(){
     + '<div class="progress" role="progressbar" aria-valuenow="' + pointsPct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progression vers 500 points diamants"><i style="width:' + pointsPct + '%"></i></div>';
   $("premiumState").innerHTML = unlocked
     ? '<b style="color:var(--green)">Création de salon débloquée !</b> '
-      + (premium ? esc(premiumLabel()) + ' actif (démo, payant sur le vrai site) : ' : 'Tu as gagné assez de diamants : ')
+      + (premium ? esc(premiumLabel()) + ' actif (payant par PayPal sur le compte de l\'admin rdassh) : ' : 'Tu as gagné assez de diamants : ')
       + 'crée ton propre salon, il apparaîtra dans la liste et ouvrira sa page simple. Pas de micro dedans, sauf si tu choisis un salon clash — ou un salon micro + caméra si tu es Premium. Dans ton salon, tu portes le <b style="color:var(--txt)">diamant jaune du propriétaire</b> : tu peux bannir et mettre en mute chez toi.'
     : hasGreyDiamond()
     ? '<b style="color:var(--green)">🩶 Ton diamant gris te permet déjà d\'ouvrir un salon public, sans micro ni caméra !</b> '
       + 'Choisis « Salon public » et « Tchat écrit », puis « Créer mon salon ». Pour un salon privé, un salon clash ou un salon micro + caméra, il faudra le diamant violet, 500 points, ou un Premium payant.'
-    : 'Pas encore débloqué : gagne des diamants en restant des heures (démo : bouton « Gagner un diamant » ci-dessus) et des points dans les jeux. '
+    : 'Pas encore débloqué : gagne des diamants en restant des heures et des points dans les jeux. '
       + '<b style="color:var(--txt)">Dès le diamant gris, tu pourras ouvrir un salon public sans micro ni caméra.</b> '
-      + 'Ou passe <b style="color:var(--txt)">Premium payant</b> pour créer ton salon tout de suite : <b style="color:var(--txt)">5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes ; tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh</b> (PayPal sur le compte de l\'admin rdassh à l\'étape du vrai site, démo sans vrai paiement : clique sur « Créer mon salon »).';
+      + 'Ou passe <b style="color:var(--txt)">Premium payant</b> pour créer ton salon tout de suite : <b style="color:var(--txt)">5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes ; tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh</b> (PayPal sur le compte de l\'admin rdassh ; le paiement depuis le site n\'est pas encore branché).';
   $("createRoomBtn").textContent = unlocked ? "Créer mon salon" : "Créer mon salon (à débloquer)";
 }
 $("createRoomBtn").addEventListener("click", function(){
@@ -3219,13 +3188,13 @@ $("createRoomBtn").addEventListener("click", function(){
     : kind === "miccam" ? "salon micro + caméra (Premium)"
     : "salon tchat écrit (pas de micro : on écrit)";
   ROOMS.unshift({id:id, kind:kind, owner:"moi", banned:[],
-    entryRequests: type === "prive" ? ["melanie","yanis","lucas"] : [],
+    entryRequests: [],
     refusedRequests:[],
     accent: kind === "karaoke" ? "#f472b6" : kind === "clash" ? "#fb7185" : "#22d3ee",
     name:name, type:type,
     desc:"Ton propre salon " + (type==="prive"?"privé : les gens t'envoient une demande d'entrée, tu acceptes ou tu refuses":"public : tout le monde peut entrer") + ", créé par " + me.pseudo
       + (theme ? " · Thème : " + theme + "." : ".") + " " + kindLabel.charAt(0).toUpperCase() + kindLabel.slice(1) + ".",
-    people:["lea","sofia","ines","thomas","sarah"],
+    people:[],
     rules:["<b>Ton propre salon, créé par " + esc(me.pseudo) + "</b> : " + (type==="prive"
         ? "salon privé, les gens t'envoient une demande d'entrée et tu acceptes ou tu refuses qui tu veux."
         : "salon public, tout le monde peut entrer sans demande."),
@@ -3239,7 +3208,7 @@ $("createRoomBtn").addEventListener("click", function(){
   $("newRoomTheme").value = "";
   renderRooms();
   toast(type === "prive"
-    ? "Ton salon privé « " + name + " » est créé ! Des demandes d'entrée t'attendent sur sa page : accepte ou refuse qui tu veux."
+    ? "Ton salon privé « " + name + " » est créé ! Les demandes d'entrée arriveront sur sa page : tu pourras accepter ou refuser qui tu veux."
     : "Ton salon public « " + name + " » est créé, tout le monde peut entrer !");
   enterRoom(id);
 });
@@ -3298,9 +3267,8 @@ function staffRefusalSheet(r){
     + '<p>Ni les <b style="color:var(--txt)">membres ordinaires</b>, ni les <b style="color:var(--txt)">Premium</b>, '
     + 'ni quelqu\'un qui tape simplement le pseudo <b style="color:var(--txt)">rdassh</b> ne peuvent y entrer : '
     + 'le pseudo ne donne aucun pouvoir, seul le <b style="color:var(--txt)">vrai rôle connecté</b> compte. '
-    + 'L\'aperçu démo du panneau de modération ne donne pas l\'entrée non plus.</p>'
-    + '<p>Dans cette démo, Roland ouvre ce salon par l\'entrée admin rdassh ; sur le vrai DiamantLand, '
-    + 'les modérateurs et les modérateurs de confiance y entreront avec leur compte authentifié.</p>'
+    + 'Seul le vrai rôle connecté compte.</p>'
+    + '<p>Les modérateurs et les modérateurs de confiance y entrent avec leur compte confirmé par le serveur.</p>'
     + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord, c\'est réservé à l\'équipe</button></div>');
 }
 /* 📜 Règles du salon : en feuille par-dessus, pas en gros bloc en bas. */
@@ -3323,7 +3291,7 @@ function adultWarningSheet(r){
     + '. Tout DiamantLand est 18+ : <b style="color:var(--txt)">aucun mineur sur le site</b>.</p>'
     + '<p>Ici, les <b style="color:var(--txt)">photos un peu osées entre adultes consentants</b> sont permises — '
     + '<b style="color:var(--txt)">uniquement ici</b> : elles sont interdites dans les salons normaux. '
-    + 'Dans cette démo, <b style="color:var(--txt)">aucune photo osée d\'exemple</b> n\'est affichée.</p>'
+    + 'Ici, <b style="color:var(--txt)">aucune photo osée</b> n\'est affichée.</p>'
     + '<ul class="rules-list">'
     + '<li><b>Seulement des photos de soi, avec accord.</b></li>'
     + '<li><b>Jamais de mineurs.</b></li>'
@@ -3348,7 +3316,7 @@ function enterRoom(id, adultConfirmed){
   var isModeration = !!me && me.role !== "membre";
   /* 🛡 Salon des réunions de l'équipe : vrai rôle connecté seulement
      (admin rdassh authentifié, modérateur, confiance). Ni membre,
-     ni Premium, ni pseudo rdassh tapé, ni aperçu démo. */
+     ni Premium, ni pseudo rdassh tapé, ni aperçu. */
   if(r.staff && !isStaff()){
     staffRefusalSheet(r);
     return;
@@ -3370,7 +3338,7 @@ function enterRoom(id, adultConfirmed){
     return;
   }
   if(r.locked === "confiance" && !isModeration){
-    toast("Salon privé des modérateurs de confiance (saphir jaune) et de rdassh. Les modérateurs et l'admin peuvent rentrer dans tous les salons pour la sécurité. Regarde-le depuis le panneau Modération en aperçu modérateur, confiance ou rdassh.");
+    toast("Salon privé des modérateurs de confiance (saphir jaune) et de rdassh. Les modérateurs et l'admin peuvent rentrer dans tous les salons pour la sécurité.");
     return;
   }
   /* 🔞 Salons spéciaux adultes : Premium uniquement (l'équipe de
@@ -3391,10 +3359,11 @@ function enterRoom(id, adultConfirmed){
   /* Salon privé d'un autre propriétaire : demande d'entrée, le
      propriétaire accepte ou refuse. Les modérateurs, les modérateurs
      de confiance et l'admin rdassh entrent toujours partout. */
-  /* Vrai rôle seulement : l'aperçu démo du panneau ne donne pas
+  /* Vrai rôle seulement : un aperçu du panneau ne donne pas
      l'entrée libre, un membre doit vraiment demander au propriétaire. */
+  var serverAccessible = !!(srvId && dlRoomsMap && dlRoomsMap[srvId] && dlRoomsMap[srvId].accessible === true);
   if(r.type === "prive" && !isMySalon(r) && me.role === "membre"
-     && !approvedPrivateRooms[r.id]){
+     && !approvedPrivateRooms[r.id] && !serverAccessible){
     requestPrivateEntry(r);
     return;
   }
@@ -3431,7 +3400,7 @@ function enterRoom(id, adultConfirmed){
     : canMic
     ? '<span aria-hidden="true">🎙</span><span><b>Micro autorisé dans ce salon</b> '
       + (r.kind === "karaoke" ? "pour chanter" : r.kind === "miccam" ? "et caméra ouverte (salon micro + caméra Premium)" : "pour le clash, 30 secondes par micro")
-      + ' (adultes 18+, simulation démo). Tu peux aussi écrire en bas.</span>'
+      + ' (adultes 18+). Tu peux aussi écrire en bas.</span>'
     : '<span aria-hidden="true">💬</span><span><b>Pas de micro ici : on écrit en bas.</b> Micro uniquement clash, karaoké et salons micro + caméra Premium.'
       + (isQuiz ? ' Réponds aux questions et écris aux gens.' : '') + '</span>';
   /* Court, pour tenir en entier dans la case sur téléphone. */
@@ -3439,14 +3408,13 @@ function enterRoom(id, adultConfirmed){
   renderTiles();
   renderSalonMediaBar();
   /* Aucun robot ne parle : le tchat ne contient que des messages système
-     de la démo et les messages écrits par la vraie personne qui teste. */
+     du salon et les messages écrits par les vraies personnes. */
   $("chatLog").innerHTML =
     '<div class="msg sys">Tu es dans <b>' + esc(r.name) + '</b>, ' + esc(me.pseudo)
     + '. Écris en bas et appuie sur <b>Envoyer</b> : ton message s\'affiche ici, au-dessus, pour les gens du salon.'
     + (r.adult ? ' 🔞 Salon spécial adultes Premium : photos un peu osées seulement ici, entre adultes consentants.' : '')
     + '</div>'
-    + '<div class="msg sys">Démo : profils d\'exemple, aucune vraie personne connectée, aucun robot ne répond. '
-    + 'Sur le vrai DiamantLand : de vraies personnes adultes (18+), zéro robot.</div>';
+    + '<div class="msg sys">Ici, que de vraies personnes adultes (18+), zéro robot.</div>';
   updateAvButtons();
   renderEntryRequests();
   renderPremiumPowers();
@@ -3507,7 +3475,7 @@ function ownerGemHTML(size){
 function renderTiles(){
   if(!currentRoom || !me) return;
   /* 🔴 Salon en direct : la liste des connectés vient UNIQUEMENT du
-     serveur (presents) — jamais les profils d'exemple de la démo. */
+     serveur (presents) — jamais de profils inventés. */
   if(typeof liveRoomId !== "undefined" && liveRoomId
      && typeof ROOM_SERVER_IDS !== "undefined" && ROOM_SERVER_IDS[currentRoom.id] === liveRoomId
      && typeof renderLiveTiles === "function"){
@@ -3525,7 +3493,7 @@ function renderTiles(){
       ? "toi · " + esc(p.ville || "") + (mine ? " · 💛 tu tiens ce salon" : "") + (canMic ? (micOn ? " · 🎙 micro ouvert" : " · 🔇 micro coupé") : " · ✍️ tchat écrit")
       : esc(p.ville || "") + (p.age ? " · " + p.age + " ans" : "") + " · " + esc(roleLabel(p.role))
         + (premiumMicIds[p.id] ? " · 🎙 micro donné (Premium)" + (premiumCamIds[p.id] ? " · 📷 caméra" : "")
-           : " · exemple démo");
+           : "");
     var inner = avatarHTML(p, 40)
       + '<span class="cp-main"><span class="cp-name">' + esc(p.pseudo) + (p.isMe ? " (toi)" : "")
       + ' ' + (p.isMe && mine ? ownerGemHTML(18) : pseudoGem(p, 18)) + statusBadge(p) + '</span>'
@@ -3547,14 +3515,14 @@ function updateAvButtons(){
   $("micBtn").style.display = canMic ? "" : "none";
   $("camBtn").style.display = canMic ? "" : "none";
   if($("salonToolbar")) $("salonToolbar").style.display = canMic ? "" : "none";
-  $("micBtn").textContent = micOn ? "🎙 Mon micro : ouvert (simulation)" : "🎙 Mon micro : coupé";
-  $("camBtn").textContent = camOn ? "📷 Ma caméra : ouverte (simulation)" : "📷 Ma caméra : coupée";
+  $("micBtn").textContent = micOn ? "🎙 Mon micro : ouvert" : "🎙 Mon micro : coupé";
+  $("camBtn").textContent = camOn ? "📷 Ma caméra : ouverte" : "📷 Ma caméra : coupée";
   $("micBtn").setAttribute("aria-pressed", micOn ? "true" : "false");
   $("camBtn").setAttribute("aria-pressed", camOn ? "true" : "false");
   $("avNote").textContent = !canMic
     ? "Pas de micro ici : écris en bas. Micro uniquement clash, karaoké et salons micro + caméra Premium."
     : adult
-    ? "Simulation démo : aucun son ni image ne sort de ton téléphone."
+    ? "Le son et l'image restent sur ton téléphone pour le moment : les autres personnes du salon ne les reçoivent pas encore."
     : "Micro et caméra : adultes 18+ uniquement.";
 }
 
@@ -3597,25 +3565,11 @@ function requestPrivateEntry(r){
     + '<button class="btn ghost" type="button" onclick="closeSheet()">Plus tard</button></div>');
   $("sendEntryRequest").addEventListener("click", function(){
     openSheet('<h2>⏳ Demande envoyée au propriétaire</h2>'
-      + '<p>Ta demande d\'entrée dans « <b style="color:var(--txt)">' + esc(r.name) + '</b> » est envoyée. '
-      + 'Le propriétaire va <b style="color:var(--txt)">accepter ou refuser</b>.</p>'
-      + '<p>Dans cette démo, le propriétaire est un exemple pas connecté : choisis sa réponse pour tester les deux cas. '
-      + 'Sur le vrai DiamantLand, ce sera une vraie personne qui répondra.</p>'
-      + '<div class="actions"><button class="btn" type="button" id="ownerAccepts">✅ (Démo) Le propriétaire accepte</button>'
-      + '<button class="btn danger" type="button" id="ownerRefuses">⛔ (Démo) Le propriétaire refuse</button></div>');
-    $("ownerAccepts").addEventListener("click", function(){
-      approvedPrivateRooms[r.id] = true;
-      closeSheet();
-      toast("✅ Le propriétaire a accepté ta demande : bienvenue dans son salon privé « " + r.name + " » !");
-      enterRoom(r.id);
-    });
-    $("ownerRefuses").addEventListener("click", function(){
-      openSheet('<h2>⛔ Demande refusée</h2>'
-        + '<p>Le propriétaire de « <b style="color:var(--txt)">' + esc(r.name) + '</b> » a refusé ta demande d\'entrée. '
-        + 'C\'est son salon privé : il accepte ou refuse qui il veut.</p>'
-        + '<p>🛡 Seuls les modérateurs, les modérateurs de confiance et l\'admin rdassh peuvent toujours entrer partout.</p>'
-        + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord</button></div>');
-    });
+      + '<p>Ta demande d\'entrée dans « <b style="color:var(--txt)">' + esc(r.name) + '</b> » est notée. '
+      + 'Le propriétaire du salon la verra et pourra <b style="color:var(--txt)">accepter ou refuser</b>.</p>'
+      + '<p>Tu pourras entrer dans ce salon quand le propriétaire aura accepté ta demande. '
+      + 'En attendant, les salons publics sont ouverts tout de suite.</p>'
+      + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord</button></div>');
   });
 }
 function renderEntryRequests(){
@@ -3634,7 +3588,7 @@ function renderEntryRequests(){
     + (requests.length ? ' <span class="tag live">' + requests.length + ' en attente</span>' : '') + '</h4>'
     + '<p>Tu es le propriétaire : <b style="color:#fff">accepte ou refuse</b> les gens qui veulent entrer dans ton salon privé. '
     + 'Les modérateurs, les modérateurs de confiance et l\'admin rdassh peuvent toujours entrer partout, sans demande.'
-    + (requests.length ? '<br>Dans cette démo, ces demandes sont des exemples pas connectés ; sur le vrai DiamantLand, ce seront de vraies personnes.' : '')
+
     + '</p>';
   if(!requests.length)
     html += '<p>Aucune demande d\'entrée en attente pour le moment.</p>';
@@ -3725,7 +3679,7 @@ function renderPremiumPowers(){
       + '25 € = 4 personnes + caméra, mute 30 secondes / 3 minutes.</b> '
       + 'Tous les Premium peuvent <b style="color:#fff">bannir de leur salon</b> les gens qui se comportent mal, '
       + 'sauf les modérateurs, les modérateurs de confiance et l\'admin rdassh. '
-      + 'Paiement PayPal sur le compte de rdassh sur le vrai site ; démo sans vrai paiement.</p>'
+      + 'Paiement PayPal sur le compte de rdassh ; le paiement depuis le site n\'est pas encore branché.</p>'
       + '<button class="btn gold small" type="button" onclick="choosePremiumSheet()">Choisir mon Premium payant</button></div>';
     return;
   }
@@ -3824,7 +3778,7 @@ function togglePremiumCam(id){
   else{
     premiumCamIds[id] = true;
     premiumLog("<b>" + esc(me.pseudo) + "</b> (Premium 25 €) a donné la caméra à <b>" + esc(person.pseudo) + "</b> dans « " + esc(currentRoom.name) + " ».");
-    toast("📷 Caméra donnée à " + person.pseudo + " (Premium 25 €, simulation dans la démo).");
+    toast("📷 Caméra donnée à " + person.pseudo + " (Premium 25 €).");
   }
   renderTiles(); renderPremiumPowers();
 }
@@ -3901,13 +3855,13 @@ $("micBtn").addEventListener("click", function(){
   if(!micAllowed(currentRoom)){ toast("Pas de micro dans ce salon : on écrit. Le micro, c'est uniquement dans le Salon Clash, le Salon Karaoké et les salons micro + caméra Premium."); return; }
   if(!isAdult()){ toast("Micro réservé aux 18 ans et plus."); return; }
   micOn = !micOn; updateAvButtons(); renderTiles();
-  toast(micOn ? "Ton micro est ouvert (simulation)." : "Ton micro est coupé.");
+  toast(micOn ? "Ton micro est ouvert." : "Ton micro est coupé.");
 });
 $("camBtn").addEventListener("click", function(){
   if(!micAllowed(currentRoom)){ toast("Pas de caméra dans ce salon : on écrit. La caméra, c'est dans les salons micro + caméra des Premium."); return; }
   if(!isAdult()){ toast("Caméra réservée aux 18 ans et plus."); return; }
   camOn = !camOn; updateAvButtons(); renderTiles();
-  toast(camOn ? "Ta caméra est ouverte (simulation)." : "Ta caméra est coupée.");
+  toast(camOn ? "Ta caméra est ouverte." : "Ta caméra est coupée.");
 });
 $("backRooms").addEventListener("click", function(){ exitSalonTo("salons"); });
 $("salonRulesBtn").addEventListener("click", openSalonRules);
@@ -3919,10 +3873,10 @@ $("connectedToggle").addEventListener("click", function(){
 var chatWarned = false;
 /* ================= Protection anti-flood =================
    Flood = plein de messages répétés ou trop rapides pour inonder le tchat.
-   Détection démo : 6 messages en 10 secondes, ou 3 fois le même message.
+   Détection : 6 messages en 10 secondes, ou 3 fois le même message.
    Sanctions : 1) avertissement, 2) mute, 3) ban automatique par les
    modérateurs, signalé aux modérateurs et à rdassh. Récidive : ban à vie
-   (modérateurs de confiance / admin). Durées raccourcies dans la démo. */
+   (modérateurs de confiance / admin). */
 var floodState = {times:[], last:"", repeat:0, strikes:0, lastStrike:0,
                   mutedUntil:0, bannedUntil:0, bans:0, lifeBan:false};
 var floodAlerts = [];
@@ -3951,8 +3905,8 @@ function floodStatusText(){
     return "⛔ Tu es banni à vie de DiamantLand pour flood répété (modérateurs de confiance / admin rdassh). "
       + "Pour demander à revenir : amende grand délit 50 € par PayPal vers Roland, si rdassh accepte.";
   if(floodState.bannedUntil > Date.now())
-    return "⛔ Ban automatique anti-flood : tu es banni 3 heures de DiamantLand (démo raccourcie : encore "
-      + floodSecs(floodState.bannedUntil) + " s). Signalé aux modérateurs et à rdassh. "
+    return "⛔ Ban automatique anti-flood : tu es banni de DiamantLand (encore "
+      + floodSecs(floodState.bannedUntil) + " s avant de pouvoir réécrire ici). Signalé aux modérateurs et à rdassh. "
       + "Tu peux payer l'amende de 5 € pour revenir tout de suite, sans attendre la fin des 3 heures.";
   if(floodState.mutedUntil > Date.now())
     return "🔇 Mute anti-flood : ton tchat est coupé encore " + floodSecs(floodState.mutedUntil)
@@ -3967,7 +3921,7 @@ function updateFloodUI(){
     box.hidden = false;
     box.innerHTML = esc(floodStatusText())
       + (floodState.mutedUntil > Date.now() && !floodState.lifeBan && floodState.bannedUntil <= Date.now()
-          ? "" : ' <button class="btn gold small" type="button" onclick="myBannedSheet()">💶 Payer l\'amende et revenir (démo)</button>');
+          ? "" : ' <button class="btn gold small" type="button" onclick="myBannedSheet()">💶 Voir l\'amende pour revenir</button>');
     input.disabled = true; btn.disabled = true;
     input.placeholder = floodState.mutedUntil > Date.now() && floodState.bannedUntil <= Date.now() && !floodState.lifeBan
       ? "Mute anti-flood : tchat coupé…" : "Banni : paie l'amende pour revenir…";
@@ -4003,22 +3957,22 @@ function renderFloodPanel(){
   if(mine){
     mine.innerHTML = !me ? ""
       : floodState.lifeBan
-        ? "<b style='color:var(--red)'>Ton état (démo) : banni à vie pour flood répété.</b> Amende grand délit : <b style='color:var(--yellow)'>50 €</b> par PayPal vers Roland, si rdassh accepte le retour. "
+        ? "<b style='color:var(--red)'>Ton état : banni à vie pour flood répété.</b> Amende grand délit : <b style='color:var(--yellow)'>50 €</b> par PayPal vers Roland, si rdassh accepte le retour. "
           + '<button class="btn gold small" type="button" onclick="myBannedSheet()">Voir l\'écran de retour</button>'
       : floodState.bannedUntil > Date.now()
-        ? "<b style='color:var(--red)'>Ton état (démo) : ban automatique anti-flood 3 h</b> (encore " + floodSecs(floodState.bannedUntil)
-          + " s en démo raccourcie). Amende pour revenir tout de suite : <b style='color:var(--yellow)'>5 €</b> par PayPal vers Roland. "
+        ? "<b style='color:var(--red)'>Ton état : ban automatique anti-flood 3 h</b> (encore " + floodSecs(floodState.bannedUntil)
+          + " s). Amende pour revenir tout de suite : <b style='color:var(--yellow)'>5 €</b> par PayPal vers Roland. "
           + '<button class="btn gold small" type="button" onclick="myBannedSheet()">Voir l\'écran de retour</button>'
       : floodState.mutedUntil > Date.now()
-        ? "<b style='color:var(--yellow)'>Ton état (démo) : mute anti-flood</b>, tchat coupé encore " + floodSecs(floodState.mutedUntil) + " s."
+        ? "<b style='color:var(--yellow)'>Ton état : mute anti-flood</b>, tchat coupé encore " + floodSecs(floodState.mutedUntil) + " s."
       : floodState.strikes > 0
-        ? "<b style='color:var(--yellow)'>Ton état (démo) : " + floodState.strikes + " avertissement(s) anti-flood.</b> Encore du flood = mute, puis ban automatique."
-        : "Ton état (démo) : aucun avertissement anti-flood. Pour essayer, envoie plein de messages très vite dans un salon.";
+        ? "<b style='color:var(--yellow)'>Ton état : " + floodState.strikes + " avertissement(s) anti-flood.</b> Encore du flood = mute, puis ban automatique."
+        : "Ton état : aucun avertissement anti-flood. Pour essayer, envoie plein de messages très vite dans un salon.";
   }
   list.innerHTML = floodAlerts.length ? floodAlerts.map(function(a){
     return '<div class="alert-item">🌊 <b>' + esc(a.who) + '</b> — <b>' + esc(a.sanction) + '</b> à ' + esc(a.when)
       + ' dans <b>' + esc(a.room) + '</b> (' + esc(a.reason) + '). Signalé aux modérateurs et à rdassh.'
-      + '<br>Amende pour revenir : <b style="color:var(--yellow)">' + esc(a.fine) + '</b> par PayPal vers Roland (démo : aucun vrai paiement).</div>';
+      + '<br>Amende pour revenir : <b style="color:var(--yellow)">' + esc(a.fine) + '</b> par PayPal vers Roland (paiement depuis le site pas encore branché).</div>';
   }).join("")
   : '<div class="card empty">Aucun ban anti-flood pour le moment.<br>Quand quelqu\'un inondera un tchat, le ban automatique apparaîtra ici, chez les modérateurs et chez rdassh.</div>';
 }
@@ -4040,7 +3994,7 @@ function registerFlood(reason){
   } else if(floodState.strikes === 2){
     floodState.mutedUntil = now + 30000;
     if(log) log.innerHTML += '<div class="msg flood">🔇 Mute anti-flood, ' + esc(me.pseudo)
-      + ' : ton tchat est coupé 30 secondes (démo). Encore du flood après = ban automatique par les modérateurs, signalé à rdassh.</div>';
+      + ' : ton tchat est coupé 30 secondes. Encore du flood après = ban automatique par les modérateurs, signalé à rdassh.</div>';
     floodLog("<b>Anti-flood</b> : <b>" + esc(me.pseudo) + "</b> mis en <b>mute</b> dans <b>" + esc(roomName) + "</b> (" + esc(reason) + ").");
     toast("🔇 Mute anti-flood : tchat coupé 30 secondes. Encore du flood = ban automatique.");
   } else {
@@ -4077,28 +4031,15 @@ function myBannedSheet(){
   var f = FINES[key];
   openSheet('<h2>⛔ Tu es banni de DiamantLand</h2>'
     + '<p>' + esc(floodStatusText() || "Ban anti-flood.") + '</p>'
-    + '<p>Pour revenir, tu paies une <b style="color:var(--txt)">amende selon le délit</b>, par <b style="color:var(--txt)">PayPal sur le compte de Roland (l\'admin rdassh)</b>. '
-    + 'Dans cette démo, <b style="color:var(--txt)">aucun vrai paiement</b> : le bouton ci-dessous simule le paiement, gratuitement.</p>'
+    + '<p>Pour revenir avant la fin du ban, l\'amende se paie par <b style="color:var(--txt)">PayPal sur le compte de Roland (l\'admin rdassh)</b>, selon le délit :</p>'
     + fineScaleHTML(key)
     + '<p>Ton amende : <span class="fine-amount">' + f.amount + '</span> <b style="color:var(--txt)">(' + esc(f.short) + ')</b>'
     + (life ? '<br>Ban à vie : le retour n\'est possible que si rdassh / les modérateurs de confiance acceptent, avec l\'amende grand délit.'
-            : '<br>En payant les 5 €, tu reviens <b style="color:var(--txt)">tout de suite</b>, sans attendre la fin des 3 heures. Sinon, tu attends la fin du ban (démo raccourcie à 1 minute).')
+            : '<br>En payant les 5 €, tu reviens <b style="color:var(--txt)">tout de suite</b>, sans attendre la fin des 3 heures. Sinon, tu attends la fin du ban.')
     + '</p>'
-    + '<div class="actions"><button class="btn gold" type="button" id="payMyFineBtn">💶 Payer l\'amende de ' + f.amount + ' via PayPal (démo, gratuit) et revenir</button>'
-    + '<button class="btn ghost" type="button" onclick="closeSheet()">Attendre la fin du ban</button>'
+    + '<p><b style="color:var(--txt)">Le paiement de l\'amende depuis le site n\'est pas encore branché :</b> aucun argent ne part d\'ici pour le moment.</p>'
+    + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">Attendre la fin du ban</button>'
     + '<button class="btn ghost" type="button" onclick="closeSheet();exitSalonTo(\'moderation\')">🛡 Voir le panneau modération</button></div>');
-  $("payMyFineBtn").addEventListener("click", function(){
-    floodState.lifeBan = false;
-    floodState.bannedUntil = 0;
-    floodState.mutedUntil = 0;
-    floodState.strikes = 0;
-    floodLog("<b>Amende de retour</b> : <b>" + esc(me.pseudo) + "</b> a payé l'amende de <b>" + f.amount
-      + "</b> (" + esc(f.short) + ") par PayPal vers Roland (simulation démo, aucun vrai paiement) et peut revenir dans DiamantLand.");
-    closeSheet();
-    updateFloodUI();
-    renderModeration();
-    toast("Amende de " + f.amount + " payée en démo (aucun vrai paiement, PayPal vers Roland sur le vrai site) : tu peux revenir tout de suite. Ne refais pas de flood, la récidive mène au ban à vie.");
-  });
 }
 function renderFineChoice(){
   var sel = $("fineChoice"), out = $("fineChoiceAmount");
@@ -4110,15 +4051,15 @@ function bannedReturnDemo(){
   var sel = $("fineChoice");
   var key = sel ? sel.value : "ban3";
   var f = FINES[key] || FINES.ban3;
-  openSheet('<h2>⛔ Écran de retour après un ban (exemple démo)</h2>'
+  openSheet('<h2>⛔ Écran de retour après un ban</h2>'
     + '<p>Voici ce que voit une personne bannie qui veut revenir dans DiamantLand. Elle paie une <b style="color:var(--txt)">amende selon le délit</b>, par <b style="color:var(--txt)">PayPal sur le compte de Roland</b>. '
-    + 'Les modérateurs et l\'admin choisissent si c\'est un petit ou un grand délit. Dans cette démo, <b style="color:var(--txt)">aucun vrai paiement</b>.</p>'
+    + 'Les modérateurs et l\'admin choisissent si c\'est un petit ou un grand délit.</p>'
     + fineScaleHTML(key)
     + '<p>Amende choisie : <span class="fine-amount">' + f.amount + '</span> <b style="color:var(--txt)">(' + esc(f.short) + ')</b>'
     + (key === "ban3" ? '<br>Avec les 5 €, la personne revient <b style="color:var(--txt)">tout de suite</b>, sans attendre la fin des 3 heures.' : '')
     + '</p>'
-    + '<div class="actions"><button class="btn gold" type="button" onclick="closeSheet();toast(\'Simulation démo : amende de ' + f.amount + ' payée via PayPal vers Roland, aucun vrai paiement. La personne peut revenir.\')">💶 Payer ' + f.amount + ' via PayPal (démo) et revenir</button>'
-    + '<button class="btn ghost" type="button" onclick="closeSheet()">Fermer</button></div>');
+    + '<p><b style="color:var(--txt)">Le paiement de l\'amende depuis le site n\'est pas encore branché :</b> aucun argent ne part d\'ici pour le moment.</p>'
+    + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">Fermer</button></div>');
 }
 function setFineType(id, value){
   var p = memberById(id);
@@ -4137,22 +4078,13 @@ function bannedReturnSheet(id){
   openSheet('<h2>⛔ ' + esc(p.pseudo) + ' veut revenir dans DiamantLand</h2>'
     + '<p>' + esc(p.pseudo) + ' ' + pseudoGem(p,20) + ' est actuellement <b style="color:var(--txt)">'
     + esc({ban3:"banni 3 heures", ban24:"banni 24 heures", banvie:"banni à vie"}[p.status] || "banni") + '</b>. '
-    + 'Pour revenir, amende selon le délit, par <b style="color:var(--txt)">PayPal sur le compte de Roland</b>. '
-    + 'Démo : <b style="color:var(--txt)">aucun vrai paiement</b>.</p>'
+    + 'Pour revenir, amende selon le délit, par <b style="color:var(--txt)">PayPal sur le compte de Roland</b>.</p>'
     + fineScaleHTML(key)
     + '<p>Amende décidée par les modérateurs / l\'admin : <span class="fine-amount">' + f.amount + '</span> <b style="color:var(--txt)">(' + esc(f.short) + ')</b>'
     + (key === "ban3" ? '<br>Avec les 5 €, retour <b style="color:var(--txt)">tout de suite</b>, sans attendre la fin des 3 heures.' : '')
     + '</p>'
-    + '<div class="actions"><button class="btn gold" type="button" id="payMemberFineBtn">💶 Simuler le paiement PayPal de ' + f.amount + ' et lever le ban (démo)</button>'
-    + '<button class="btn ghost" type="button" onclick="closeSheet()">Pas encore</button></div>');
-  $("payMemberFineBtn").addEventListener("click", function(){
-    p.status = ""; p.bannedUntil = null; p.bannedBy = "";
-    floodLog("<b>Amende de retour</b> : <b>" + esc(p.pseudo) + "</b> a payé l'amende de <b>" + f.amount
-      + "</b> (" + esc(f.short) + ") par PayPal vers Roland (simulation démo, aucun vrai paiement) : ban levé, retour dans DiamantLand.");
-    closeSheet();
-    renderModeration(); renderMembers();
-    toast(p.pseudo + " a payé l'amende de " + f.amount + " en démo (PayPal vers Roland sur le vrai site) : ban levé.");
-  });
+    + '<p><b style="color:var(--txt)">Le paiement de l\'amende depuis le site n\'est pas encore branché :</b> le ban ne peut pas encore être levé depuis cette page.</p>'
+    + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">Fermer</button></div>');
 }
 $("chatForm").addEventListener("submit", function(e){
   e.preventDefault();
@@ -4160,7 +4092,7 @@ $("chatForm").addEventListener("submit", function(e){
   if(!txt) return;
   /* 🔴 Salon branché au serveur : le message part par le WebSocket et
      s'affiche quand le serveur le renvoie à tout le salon (aucun
-     affichage simulé). Le flood est refusé par le serveur lui-même,
+     affichage). Le flood est refusé par le serveur lui-même,
      qui envoie alors son message d'erreur, affiché dans le salon. */
   if(currentRoom && typeof ROOM_SERVER_IDS !== "undefined" && ROOM_SERVER_IDS[currentRoom.id]
      && typeof liveRoomId !== "undefined" && liveRoomId === ROOM_SERVER_IDS[currentRoom.id]
@@ -4195,7 +4127,7 @@ $("chatForm").addEventListener("submit", function(e){
   log.innerHTML += '<div class="msg mine"><span class="who">' + avatarHTML(me,22) + ' ' + esc(me.pseudo) + ' ' + pseudoGem(me,16) + '</span>' + esc(txt) + '</div>';
   if(!chatWarned){
     chatWarned = true;
-    log.innerHTML += '<div class="msg sys">Ton message est affiché au-dessus. Personne ne répond dans la démo : zéro robot, seulement de vraies personnes adultes sur le vrai site.</div>';
+    log.innerHTML += '<div class="msg sys">Ton message est affiché au-dessus. Zéro robot ici : seules de vraies personnes adultes peuvent répondre.</div>';
   }
   log.scrollTop = log.scrollHeight;
 });
@@ -4210,38 +4142,33 @@ $("roomModBtn").addEventListener("click", function(){ exitSalonTo("moderation");
 function renderMembers(){
   var q = ($("searchMember").value || "").toLowerCase();
   var region = $("filterRegion").value, sexe = $("filterSexe").value;
-  var list = MEMBERS.filter(function(p){
-    if(p.status === "invisible" && !(me && (me.role === "admin" || me.role === "confiance"))) return false;
+  var list = directoryPeople().filter(function(p){
     if(q && (p.pseudo + " " + p.ville + " " + (p.dept || "")).toLowerCase().indexOf(q) < 0) return false;
     if(region && p.region !== region) return false;
     if(sexe && p.sexe !== sexe) return false;
     return true;
   });
-  $("membersCount").textContent = list.length + " fiche" + (list.length>1?"s":"") + " d'exemple affichée" + (list.length>1?"s":"") + " (démo, pas de vraies personnes connectées).";
+  $("membersCount").textContent = me
+    ? "Ici, seule ta fiche est affichée : les autres membres connectés se voient dans les salons, à côté des messages."
+    : "";
   $("membersGrid").innerHTML = list.length ? list.map(function(p){
-    return '<button class="card member-card" type="button" onclick="openProfileById(\'' + p.id + '\')">'
+    return '<button class="card member-card" type="button" onclick="openProfile(me, true)">'
       + '<span class="head">' + avatarHTML(p)
-      + '<span><h3>' + esc(p.pseudo) + ' ' + pseudoGem(p,20) + statusBadge(p) + '</h3>'
+      + '<span><h3>' + esc(p.pseudo) + ' (toi) ' + pseudoGem(p,20) + statusBadge(p) + '</h3>'
       + '<span class="meta">' + esc(roleLabel(p.role)) + accessBadge(p) + '</span></span></span>'
       + '<span class="meta">📍 ' + esc(p.ville) + ' · ' + esc(p.dept || deptLabel(villeDept(p.ville)) || "") + ' · ' + esc(p.region)
       + (p.age ? '<br>' + p.age + ' ans · ' + (p.sexe==="F" ? "Femme" : "Homme") : '<br>Fondateur de DiamantLand')
-      + '<br>' + esc(levelLabel(p)) + ' · ' + hoursOf(p) + ' h de présence</span></button>';
-  }).join("") : '<div class="card empty">Personne ne correspond à cette recherche.<br>Essaie une autre ville ou une autre région.</div>';
+      + '<br>' + esc(levelLabel(p)) + '</span></button>';
+  }).join("") : '<div class="card empty">Aucune fiche ne correspond à cette recherche.<br>Les personnes connectées dans les salons apparaissent à côté des messages, dans chaque salon.</div>';
 }
 function renderRanking(){
-  var all = MEMBERS.slice();
-  if(me) all.push({pseudo:me.pseudo + " (toi)", role:(me.role||"membre"), level:me.level, count:me.count, points:me.points, hue:me.hue, avatar:me.avatar});
-  all.sort(function(a,b){ return (b.level*3+b.count) - (a.level*3+a.count) || b.points - a.points; });
-  $("rankingList").innerHTML = all.slice(0,8).map(function(p, i){
-    var medal = ["🥇","🥈","🥉"][i] || (i+1) + ".";
-    var nameHTML = (p.id && memberById(p.id))
-      ? '<button class="pseudo-btn" type="button" title="Appuie sur le pseudo pour ouvrir la fiche de ' + esc(p.pseudo) + '" onclick="openProfileById(\'' + p.id + '\')"><b>' + esc(p.pseudo) + '</b> ' + pseudoGem(p,18) + '</button>' + statusBadge(p)
-      : '<b>' + esc(p.pseudo) + '</b> ' + pseudoGem(p,18);
-    return '<li><span class="pos">' + medal + '</span>' + avatarHTML(p)
-      + '<span>' + nameHTML
+  var all = directoryPeople();
+  $("rankingList").innerHTML = all.length ? all.map(function(p, i){
+    return '<li><span class="pos">🥇</span>' + avatarHTML(p)
+      + '<span><b>' + esc(p.pseudo) + ' (toi)</b> ' + pseudoGem(p,18)
       + '<br><small style="color:var(--muted)">' + esc(levelLabel(p)) + ' · ' + esc(roleLabel(p.role)) + '</small></span>'
       + '<span class="pts">' + p.points + ' pts</span></li>';
-  }).join("");
+  }).join("") : '<li class="empty">Ton classement apparaîtra ici quand tu seras connecté.</li>';
 }
 function openProfileById(id){ var p = memberById(id); if(p) openProfile(p, false); }
 /* ===== 👑 Premium : photos, musique, fichiers, privé, appel =====
@@ -4251,20 +4178,20 @@ function openProfileById(id){ var p = memberById(id); if(p) openProfile(p, false
    envoyer des fichiers/dossiers, des photos et de la musique, et
    proposer un appel avec caméra, ou sans caméra avec le micro seul.
    La personne en face doit accepter avant l'appel ; elle peut
-   refuser, bloquer ou signaler. Démo statique : aperçu local des
-   fichiers et appel simulé, aucun vrai envoi ni vrai appel — le
+   refuser, bloquer ou signaler. Tant que ce n'est pas branché :
+   aperçu local des fichiers, aucun vrai envoi ni vrai appel — le
    vrai fonctionnement relèvera du serveur, avec de vraies personnes. */
 var blockedByMe = {}, blockedMe = {}, currentPrivateId = null;
 var callTimer = null;
 function premiumLockedSheet(feature){
   openSheet('<h2>🔒 Fonction Premium</h2>'
     + '<p><b style="color:var(--txt)">' + esc(feature) + '</b>, c\'est réservé aux <b style="color:var(--txt)">Premium payants</b> '
-    + '(5 €, 10 € ou 25 €, PayPal sur le compte de l\'admin rdassh sur le vrai site).</p>'
+    + '(5 €, 10 € ou 25 €, PayPal sur le compte de l\'admin rdassh).</p>'
     + '<p>Avec le Premium, tu peux <b style="color:var(--txt)">envoyer des clips de musique</b> dans les salons '
     + '(les photos et la musique sont pour tout le monde dès le diamant blanc), <b style="color:var(--txt)">envoyer des fichiers, des photos et de la musique en conversation privée</b>, <b style="color:var(--txt)">tchatter en privé</b> en appuyant sur le pseudo '
     + 'd\'une personne puis sur sa fiche, et lui proposer un <b style="color:var(--txt)">appel avec caméra, ou sans caméra '
     + 'avec seulement le micro</b> — elle doit accepter avant l\'appel.</p>'
-    + '<p>Dans cette démo, aucun vrai paiement : active un Premium pour essayer tout de suite.</p>'
+    + '<p>Le paiement Premium depuis le site n\'est pas encore branché : ces fonctions s\'ouvriront quand ton Premium sera actif sur ton compte.</p>'
     + '<div class="actions"><button class="btn gold" type="button" id="lockedChoosePremium">👑 Choisir mon Premium (5 € / 10 € / 25 €)</button>'
     + '<button class="btn ghost" type="button" onclick="closeSheet()">Plus tard</button></div>');
   $("lockedChoosePremium").addEventListener("click", function(){
@@ -4382,7 +4309,7 @@ function handleMediaFile(input, kind, scope){
   if(kind === "photo" && file.type.indexOf("image/") !== 0){ toast("Choisis une vraie photo (image) à envoyer."); return; }
   if(kind === "musique" && file.type.indexOf("audio/") !== 0){ toast("Choisis un vrai fichier de musique (audio) à envoyer."); return; }
   if(kind === "clip" && file.type.indexOf("video/") !== 0){ toast("Choisis un vrai clip (vidéo) à envoyer."); return; }
-  if(file.size > 50*1024*1024){ toast("Fichier trop gros pour la démo (50 Mo maximum)."); return; }
+  if(file.size > 50*1024*1024){ toast("Fichier trop gros (50 Mo maximum)."); return; }
   if(scope === "salon"){
     if(floodState.lifeBan || floodState.bannedUntil > Date.now() || floodState.mutedUntil > Date.now()){
       updateFloodUI(); toast(floodStatusText()); return;
@@ -4409,14 +4336,13 @@ function handleMediaFile(input, kind, scope){
     body = '<span class="file-chip">📁 <span>' + esc(file.name) + '<br><small>' + fmtFileSize(file.size) + '</small></span></span>';
   log.innerHTML += '<div class="msg mine"><span class="who">' + avatarHTML(me,22) + ' ' + esc(me.pseudo)
     + ' ' + pseudoGem(me,16) + (premium ? ' 👑 ' + esc(premiumLabel()) : '') + '</span>' + body
-    + '<span class="media-note">Aperçu local de la démo, affiché dans les messages au-dessus : aucun vrai envoi. '
-    + 'Sur le vrai DiamantLand, ' + (scope === "salon" ? "les vraies personnes de ce salon le verront ici."
-        : "la vraie personne en face le recevra en privé.") + '</span></div>';
+    + '<span class="media-note">Aperçu sur ton appareil seulement, affiché au-dessus : l\'envoi de fichiers n\'est pas encore branché, '
+    + 'les autres personnes ne voient pas ce fichier pour le moment.</span></div>';
   log.scrollTop = log.scrollHeight;
-  toast(kind === "photo" ? "📷 Photo affichée en aperçu local (démo, aucun vrai envoi)."
-    : kind === "musique" ? "🎵 Musique affichée en aperçu local (démo, aucun vrai envoi)."
-    : kind === "clip" ? "🎬 Clip affiché en aperçu local (démo, aucun vrai envoi)."
-    : "📁 Fichier affiché en aperçu local (démo, aucun vrai envoi).");
+  toast(kind === "photo" ? "📷 Photo affichée en aperçu sur ton appareil seulement (envoi pas encore branché)."
+    : kind === "musique" ? "🎵 Musique affichée en aperçu sur ton appareil seulement (envoi pas encore branché)."
+    : kind === "clip" ? "🎬 Clip affiché en aperçu sur ton appareil seulement (envoi pas encore branché)."
+    : "📁 Fichier affiché en aperçu sur ton appareil seulement (envoi pas encore branché).");
 }
 /* Sur la fiche, après avoir appuyé sur le pseudo : tchatter en privé,
    appel caméra ou micro seul — verrouillés sans Premium. */
@@ -4438,7 +4364,7 @@ function bannedPanelHTML(p){
     + 'même s\'il change de pseudo, l\'équipe le reconnaîtra toujours avec le badge rouge, '
     + 'jusqu\'à la fin du ban ou jusqu\'à ce qu\'une personne autorisée le retire.</p>'
     + '<div class="pp-btns">'
-    + '<button class="btn ghost" type="button" onclick="renameBannedDemo(\'' + p.id + '\')">(Démo) Il change de pseudo : vérifier qu\'on le reconnaît</button>'
+    + '<button class="btn ghost" type="button" onclick="renameBannedDemo(\'' + p.id + '\')">Il change de pseudo : vérifier qu\'on le reconnaît</button>'
     + (canLift
         ? '<button class="btn" type="button" onclick="liftSiteBan(\'' + p.id + '\')">Lever le ban (personne autorisée)</button>'
         : '<p style="margin:0">Ban à vie : seul rdassh ou un modérateur de confiance peut le lever.</p>')
@@ -4447,13 +4373,13 @@ function bannedPanelHTML(p){
 function renameBannedDemo(id){
   var p = memberById(id);
   if(!p || !canSeeBannedBadge(p)) return;
-  openSheet('<h2>🔁 ' + esc(p.pseudo) + ' change de pseudo (démo)</h2>'
+  openSheet('<h2>🔁 ' + esc(p.pseudo) + ' change de pseudo</h2>'
     + '<p>' + esc(p.pseudo) + ' est <b style="color:var(--txt)">banni ' + banDurationLabel(p) + '</b> et essaie de se cacher '
     + 'en changeant de pseudo. Tape son nouveau pseudo : le ban suit <b style="color:var(--txt)">son compte</b>, '
     + 'donc l\'équipe le reconnaîtra quand même, avec le badge rouge, l\'ancien et le nouveau pseudo.</p>'
     + '<div class="field"><label for="newBannedPseudo">Nouveau pseudo</label>'
     + '<input id="newBannedPseudo" maxlength="24" placeholder="Ex. : NouveauPseudo75"></div>'
-    + '<div class="actions"><button class="btn danger" type="button" id="confirmRenameBanned">Changer son pseudo (démo)</button>'
+    + '<div class="actions"><button class="btn danger" type="button" id="confirmRenameBanned">Changer son pseudo</button>'
     + '<button class="btn ghost" type="button" onclick="openProfileById(\'' + p.id + '\')">Annuler</button></div>');
   $("confirmRenameBanned").addEventListener("click", function(){
     var next = $("newBannedPseudo").value.trim();
@@ -4493,8 +4419,7 @@ function premiumPrivateHTML(p){
   }
   if(blockedMe[p.id]){
     return '<div class="premium-private"><h3>🚫 ' + esc(p.pseudo) + ' t\'a bloqué</h3>'
-      + '<p>Tu ne peux plus lui écrire en privé ni lui proposer d\'appel. C\'est son choix, on le respecte.</p>'
-      + '<div class="pp-btns"><button class="btn ghost" type="button" onclick="resetBlockedMe(\'' + p.id + '\')">(Démo) Réinitialiser le blocage pour retester</button></div></div>';
+      + '<p>Tu ne peux plus lui écrire en privé ni lui proposer d\'appel. C\'est son choix, on le respecte.</p></div>';
   }
   var lock = premium ? "" : " locked";
   var pre = premium ? "" : "🔒 ";
@@ -4540,15 +4465,15 @@ function blockPerson(id){
    🗺 Règle de Roland : sur chaque région, 2 à 3 modérateurs, choisis par
    rdassh — maximum 3 modérateurs (bleu + confiance) par région. */
 function regionModerators(region){
-  return MEMBERS.filter(function(m){
+  return directoryPeople().filter(function(m){
     return m.region === region && (m.role === "moderateur" || m.role === "confiance");
   });
 }
 function renderRegionMods(){
   var box = $("regionMods"); if(!box) return;
   var regions = [];
-  MEMBERS.forEach(function(m){
-    if(m.region !== "Partout" && regions.indexOf(m.region) < 0) regions.push(m.region);
+  DEPARTEMENTS.forEach(function(d){
+    if(regions.indexOf(d[2]) < 0) regions.push(d[2]);
   });
   regions.sort();
   box.innerHTML = regions.map(function(region){
@@ -4615,7 +4540,7 @@ function setIdentChoice(choice){
   me.identChoice = choice;
   identified = true;
   renderMe();
-  toast("🪪 Identification par " + choice + " enregistrée (démo) : tu gardes ton diamant pendant 1 mois.");
+  toast("🪪 Identification par " + choice + " enregistrée : tu gardes ton diamant pendant 1 mois.");
   openProfile(me, true);
 }
 /* 💝 Dons reçus par un modérateur : les MONTANTS ne sont visibles que
@@ -4706,8 +4631,8 @@ function openProfile(p, isMe){
       + '<input id="profileImageInput" type="file" accept="image/*" hidden aria-label="Choisir une image d\'avatar depuis mon téléphone" onchange="handleAvatarPhoto(this,\'profile\',\'image\')">'
       + '<p class="avatar-drawn-label">Ou choisis une personne dessinée proposée :</p>'
       + '<div class="avatar-picker" role="group" aria-label="Personnes dessinées proposées comme avatar">' + avatarPickerHTML("profile") + '</div>'
-      + '<p class="avatar-note">Dans cette démo, ta photo ou ton image reste sur ton téléphone : <b style="color:var(--txt)">lecture locale seulement, aucun envoi réel</b>.</p></div>'
-      + '<div class="actions"><button class="btn" type="button" onclick="closeSheet();gainDiamond()">Gagner un diamant (démo)</button>'
+      + '<p class="avatar-note">Ta photo ou ton image reste sur ton téléphone : <b style="color:var(--txt)">elle reste sur ton appareil</b>.</p></div>'
+      + '<div class="actions">'
       + '<button class="btn gold" type="button" onclick="closeSheet();switchView(\'premium\')">'
       + (premium ? '👑 Mon ' + esc(premiumLabel()) + ' — ' + premiumMicLimit() + ' micros' : '👑 Premium payant 5 € / 10 € / 25 €')
       + '</button></div>';
@@ -4717,152 +4642,26 @@ function openProfile(p, isMe){
 function privateChat(id){
   var p = memberById(id);
   if(!p) return;
-  if(!premium){ premiumLockedSheet("Tchatter en privé avec " + p.pseudo); return; }
-  if(blockedByMe[id] || blockedMe[id]){ openProfile(p, false); return; }
-  currentPrivateId = id;
-  openSheet('<h2>💬 Privé avec ' + esc(p.pseudo) + ' ' + pseudoGem(p,24)
-    + ' <span class="tag priv">👑 ' + esc(premiumLabel()) + '</span></h2>'
-    + '<p>Tu as appuyé sur le pseudo de <b style="color:var(--txt)">' + esc(p.pseudo)
-    + '</b>, tu es passé par sa fiche, et te voilà en <b style="color:var(--txt)">conversation privée</b> avec lui. '
-    + 'Écris-lui, envoie-lui des <b style="color:var(--txt)">fichiers, des photos et de la musique</b> avec les boutons ci-dessous, '
-    + 'ou propose-lui un <b style="color:var(--txt)">appel avec caméra</b>, ou <b style="color:var(--txt)">sans caméra, micro seul</b> : '
-    + 'il doit accepter avant l\'appel.</p>'
-    + '<p>Fiche d\'exemple de la démonstration : <b style="color:var(--txt)">' + esc(p.pseudo)
-    + ' n\'est pas une vraie personne connectée</b> et aucun robot ne te répondra à sa place. '
-    + 'Les fichiers sont un aperçu local, l\'appel est simulé. Sur le vrai DiamantLand, tout se fera avec de vraies personnes — zéro robot.</p>'
-    + '<div class="actions" style="margin:0 0 14px">'
-    + '<button class="btn" type="button" onclick="proposeCall(\'' + p.id + '\',\'cam\')">📹 Appel avec caméra</button>'
-    + '<button class="btn" type="button" onclick="proposeCall(\'' + p.id + '\',\'micro\')">🎙 Appel micro seul, sans caméra</button>'
-    + '<button class="btn ghost" type="button" onclick="blockPerson(\'' + p.id + '\')">🚫 Bloquer</button>'
-    + '<button class="btn danger" type="button" onclick="reportSheet(\'' + p.id + '\')">⚠ Signaler</button>'
-    + '</div>'
-    + '<p class="priv-media-note">👑 Premium : photo, musique et fichier en privé à ' + esc(p.pseudo) + ' · démo : aperçu local.</p>'
-    + '<div class="chat-log" id="privLog" style="max-height:300px">'
-    + '<div class="msg sys">Aucun message ici : écris pour tester l\'affichage, personne ne répond dans la démo.</div></div>'
-    /* Même barre qu'en salon : grande case d'écriture, petits boutons
-       Photo / Musique / Fichier juste à côté de « Envoyer ». */
-    + '<form class="chat-send composer-bar" id="privForm"><input id="privInput" maxlength="300" placeholder="Ton message privé" aria-label="Ton message privé pour ' + esc(p.pseudo) + '" autocomplete="off">'
-    + '<div class="media-bar" aria-label="Envoyer une photo, de la musique ou un fichier en privé, fonction Premium">'
-    + mediaButtonsHTML("priv") + '</div>'
-    + '<button class="btn" type="submit">Envoyer</button></form>');
-  $("privForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    var txt = $("privInput").value.trim(); if(!txt) return;
-    $("privInput").value = "";
-    var log = $("privLog");
-    log.innerHTML += '<div class="msg mine"><span class="who">' + avatarHTML(me,22) + ' ' + esc(me.pseudo)
-      + ' ' + pseudoGem(me,16) + ' 👑 ' + esc(premiumLabel()) + '</span>' + esc(txt) + '</div>'
-      + '<div class="msg sys">Message affiché pour tester. Zéro robot : aucune réponse automatique.</div>';
-    log.scrollTop = log.scrollHeight;
-  });
+  openSheet('<h2>💬 Tchat privé avec ' + esc(p.pseudo) + '</h2>'
+    + '<p>Le tchat privé entre personnes <b style="color:var(--txt)">n\'est pas encore branché sur le site</b> : '
+    + 'aucun message ne part d\'ici pour le moment. Pour parler aux gens, écris dans les salons : les messages y sont en direct.</p>'
+    + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord</button></div>');
 }
 /* 📹🎙 Appel privé Premium : la personne en face doit ACCEPTER.
-   Elle peut refuser, bloquer ou signaler. Démo : on simule sa réponse,
+   Elle peut refuser, bloquer ou signaler.
    comme le propriétaire qui accepte ou refuse l'entrée d'un salon privé. */
 function proposeCall(id, mode){
   var p = memberById(id);
   if(!p) return;
-  if(!premium){
-    premiumLockedSheet(mode === "cam" ? "Appeler en privé avec la caméra" : "Appeler en privé au micro, sans caméra");
-    return;
-  }
-  if(blockedByMe[id] || blockedMe[id]){ openProfile(p, false); return; }
-  if(!isAdult()){
-    toast("Appel caméra / micro réservé aux adultes de 18 ans et plus, âge vérifié.");
-    return;
-  }
-  var modeLabel = mode === "cam" ? "📹 appel avec caméra" : "🎙 appel sans caméra, micro seul";
-  openSheet('<h2>' + modeLabel.charAt(0) + modeLabel.slice(1) + ' proposé à ' + esc(p.pseudo) + ' ' + pseudoGem(p,24) + '</h2>'
-    + '<p>Tu proposes un <b style="color:var(--txt)">' + modeLabel + '</b> à <b style="color:var(--txt)">' + esc(p.pseudo) + '</b>. '
-    + '<b style="color:var(--txt)">L\'appel ne commence que si ' + esc(p.pseudo) + ' accepte.</b> '
-    + 'De son côté, ' + esc(p.pseudo) + ' voit ta demande avec les boutons <b style="color:var(--txt)">Accepter, Refuser, Bloquer et Signaler</b>.</p>'
-    + '<p>Démo : ' + esc(p.pseudo) + ' est un profil d\'exemple pas connecté, aucun vrai appel ne part. '
-    + 'Choisis sa réponse pour tester les cas. Sur le vrai DiamantLand, ce sera la vraie personne qui répondra.</p>'
-    + '<div class="actions">'
-    + '<button class="btn" type="button" id="callAccept">✅ (Démo) ' + esc(p.pseudo) + ' accepte l\'appel</button>'
-    + '<button class="btn ghost" type="button" id="callRefuse">⛔ (Démo) ' + esc(p.pseudo) + ' refuse</button>'
-    + '<button class="btn ghost" type="button" id="callBlock">🚫 (Démo) ' + esc(p.pseudo) + ' te bloque</button>'
-    + '<button class="btn danger" type="button" id="callReport">⚠ (Démo) ' + esc(p.pseudo) + ' te signale</button>'
-    + '<button class="btn ghost" type="button" onclick="privateChat(\'' + p.id + '\')">Annuler, retour au tchat privé</button>'
-    + '</div>');
-  $("callAccept").addEventListener("click", function(){ startSimulatedCall(p, mode); });
-  $("callRefuse").addEventListener("click", function(){
-    openSheet('<h2>⛔ ' + esc(p.pseudo) + ' a refusé l\'appel</h2>'
-      + '<p>' + esc(p.pseudo) + ' ne veut pas d\'appel pour le moment : <b style="color:var(--txt)">aucun appel n\'a commencé</b>, '
-      + 'ni caméra ni micro. On respecte son choix. Tu peux continuer à lui écrire en privé.</p>'
-      + '<div class="actions"><button class="btn" type="button" onclick="privateChat(\'' + p.id + '\')">💬 Retour au tchat privé</button>'
-      + '<button class="btn ghost" type="button" onclick="closeSheet()">Fermer</button></div>');
-  });
-  $("callBlock").addEventListener("click", function(){
-    blockedMe[p.id] = true;
-    openSheet('<h2>🚫 ' + esc(p.pseudo) + ' t\'a bloqué</h2>'
-      + '<p>' + esc(p.pseudo) + ' t\'a bloqué : tu ne peux plus lui écrire en privé ni lui proposer d\'appel. '
-      + 'C\'est son choix, on le respecte.</p>'
-      + '<div class="actions"><button class="btn ghost" type="button" onclick="closeSheet()">Fermer</button></div>');
-  });
-  $("callReport").addEventListener("click", function(){
-    alerts.unshift({from:p.pseudo, target:me.pseudo, reason:"Appel privé signalé",
-      detail:"Demande d'appel " + (mode === "cam" ? "caméra" : "micro seul") + " signalée par la personne appelée (démo).",
-      when:new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})});
-    modLog.unshift({txt:"<b>Signalement d'appel privé</b> : <b>" + esc(p.pseudo) + "</b> a signalé la demande d'appel de <b>"
-      + esc(me.pseudo) + "</b> aux modérateurs et à rdassh (démo)."});
-    renderModeration();
-    openSheet('<h2>⚠ ' + esc(p.pseudo) + ' t\'a signalé</h2>'
-      + '<p>' + esc(p.pseudo) + ' a signalé ta demande d\'appel : l\'alerte arrive <b style="color:var(--txt)">tout de suite chez les modérateurs et chez rdassh</b>. '
-      + '<b style="color:var(--txt)">Aucun appel n\'a commencé.</b></p>'
-      + '<div class="actions"><button class="btn ghost" type="button" onclick="closeSheet()">Fermer</button></div>');
-  });
+  openSheet('<h2>' + (mode === "cam" ? "📹 Appel avec caméra" : "🎙 Appel micro seul, sans caméra") + '</h2>'
+    + '<p>Les appels privés <b style="color:var(--txt)">ne sont pas encore branchés sur le site</b> : '
+    + 'aucun appel ne part d\'ici pour le moment, ni caméra ni micro.</p>'
+    + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord</button></div>');
 }
 function startSimulatedCall(p, mode){
-  var cam = mode === "cam";
-  var micMuted = false, camOff = false, seconds = 0;
-  openSheet('<h2>' + (cam ? "📹 Appel avec caméra" : "🎙 Appel micro seul, sans caméra")
-    + ' avec ' + esc(p.pseudo) + ' ' + pseudoGem(p,24) + '</h2>'
-    + '<p>' + esc(p.pseudo) + ' a <b style="color:var(--txt)">accepté</b> ton appel. '
-    + 'Démo : appel <b style="color:var(--txt)">simulé</b>, aucune vraie image ni aucun vrai son ne sort de ton téléphone. '
-    + 'Sur le vrai DiamantLand, ce sera un vrai appel avec la vraie personne.</p>'
-    + '<div class="call-timer" id="callTimer">0:00</div>'
-    + '<div class="call-stage">'
-    + '<div class="call-tile">' + avatarHTML(p)
-    + '<span class="call-name">' + esc(p.pseudo) + ' ' + pseudoGem(p,20) + '</span>'
-    + '<span class="call-state">' + (cam ? "📹 Sa caméra (simulation, profil d'exemple)" : "🎙 Son micro, sans caméra (simulation)") + '</span></div>'
-    + '<div class="call-tile">' + avatarHTML(me)
-    + '<span class="call-name">' + esc(me.pseudo) + ' (toi) ' + pseudoGem(me,20) + '</span>'
-    + '<span class="call-state" id="myCallState">' + (cam ? "📹 Ta caméra (simulation)" : "🎙 Ton micro, sans caméra (simulation)") + '</span></div>'
-    + '</div>'
-    + '<div class="actions">'
-    + '<button class="btn ghost" type="button" id="callMuteBtn">🔇 Couper mon micro</button>'
-    + (cam ? '<button class="btn ghost" type="button" id="callCamBtn">📷 Couper ma caméra</button>' : '')
-    + '<button class="btn danger" type="button" id="callHangup">📞 Raccrocher</button>'
-    + '</div>');
-  if(callTimer) clearInterval(callTimer);
-  callTimer = setInterval(function(){
-    var el = $("callTimer");
-    if(!el){ clearInterval(callTimer); callTimer = null; return; }
-    seconds++;
-    el.textContent = Math.floor(seconds/60) + ":" + (seconds % 60 < 10 ? "0" : "") + (seconds % 60);
-  }, 1000);
-  $("callMuteBtn").addEventListener("click", function(){
-    micMuted = !micMuted;
-    this.textContent = micMuted ? "🎙 Rouvrir mon micro" : "🔇 Couper mon micro";
-    $("myCallState").textContent = micMuted ? "🔇 Ton micro est coupé (simulation)"
-      : (cam && !camOff ? "📹 Ta caméra et ton micro (simulation)" : "🎙 Ton micro, sans caméra (simulation)");
-  });
-  if(cam) $("callCamBtn").addEventListener("click", function(){
-    camOff = !camOff;
-    this.textContent = camOff ? "📹 Rouvrir ma caméra" : "📷 Couper ma caméra";
-    $("myCallState").textContent = camOff ? "📷 Ta caméra est coupée, micro seul (simulation)"
-      : "📹 Ta caméra (simulation)";
-  });
-  $("callHangup").addEventListener("click", function(){
-    if(callTimer){ clearInterval(callTimer); callTimer = null; }
-    var duree = Math.floor(seconds/60) + " min " + (seconds % 60) + " s";
-    openSheet('<h2>📞 Appel terminé</h2>'
-      + '<p>Ton appel ' + (cam ? "avec caméra" : "micro seul, sans caméra") + ' avec <b style="color:var(--txt)">'
-      + esc(p.pseudo) + '</b> est terminé (durée simulée : ' + duree + ').</p>'
-      + '<div class="actions"><button class="btn" type="button" onclick="privateChat(\'' + p.id + '\')">💬 Retour au tchat privé</button>'
-      + '<button class="btn ghost" type="button" onclick="closeSheet()">Fermer</button></div>');
-  });
+  openSheet('<h2>📞 Appel privé</h2>'
+    + '<p>Les appels privés <b style="color:var(--txt)">ne sont pas encore branchés sur le site</b> : aucun appel ne part d\'ici pour le moment.</p>'
+    + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord</button></div>');
 }
 /* Bouton harcèlement : alerte immédiate modérateurs + rdassh */
 function reportSheet(targetId){
@@ -4893,8 +4692,8 @@ function reportSheet(targetId){
 <script>
 "use strict";
 /* ================= Boutique DiamantLand : acheter des diamants =================
-   En plus de gagner des diamants en restant des heures. Prix d'exemple de la
-   démo ; sur le vrai site, paiement PayPal sur le compte de l'admin rdassh,
+   En plus de gagner des diamants en restant des heures. Paiement PayPal
+   sur le compte de l'admin rdassh quand il sera branché depuis le site,
    sans vrai paiement ni adresse e-mail affichée ici. */
 var DIAMOND_PACKS = [
   {id:"pack3",  n:3,  price:"1,99 €", name:"Pack 3 diamants",
@@ -4919,8 +4718,8 @@ function renderShop(){
     if(pack.n > 6) gems += '<span style="font-weight:800;color:var(--cyan)">+' + (pack.n-6) + '</span>';
     return '<div class="card pack-card"><span class="pack-gems">' + gems + '</span>'
       + '<h3>' + esc(pack.name) + '</h3><p>' + esc(pack.desc) + '</p>'
-      + '<p class="price">' + esc(pack.price) + ' <small style="color:var(--muted);font-weight:600">(prix d\'exemple démo)</small></p>'
-      + '<button class="btn gold" type="button" onclick="buyDiamondPack(\'' + pack.id + '\')">Acheter via PayPal (démo)</button>'
+      + '<p class="price">' + esc(pack.price) + '</p>'
+      + '<button class="btn gold" type="button" onclick="buyDiamondPack(\'' + pack.id + '\')">Acheter via PayPal</button>'
       + '<span class="tag priv">PayPal → admin rdassh</span></div>';
   }).join("");
 }
@@ -4948,12 +4747,12 @@ function addDiamonds(n, source){
 function buyDiamondPack(id){
   var pack = DIAMOND_PACKS.filter(function(x){ return x.id === id; })[0];
   if(!pack || !me) return;
-  paySheet("Boutique DiamantLand : " + pack.name + " — " + pack.price + " (prix d'exemple)", function(){
-    addDiamonds(pack.n, "boutique, démo sans vrai paiement");
+  paySheet("Boutique DiamantLand : " + pack.name + " — " + pack.price, function(){
+    addDiamonds(pack.n, "boutique");
   });
 }
 
-/* ================= Cadeaux animés, dons, PayPal (démo, aucun vrai paiement) ================= */
+/* ================= Cadeaux animés, dons, PayPal ================= */
 var GIFTS = [
   {id:"diamant", name:"Diamant animé", desc:"Le cadeau signature de DiamantLand", icon:function(s){ return gemSVG("rainbow", s||56); }},
   {id:"rose", name:"Rose animée", desc:"Une rose qui s'ouvre en animation", icon:function(s){ s=s||56;
@@ -4991,7 +4790,7 @@ function renderOrnaments(){
             + '<h3>' + esc(o.name) + '</h3><p>' + o.price + ' € — au-dessus de ton diamant, à côté de ton pseudo et sur ta fiche.</p>'
             + (equipped ? '<span class="tag live">✓ Sur ton diamant</span>'
                : owned ? '<button class="btn small" type="button" onclick="equipOrnament(\'' + o.id + '\')">Mettre sur mon diamant</button>'
-               : '<button class="btn small gold" type="button" onclick="buyOrnament(\'' + o.id + '\')">Acheter ' + o.price + ' € (démo)</button>')
+               : '<button class="btn small gold" type="button" onclick="buyOrnament(\'' + o.id + '\')">Acheter ' + o.price + ' €</button>')
             + '</div>';
         }).join("") + '</div>';
   }
@@ -5030,16 +4829,14 @@ function giftRain(colorOrIcon, n){
   }
   setTimeout(function(){ rain.classList.remove("on"); rain.innerHTML = ""; }, 4200);
 }
-function paySheet(what, onDemo, detailHTML){
+function paySheet(what, onPaid, detailHTML){
   openSheet('<h2>' + esc(what) + '</h2>'
     + (detailHTML || '')
-    + '<p>Sur le vrai site, le paiement ira par <b style="color:var(--txt)">PayPal sur le compte PayPal de l\'admin rdassh</b>. '
-    + '<b style="color:var(--txt)">Dans cette démonstration, aucun vrai paiement '
-    + 'n\'est possible ni demandé, et son adresse e-mail PayPal n\'est pas affichée.</b></p>'
-    + '<p>Tu peux activer la démo pour essayer tout de suite.</p>'
-    + '<div class="actions"><button class="btn gold" type="button" id="payDemoBtn">Activer en démo (gratuit)</button>'
-    + '<button class="btn ghost" type="button" onclick="closeSheet()">Plus tard</button></div>');
-  $("payDemoBtn").addEventListener("click", function(){ closeSheet(); if(onDemo) onDemo(); });
+    + '<p>Le paiement se fera par <b style="color:var(--txt)">PayPal sur le compte PayPal de l\'admin rdassh</b> '
+    + '(son adresse e-mail n\'est pas affichée ici).</p>'
+    + '<p><b style="color:var(--txt)">Le paiement depuis le site n\'est pas encore branché :</b> '
+    + 'aucun argent ne part d\'ici pour le moment, et rien ne s\'active tout seul.</p>'
+    + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord</button></div>');
 }
 function giftSheet(targetId, giftId){
   var p = targetId ? memberById(targetId) : null;
@@ -5047,7 +4844,7 @@ function giftSheet(targetId, giftId){
   var g = GIFTS.filter(function(x){ return x.id === giftId; })[0];
   if(!g){
     openSheet('<h2>Envoyer un cadeau animé' + (p ? ' à ' + esc(p.pseudo) + ' ' + pseudoGem(p,22) : '') + '</h2>'
-      + '<p>Choisis ton cadeau. Sur le vrai site, paiement PayPal sur le compte de l\'admin rdassh ; en démo, l\'animation est gratuite et aucun argent ne part.</p>'
+      + '<p>Choisis ton cadeau. Le cadeau se paie par PayPal sur le compte de l\'admin rdassh ; le paiement depuis le site n\'est pas encore branché.</p>'
       + '<div class="grid gifts">' + GIFTS.map(function(x){
           return '<button class="card gift-card" type="button" onclick="giftSheet('
             + (p ? "'" + p.id + "'" : "null") + ',\'' + x.id + '\')"><span class="g-icon">' + x.icon(52)
@@ -5067,14 +4864,24 @@ function giftSheet(targetId, giftId){
       }
     }
     giftFromSalon = false;
-    toast(g.name + (p ? " envoyé à " + p.pseudo : " envoyé") + " en animation (démo) !");
+    toast(g.name + (p ? " envoyé à " + p.pseudo : " envoyé") + " en animation !");
   });
 }
 function donateSheet(targetId){
   var p = targetId ? memberById(targetId) : null;
   if(!p){
-    var mods = MEMBERS.filter(function(m){ return m.role !== "membre"; });
-    openSheet('<h2>Don à un modérateur</h2><p>Choisis à qui tu veux faire un don. Il apparaîtra sur sa fiche. Sur le vrai site, paiement PayPal sur le compte de l\'admin rdassh ; en démo, aucun vrai paiement.</p>'
+    var mods = directoryPeople().filter(function(m){ return m.role !== "membre" && !m.isMe; });
+    if(!mods.length){
+      openSheet('<h2>Don à un modérateur</h2>'
+        + '<p>Il n\'y a aucun modérateur à remercier pour le moment. Quand rdassh aura nommé des modérateurs, '
+        + 'le bouton Don apparaîtra sur leur fiche.</p>'
+        + '<p>Les dons se feront par <b style="color:var(--txt)">PayPal sur le compte de l\'admin rdassh</b> ; '
+        + 'le paiement depuis le site n\'est pas encore branché.</p>'
+        + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord</button></div>');
+      return;
+    }
+    openSheet('<h2>Don à un modérateur</h2><p>Choisis à qui tu veux faire un don. Il apparaîtra sur sa fiche. '
+      + 'Le don se fera par PayPal sur le compte de l\'admin rdassh ; le paiement depuis le site n\'est pas encore branché.</p>'
       + mods.map(function(m){
           return '<p><button class="btn ghost" type="button" style="width:100%;justify-content:flex-start" onclick="donateSheet(\'' + m.id + '\')">'
             + avatarHTML(m) + ' ' + esc(m.pseudo) + ' ' + pseudoGem(m,20) + ' — ' + esc(roleLabel(m.role)) + '</button></p>';
@@ -5083,21 +4890,10 @@ function donateSheet(targetId){
   }
   openSheet('<h2>Don pour ' + esc(p.pseudo) + ' ' + pseudoGem(p,24) + '</h2>'
     + '<p>Merci pour ' + esc(p.pseudo) + ' (' + esc(roleLabel(p.role)) + '). Le bouton Don est sur sa fiche, visible par tout le monde ; '
-    + '<b style="color:var(--txt)">les montants reçus, eux, ne sont visibles que par l\'équipe</b> (rdassh et les modérateurs). '
-    + 'Sur le vrai site, le don ira par PayPal sur le compte de l\'admin rdassh (adresse non affichée ici) ; aucun vrai paiement dans cette démo.</p>'
-    + '<div class="field"><label for="donAmount">Montant du don (€)</label>'
-    + '<input id="donAmount" type="number" min="1" max="500" value="5" inputmode="numeric"></div>'
-    + '<div class="actions"><button class="btn gold" type="button" id="donBtn">Donner via PayPal (démo)</button>'
-    + '<button class="btn ghost" type="button" onclick="closeSheet()">Annuler</button></div>');
-  $("donBtn").addEventListener("click", function(){
-    var amount = Math.max(1, parseInt($("donAmount").value,10) || 5);
-    closeSheet();
-    if(p.dons){ p.dons.total += amount; p.dons.count++; } else { p.dons = {total:amount, count:1}; }
-    giftRain("#facc15", 20);
-    modLog.unshift({txt:"<b>" + esc(me.pseudo) + "</b> a fait un don de <b>" + amount + " €</b> à <b>" + esc(p.pseudo) + "</b> (démo)."});
-    renderModeration();
-    toast("Don de " + amount + " € pour " + p.pseudo + " enregistré en démo (aucun argent parti). Sur le vrai site : PayPal, compte de l'admin rdassh. Merci !");
-  });
+    + '<b style="color:var(--txt)">les montants reçus, eux, ne sont visibles que par l\'équipe</b> (rdassh et les modérateurs).</p>'
+    + '<p>Le don se fera par <b style="color:var(--txt)">PayPal sur le compte de l\'admin rdassh</b> (adresse non affichée ici). '
+    + '<b style="color:var(--txt)">Le paiement depuis le site n\'est pas encore branché :</b> aucun argent ne part d\'ici pour le moment.</p>'
+    + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord</button></div>');
 }
 $("donateBtn").addEventListener("click", function(){ donateSheet(null); });
 
@@ -5121,7 +4917,7 @@ function activatePremium(tier, after){
   renderRooms(); renderMe(); renderPremiumPlans(); renderModeration();
   if(currentRoom){ renderTiles(); renderPremiumPowers(); renderSalonMediaBar(); }
   var info = PREMIUM_TIERS[tier];
-  toast("👑 " + premiumLabel() + " activé en démo (payant " + tier + " € par PayPal sur le vrai site, aucun argent parti) : "
+  toast("👑 " + premiumLabel() + " actif (payant " + tier + " € par PayPal sur le compte de l\'admin rdassh) : "
     + info.mics + " micros" + (info.cam ? " + caméra, mute 30 secondes / 3 minutes" : "")
     + ", ban de ton salon sauf modérateurs, confiance et rdassh, photos/musique/fichiers, tchat privé et appels cam/micro !");
   if(after) after();
@@ -5144,8 +4940,8 @@ function buyPremiumTierFromSheet(tier){
 function choosePremiumSheet(after){
   premiumAfter = after || null;
   openSheet('<h2>👑 Les Premium sont payants</h2>'
-    + '<p>Choisis ton Premium, payé par <b style="color:var(--txt)">PayPal sur le compte de l\'admin rdassh</b> sur le vrai site. '
-    + 'Dans cette démo, aucun vrai paiement : tu actives pour essayer les pouvoirs.</p>'
+    + '<p>Choisis ton Premium, payé par <b style="color:var(--txt)">PayPal sur le compte de l\'admin rdassh</b>. '
+    + 'Le paiement depuis le site n\'est pas encore branché : aucun argent ne part d\'ici pour le moment.</p>'
     + '<p>Tous les Premium débloquent : <b style="color:var(--txt)">photos, musique et fichiers</b> dans les salons et en privé, '
     + '<b style="color:var(--txt)">tchat privé</b> depuis la fiche d\'une personne, <b style="color:var(--txt)">appel caméra ou micro seul</b> si elle accepte, '
     + 'et les <b style="color:var(--txt)">🔞 salons spéciaux adultes Premium (18+)</b> — avertissement 18+ avant d\'entrer, photos un peu osées seulement là-bas, entre adultes consentants.</p>'
@@ -5162,11 +4958,11 @@ function renderPremiumPlans(){
   var state = $("premiumTierState");
   if(state){
     state.innerHTML = premium
-      ? '👑 Ton <b style="color:var(--yellow)">' + esc(premiumLabel()) + '</b> est actif (démo : payant ' + premiumTier
-        + ' € par PayPal sur le vrai site) : 🎙 micro à ' + premiumMicLimit() + ' personnes'
+      ? '👑 Ton <b style="color:var(--yellow)">' + esc(premiumLabel()) + '</b> est actif (payé ' + premiumTier
+        + ' € par PayPal sur le compte de l\'admin rdassh) : 🎙 micro à ' + premiumMicLimit() + ' personnes'
         + (premiumTier === 25 ? ' + 📷 caméra, mute 30 secondes / 3 minutes dans ton salon' : '')
-        + ', ban de ton salon sauf modérateurs, confiance et rdassh, photos/musique/fichiers, tchat privé et appels cam/micro.'
-      : '👑 <b style="color:var(--txt)">Les Premium sont payants</b> (PayPal vers rdassh sur le vrai site) : '
+        + ', ban de ton salon sauf modérateurs, confiance et rdassh.'
+      : '👑 <b style="color:var(--txt)">Les Premium sont payants</b> (PayPal vers rdassh) : '
         + '<b style="color:var(--txt)">5 € = 2 micros · 10 € = 3 micros · 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes</b>. '
         + 'Tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh.';
   }
@@ -5189,7 +4985,7 @@ document.querySelectorAll("[data-pay]").forEach(function(btn){
   btn.addEventListener("click", function(){
     var what = btn.getAttribute("data-pay");
     paySheet(what, function(){
-      identified = true; toast("Identification 1 mois activée en démo : rdassh valide ton entrée.");
+      identified = true; toast("Identification 1 mois notée : rdassh valide ton entrée.");
       renderMe();
     });
   });
@@ -5197,6 +4993,7 @@ document.querySelectorAll("[data-pay]").forEach(function(btn){
 /* Bouton à code des modérateurs de confiance */
 function codeSheet(id){
   var p = memberById(id);
+  if(!p) return;
   openSheet('<h2>🔑 Bouton à code de ' + esc(p.pseudo) + ' ' + pseudoGem(p,22) + '</h2>'
     + '<p>Chaque modérateur de confiance a un bouton à code sur sa fiche. Avec son code secret, '
     + esc(p.pseudo) + ' peut passer en <b style="color:var(--txt)">invisible</b> pour surveiller les salons sans être vu.</p>'
@@ -5869,27 +5666,15 @@ $("finishDrawBtn").addEventListener("click", function(){
   var myTime = (Date.now()-drawStart)/1000;
   drawStart = null; $("finishDrawBtn").disabled = true;
   $("drawTimer").textContent = "Ton temps : " + myTime.toFixed(1) + " s";
-  var rivals = ["chloe","antoine","yanis","ines"].map(function(id){
-    var p = memberById(id);
-    return {pseudo:p.pseudo + " (exemple démo)", role:p.role, level:p.level, count:p.count, hue:p.hue,
-            time: Math.round((6 + Math.random()*26)*10)/10};
-  });
-  var all = rivals.concat([{pseudo:me.pseudo + " (toi)", role:(me.role||"membre"), level:me.level, count:me.count, hue:me.hue, avatar:me.avatar, time:Math.round(myTime*10)/10, isMe:true}]);
-  all.sort(function(a,b){ return a.time - b.time; });
-  var ptsTable = [50,30,15];
-  var myRank = -1;
-  $("drawResult").innerHTML = '<h3 style="margin:6px 0 12px">Résultat de la manche — les 3 plus rapides gagnent des points</h3>'
-    + '<p style="color:var(--muted);margin:0 0 12px;line-height:1.55">Les autres temps sont des <b style="color:var(--txt)">exemples de la démo</b> pour tester le classement : ce ne sont pas de vraies personnes. Sur le vrai site, tu dessineras contre de vraies personnes — zéro robot.</p>'
-    + '<ol class="rank-list">' + all.map(function(p, i){
-        if(p.isMe) myRank = i;
-        var medal = ["🥇","🥈","🥉"][i] || (i+1) + ".";
-        return '<li' + (p.isMe ? ' style="border-color:var(--yellow)"' : '') + '><span class="pos">' + medal + '</span>'
+  var all = [{pseudo:me.pseudo + " (toi)", role:(me.role||"membre"), level:me.level, count:me.count, hue:me.hue, avatar:me.avatar, time:Math.round(myTime*10)/10, isMe:true}];
+  $("drawResult").innerHTML = '<h3 style="margin:6px 0 12px">Résultat de la manche</h3>'
+    + '<p style="color:var(--muted);margin:0 0 12px;line-height:1.55">Voici ton temps. Quand de vraies personnes seront connectées dans ce salon, leurs temps s\'afficheront ici aussi : les 3 plus rapides gagneront des points.</p>'
+    + '<ol class="rank-list">' + all.map(function(p){
+        return '<li style="border-color:var(--yellow)"><span class="pos">⏱</span>'
           + avatarHTML(p) + '<span><b>' + esc(p.pseudo) + '</b> ' + pseudoGem(p,18)
-          + '<br><small style="color:var(--muted)">' + p.time.toFixed(1) + ' secondes</small></span>'
-          + '<span class="pts">' + (ptsTable[i] ? "+" + ptsTable[i] + " pts" : "—") + '</span></li>';
+          + '<br><small style="color:var(--muted)">' + p.time.toFixed(1) + ' secondes</small></span></li>';
       }).join("") + '</ol>';
-  if(myRank >= 0 && ptsTable[myRank]) addPoints(ptsTable[myRank], "salon dessin, " + (myRank+1) + (myRank===0?"er":"e") + " plus rapide");
-  else toast("Pas dans les 3 plus rapides cette fois : réessaie, tu vas y arriver !");
+  toast("Manche terminée : ton temps est affiché ci-dessus.");
 });
 
 /* ================= Salon Karaoké : micro pour chanter, paroles, points =================
@@ -6193,7 +5978,7 @@ $("karaokeSingBtn").addEventListener("click", function(){
     /* 🎵 La musique se lance vraiment, et les paroles défilent en rythme. */
     startKaraokeMusic(song);
     $("karaokeStatus").innerHTML = "🎤🎵 <b style='color:var(--txt)'>" + esc(me.pseudo) + "</b> " + pseudoGem(me,18)
-      + " chante « " + esc(song.t) + " » au micro : <b style='color:var(--txt)'>la musique joue</b> (le son sort de ton appareil ; sur le vrai DiamantLand, tout le salon l'entendra). Les autres, écrivez dans le tchat pour encourager !";
+      + " chante « " + esc(song.t) + " » au micro : <b style='color:var(--txt)'>la musique joue</b> (le son sort de ton appareil). Les autres, écrivez dans le tchat pour encourager !";
   }
   updateAvButtons(); renderTiles(); renderKaraoke();
 });
@@ -6212,11 +5997,7 @@ $("karaokeDoneBtn").addEventListener("click", function(){
 /* ================= Salon clash : 30 secondes, 5 micros ================= */
 var clash = null;
 function clashPeople(){
-  return [{pseudo:me.pseudo + " (toi)", role:(me.role||"membre"), level:me.level, count:me.count, hue:me.hue, avatar:me.avatar, isMe:true}]
-    .concat(["karim","sarah","mehdi","melanie"].map(function(id){
-      var p = memberById(id);
-      return {pseudo:p.pseudo + " (exemple démo)", role:p.role, level:p.level, count:p.count, hue:p.hue};
-    }));
+  return [{pseudo:me.pseudo + " (toi)", role:(me.role||"membre"), level:me.level, count:me.count, hue:me.hue, avatar:me.avatar, isMe:true}];
 }
 function renderClash(activeIdx){
   var people = clash ? clash.people : clashPeople();
@@ -6226,12 +6007,13 @@ function renderClash(activeIdx){
       + (i===activeIdx ? "#fb7185" : "#a9bce0") + '" stroke-width="2" aria-hidden="true">'
       + '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>'
       + '<b>' + esc(p.pseudo) + '</b> ' + pseudoGem(p,17)
-      + '<div style="color:var(--muted);font-size:.85rem">Micro ' + (i+1) + ' / 5'
+      + '<div style="color:var(--muted);font-size:.85rem">Micro ' + (i+1) + ' / ' + people.length
       + (clash && clash.claps[i] != null ? '<br>👏 ' + clash.claps[i] + ' applaudissements' : '') + '</div></div>';
   }).join("");
 }
 $("clashStartBtn").addEventListener("click", function(){
-  clash = {people:clashPeople(), turn:0, claps:[0,0,0,0,0], myClaps:0, timer:null, left:30};
+  var cp = clashPeople();
+  clash = {people:cp, turn:0, claps:cp.map(function(){ return 0; }), myClaps:0, timer:null, left:30};
   $("clashResult").innerHTML = "";
   $("clashStartBtn").disabled = true;
   startClashTurn();
@@ -6242,16 +6024,13 @@ function startClashTurn(){
   $("clashClaps").textContent = "0";
   renderClash(clash.turn);
   $("clashStatus").innerHTML = "Micro " + (clash.turn+1) + " : <b style='color:var(--txt)'>" + esc(p.pseudo) + "</b> "
-    + pseudoGem(p,17) + (p.isMe ? " — à toi de briller 30 secondes ! (applaudissements d'exemple de la démo)"
-      : " — micro d'exemple de la démo (pas une vraie personne, aucun robot qui parle). Tu peux applaudir pour tester, ou passer au micro suivant.");
+    + pseudoGem(p,17) + " — à toi de briller 30 secondes ! Les personnes connectées dans le salon peuvent applaudir.";
   $("clashClapBtn").disabled = !!p.isMe;
   $("clashNextBtn").disabled = false;
   clearInterval(clash.timer);
   updateClashTimer();
   clash.timer = setInterval(function(){
     clash.left--;
-    if(!p.isMe && Math.random() < 0.55) clash.claps[clash.turn] += 1 + Math.floor(Math.random()*3);
-    if(p.isMe) clash.claps[clash.turn] += Math.floor(Math.random()*4);
     renderClash(clash.turn);
     updateClashTimer();
     if(clash.left <= 0) nextClashTurn();
@@ -6273,7 +6052,7 @@ function nextClashTurn(){
   if(!clash) return;
   clearInterval(clash.timer);
   clash.turn++;
-  if(clash.turn < 5){ startClashTurn(); return; }
+  if(clash.turn < clash.people.length){ startClashTurn(); return; }
   $("clashClapBtn").disabled = true;
   $("clashNextBtn").disabled = true;
   $("clashStartBtn").disabled = false;
@@ -6289,8 +6068,10 @@ function nextClashTurn(){
       + '<span class="pts">👏 ' + r.claps + '</span></li>';
   }).join("") + '</ol>';
   var myRank = ranked.findIndex(function(r){ return r.p.isMe; });
-  if(myRank === 0) addPoints(40, "tu gagnes le clash !");
-  else if(myRank < 3) addPoints(20, "podium du clash");
+  if(clash.people.length > 1){
+    if(myRank === 0) addPoints(40, "tu gagnes le clash !");
+    else if(myRank < 3) addPoints(20, "podium du clash");
+  }
   clash = null;
 }
 
@@ -6349,64 +6130,22 @@ function renderModeration(){
       + esc(a.when) + ' — ' + esc(a.reason) + (a.detail ? ' : « ' + esc(a.detail) + ' »' : '')
       + '<div style="margin-top:9px"><button class="btn small" type="button" onclick="resolveAlert(' + i + ')">Traiter l\'alerte</button></div></div>';
   }).join("") : '<div class="card empty">Aucune alerte pour le moment.<br>Essaie le bouton « Harcèlement : alerter » sur une fiche membre : l\'alerte apparaîtra ici, chez les modérateurs et chez rdassh.</div>';
-  $("modList").innerHTML = MEMBERS.filter(function(p){ return p.role !== "admin"; }).map(function(p){
-    var acts = "";
-    if(canDo("mute")) acts += '<button class="btn ghost small" type="button" onclick="modAction(\'' + p.id + '\',\'mute\')">Mute</button>';
-    if(canDo("ban3")) acts += '<button class="btn ghost small" type="button" onclick="modAction(\'' + p.id + '\',\'ban3\')">Ban 3 h</button>'
-      + '<button class="btn ghost small" type="button" onclick="modAction(\'' + p.id + '\',\'ban24\')">Ban 24 h</button>';
-    if(canDo("banvie")) acts += '<button class="btn danger small" type="button" onclick="modAction(\'' + p.id + '\',\'banvie\')">Ban à vie</button>';
-    if(canDo("invisible") && p.role === "confiance")
-      acts += '<button class="btn ghost small" type="button" onclick="modAction(\'' + p.id + '\',\'invisible\')">'
-        + (p.status==="invisible" ? "Rendre visible" : "Mettre en invisible") + '</button>'
-        + '<button class="btn ghost small" type="button" onclick="codeSheet(\'' + p.id + '\')">🔑 Code</button>';
-    if(canDo("promote")){
-      if(p.role === "membre") acts += '<button class="btn small" type="button" onclick="promote(\'' + p.id + '\',\'moderateur\')">Donner le diamant bleu</button>';
-      if(p.role === "moderateur") acts += '<button class="btn gold small" type="button" onclick="promote(\'' + p.id + '\',\'confiance\')">Donner le saphir jaune</button>';
-      if(p.role !== "membre") acts += '<button class="btn ghost small" type="button" onclick="promote(\'' + p.id + '\',\'membre\')">Retirer les pouvoirs</button>';
-    }
-    if(p.status && canDo("mute")) acts += '<button class="btn small" type="button" onclick="modAction(\'' + p.id + '\',\'clear\')">Lever la sanction</button>';
-    var fineBox = "";
-    if(p.status === "ban3" || p.status === "ban24" || p.status === "banvie"){
-      if(!p.fineType) p.fineType = fineForStatus(p.status);
-      fineBox = '<div style="flex:1 1 100%;display:flex;gap:9px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:11px">'
-        + '<span style="font-weight:800">💶 Amende pour revenir :</span>'
-        + (canDo("mute")
-            ? '<select class="fine-select" aria-label="Choisir le délit pour l\'amende de ' + esc(p.pseudo) + '" onchange="setFineType(\'' + p.id + '\', this.value)">'
-              + Object.keys(FINES).map(function(k){
-                  return '<option value="' + k + '"' + (p.fineType === k ? " selected" : "") + '>'
-                    + esc(FINES[k].label) + ' — ' + FINES[k].amount + '</option>';
-                }).join("")
-              + '</select>'
-            : '<span>' + esc(FINES[p.fineType].label) + '</span>')
-        + '<b style="color:var(--yellow);font-size:1.1rem">' + FINES[p.fineType].amount + '</b>'
-        + '<span style="color:var(--muted)">PayPal vers Roland (démo : aucun vrai paiement)</span>'
-        + '<button class="btn gold small" type="button" onclick="bannedReturnSheet(\'' + p.id + '\')">Écran de retour de la personne bannie</button>'
-        + '</div>';
-    }
-    if(!acts) acts = '<span style="color:var(--muted);font-size:.9rem">Aucun pouvoir en tant que membre : regarde l\'aperçu modérateur, confiance ou rdassh ci-dessus.</span>';
-    return '<div class="card mod-row"><div class="who">' + avatarHTML(p)
-      + '<div><h3><button class="pseudo-btn" type="button" title="Appuie sur le pseudo pour ouvrir la fiche de ' + esc(p.pseudo) + '" onclick="openProfileById(\'' + p.id + '\')">'
-      + esc(p.pseudo) + ' ' + pseudoGem(p,19) + '</button>' + statusBadge(p) + '</h3>'
-      + '<p>' + esc(roleLabel(p.role)) + ' · ' + esc(p.ville) + ' · ' + esc(levelLabel(p)) + accessBadge(p) + '</p>'
-      + (canSeeBannedBadge(p)
-          ? '<p class="banned-line">⛔ ' + bannedAccountLine(p)
-            + '. Badge rouge visible par l\'équipe seulement : ni la personne bannie ni les membres ordinaires ne le voient.</p>'
-          : '')
-      + '</div></div>'
-      + '<div class="mod-actions">' + acts + '</div>' + fineBox + '</div>';
-  }).join("")
-  + '<div class="card mod-row admin-gem-card"><div class="who">' + avatarHTML(memberById("rdassh"))
+  var othersToModerate = directoryPeople().filter(function(p){ return !p.isMe; });
+  $("modList").innerHTML = (othersToModerate.length ? ""
+    : '<div class="card empty">Aucun autre membre à modérer pour le moment.<br>Les personnes connectées dans les salons s\'affichent à côté des messages, dans chaque salon.</div>')
+  + ((me && me.role === "admin") ? '<div class="card mod-row admin-gem-card"><div class="who">' + avatarHTML(me)
   + '<div><h3>rdassh ' + gemSVG("admin",28) + '</h3>'
   + '<p>Fondateur & admin de DiamantLand — son diamant spécial unique est au-dessus des ' + LEVELS.length + ' couleurs. '
-  + 'C\'est lui qui donne et retire les pouvoirs, mute, bannit 3 h et plus ou à vie, se met lui-même en invisible, change son diamant spécial, reçoit toutes les alertes et peut rentrer dans tous les salons, privés et publics. ' + accessBadge(memberById("rdassh"))
+  + 'C\'est lui qui donne et retire les pouvoirs, mute, bannit 3 h et plus ou à vie, se met lui-même en invisible, change son diamant spécial, reçoit toutes les alertes et peut rentrer dans tous les salons, privés et publics. ' + accessBadge(me)
   + (adminInvisible ? ' <span class="status-badge st-inv">Invisible</span>' : '')
   + '</p><p style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'
   + '<button class="btn ghost small" type="button" onclick="toggleAdminInvisible()">' + (adminInvisible ? '👁 Redevenir visible' : '🫥 Me mettre en invisible') + '</button>'
-  + '<button class="btn gold small" type="button" onclick="openProfileById(\'rdassh\')">👑 Ma fiche admin et mon diamant</button>'
+  + '<button class="btn gold small" type="button" onclick="openProfile(me, true)">👑 Ma fiche admin et mon diamant</button>'
   + (isSiteAdmin()
       ? '<button class="btn gold small" type="button" onclick="openSiteUpdates()">🔄 Mises à jour</button>'
       : '<span class="tag priv">🔒 « Mises à jour » réservé à rdassh</span>')
-  + '</p></div></div></div>';
+  + '</p></div></div></div>' : '');
+
   renderRegionMods();
   renderFloodPanel();
   renderFineChoice();
@@ -6433,6 +6172,7 @@ function resolveAlert(i){
 }
 function modAction(id, action){
   var p = memberById(id);
+  if(!p) return;
   var labels = {mute:"micro coupé (mute)", ban3:"banni 3 heures", ban24:"banni 24 heures",
                 banvie:"banni à vie", invisible:"mis en invisible", clear:"sanction levée"};
   if(action === "banvie"){
@@ -6483,6 +6223,7 @@ function finishMod(p, action, labels){
 }
 function promote(id, role, after){
   var p = memberById(id);
+  if(!p) return false;
   if(!isSiteAdmin()){
     toast("🔒 Pouvoirs admin non confirmés par le serveur : seul rdassh, confirmé par le serveur, nomme les modérateurs.");
     return false;
@@ -6531,7 +6272,7 @@ document.querySelectorAll("[data-gem]").forEach(function(el){
 });
 (function initFilters(){
   var regions = [];
-  MEMBERS.forEach(function(p){ if(regions.indexOf(p.region) < 0 && p.region !== "Partout") regions.push(p.region); });
+  DEPARTEMENTS.forEach(function(d){ if(regions.indexOf(d[2]) < 0) regions.push(d[2]); });
   regions.sort();
   $("filterRegion").innerHTML = '<option value="">Toutes les régions</option>'
     + regions.map(function(r){ return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join("");
@@ -7079,7 +6820,7 @@ function dlAppendSys(text, cls){
   log.scrollTop = log.scrollHeight;
 }
 /* La liste des connectés d'un salon en direct : UNIQUEMENT les vraies
-   personnes renvoyées par le serveur (presents). Aucun profil d'exemple. */
+   personnes renvoyées par le serveur (presents). Aucun profil inventé. */
 function renderLiveTiles(){
   if(!currentRoom || !me) return;
   var title = $("roomMembersTitle");
