@@ -996,8 +996,9 @@
     </div>
 
     <div class="server-status wait" id="serverStatus" role="status">🔄 Connexion au serveur en cours… le serveur se réveille, patiente un peu</div>
-    <div class="auth-tabs" role="group" aria-label="Créer un compte ou se connecter">
-      <button type="button" class="auth-tab active" id="tabRegister" aria-pressed="true">Créer mon compte</button>
+    <div class="auth-tabs" role="group" aria-label="Entrer simplement, créer un compte ou se connecter">
+      <button type="button" class="auth-tab active" id="tabGuest" aria-pressed="true">🚪 Entrer simplement</button>
+      <button type="button" class="auth-tab" id="tabRegister" aria-pressed="false">Créer mon compte</button>
       <button type="button" class="auth-tab" id="tabLogin" aria-pressed="false">J'ai déjà un compte</button>
     </div>
 
@@ -1071,16 +1072,17 @@
       <form class="diamond-form" id="entryForm" novalidate>
         <h2>Ta fiche dans le diamant</h2>
         <p class="sub">Présente-toi pour entrer dans les salons, puis mets ton avatar juste en dessous : ta photo ou une image. 🖼</p>
+        <p class="sub" id="guestNote" style="border:1px solid rgba(103,232,249,.55);border-radius:12px;padding:10px 12px;background:rgba(12,74,110,.35)">🚪 <b>Sans e-mail : tu discutes tout de suite, mais tu ne gardes pas ton diamant. Avec un e-mail : ton diamant est gardé 1 mois.</b></p>
         <div class="field">
           <label for="fPseudo">Pseudo</label>
           <input id="fPseudo" name="pseudo" autocomplete="nickname" maxlength="24" placeholder="Ex. : Diamant75" required aria-describedby="pseudoReservedNote">
           <p class="pseudo-reserved-note" id="pseudoReservedNote">🔒 Le pseudo <b>rdassh</b> est <b>réservé à Roland</b> : personne d'autre ne peut le prendre, et <b>même en tapant ce pseudo, personne ne rentre en admin</b>.</p>
         </div>
-        <div class="field">
+        <div class="field" id="fieldEmail" hidden>
           <label for="fEmail">E-mail</label>
           <input id="fEmail" name="email" type="email" autocomplete="email" placeholder="Ex. : toi@exemple.fr" required>
         </div>
-        <div class="field">
+        <div class="field" id="fieldPassword" hidden>
           <label for="fPassword">Mot de passe (8 caractères minimum)</label>
           <input id="fPassword" name="password" type="password" autocomplete="new-password" placeholder="Choisis un mot de passe" required>
         </div>
@@ -1493,6 +1495,7 @@
       <div class="example-banner" role="note"><span aria-hidden="true" style="font-size:1.3rem">💳</span>
         <span><b>Premium payant — 5 € / 10 € / 25 € — paiements PayPal → compte de l'admin rdassh.</b> Son adresse e-mail PayPal n'est <b>pas affichée ici</b>. Le paiement se fait sur la page PayPal : ton Premium s'active uniquement quand le serveur confirme le paiement. Les prix et les pouvoirs ci-dessous sont ceux choisis par rdassh.</span></div>
       <p id="premiumTierState" role="status" style="color:var(--muted);line-height:1.6;margin:0 0 14px"></p>
+      <p id="premiumGuestNote" role="note" style="display:none;border:1px solid rgba(250,204,21,.65);border-radius:14px;padding:13px 16px;background:rgba(113,63,18,.35);color:#fef3c7;font-weight:700;line-height:1.55;margin:0 0 14px">🚪 Tu es entré sans e-mail : les invités ne peuvent pas acheter Premium. Rattache d'abord un e-mail à ton compte dans ta fiche (« Garde ton diamant »).</p>
       <p id="premiumPayMsg" role="status" style="display:none;color:var(--yellow);font-weight:700;line-height:1.6;margin:0 0 14px"></p>
       <div class="grid plans" id="premiumPlans">
         <div class="card plan" data-tier-card="5">
@@ -2184,6 +2187,9 @@ function toggleAdminInvisible(){
    bouton pour appliquer (marque la ligne comme faite, aucun vrai changement
    de serveur). Inaccessible aux autres rôles. */
 var SITE_UPDATES = [
+  {id:"entree-simple", title:"15 décembre 2026 — Entrée simple : entrer sans e-mail",
+   desc:"Entrée simple : on peut maintenant entrer avec juste un pseudo, sa ville, son âge et la charte, sans e-mail — on discute tout de suite. L'e-mail (gratuit) sert à garder son diamant 1 mois ; le téléphone (numéro spécial, environ 3 €) arrive bientôt.",
+   done:true},
   {id:"envoi-fichiers-salons", title:"15 décembre 2026 — Photos, musique et clips du téléphone : envoi RÉEL dans les salons",
    desc:"C'est branché pour de vrai : dans les salons, les photos (8 Mo maximum), la musique (12 Mo maximum) et les clips vidéo pris sur ton téléphone (40 Mo maximum) s'envoient vraiment au serveur, et tout le monde dans le salon les voit, peut les écouter ou les regarder. Pour un clip du téléphone : appuie sur le bouton 🎬 YouTube du salon, puis sur « 📱 Ou choisir un clip de mon téléphone ». Les clips YouTube par lien marchent comme avant, et les règles ne changent pas : photos et musique dès le diamant blanc.",
    done:true},
@@ -2586,13 +2592,19 @@ function isReservedAdminPseudo(value){
 var MINOR_MSG = "⛔ Entrée refusée : DiamantLand est réservé aux 18 ans et plus. Aucun mineur sur le site — si tu as moins de 18 ans, tu ne peux pas entrer.";
 function entryValid(){
   var age = parseInt($("fAge").value, 10);
-  var email = $("fEmail").value.trim();
-  return $("fPseudo").value.trim().length >= 2
-    && email.length >= 5 && email.indexOf("@") > 0
-    && $("fPassword").value.length >= 8
+  /* Mode invité (entrée simple) : pas d'e-mail ni de mot de passe.
+     dlAuthMode vit dans le branchement serveur ; tant qu'il n'est pas
+     encore posé, le mode par défaut de la page est l'entrée simple. */
+  var guest = (typeof dlAuthMode === "undefined" || !dlAuthMode || dlAuthMode === "guest");
+  var base = $("fPseudo").value.trim().length >= 2
     && $("fVille").value.trim().length >= 2
     && age >= 18 && age <= 110 && chosenSex && $("acceptCharte").checked
     && $("acceptAdult").checked && $("acceptHuman").checked;
+  if(guest) return base;
+  var email = $("fEmail").value.trim();
+  return base
+    && email.length >= 5 && email.indexOf("@") > 0
+    && $("fPassword").value.length >= 8;
 }
 function refreshEnter(){
   var age = parseInt($("fAge").value, 10);
@@ -2613,14 +2625,20 @@ $("enterBtn").addEventListener("click", function(){
     return;
   }
   if(!entryValid()){
-    $("entryError").textContent = "Remplis ta fiche (pseudo, e-mail, mot de passe de 8 caractères minimum, ville, âge — 18 ans minimum, homme ou femme), mets une croix pour accepter la charte, certifie que tu as 18 ans ou plus et confirme que tu es une vraie personne, pas un robot.";
+    var guestMode = (typeof dlAuthMode === "undefined" || !dlAuthMode || dlAuthMode === "guest");
+    $("entryError").textContent = guestMode
+      ? "Remplis ta fiche (pseudo, ville, âge — 18 ans minimum, homme ou femme), mets une croix pour accepter la charte, certifie que tu as 18 ans ou plus et confirme que tu es une vraie personne, pas un robot."
+      : "Remplis ta fiche (pseudo, e-mail, mot de passe de 8 caractères minimum, ville, âge — 18 ans minimum, homme ou femme), mets une croix pour accepter la charte, certifie que tu as 18 ans ou plus et confirme que tu es une vraie personne, pas un robot.";
     return;
   }
   /* Le compte est créé par le SERVEUR DiamantLand : c'est lui qui
      vérifie tout (âge 18+, pseudo libre — « rdassh » réservé à Roland —,
      mot de passe) et qui renvoie le jeton de connexion. Sans réponse
-     du serveur, personne n'entre : aucun accès inventé. */
-  if(typeof dlRegister === "function") dlRegister();
+     du serveur, personne n'entre : aucun accès inventé.
+     En mode invité, c'est POST /api/guest (aucun e-mail demandé). */
+  if(typeof dlAuthMode !== "undefined" && dlAuthMode === "guest"){
+    if(typeof dlGuest === "function") dlGuest();
+  } else if(typeof dlRegister === "function") dlRegister();
 });
 $("quitBtn").addEventListener("click", function(){
   /* Déconnexion réelle : le serveur est prévenu (POST /api/logout),
@@ -4741,15 +4759,48 @@ function promoteFromPseudo(id, role){
     if(p) openProfile(p, false); /* la fiche se rouvre avec le nouveau diamant */
   });
 }
-/* 🪪 Identification par téléphone ou par mail : la personne identifiée
-   garde son diamant pendant 1 mois. Le choix est marqué sur sa fiche. */
-function setIdentChoice(choice){
-  if(!me) return;
-  me.identChoice = choice;
-  identified = true;
-  renderMe();
-  toast("🪪 Identification par " + choice + " enregistrée : tu gardes ton diamant pendant 1 mois.");
-  openProfile(me, true);
+/* 💎 Garde ton diamant — choix 1 : rattacher un e-mail (gratuit).
+   POST /api/me/attach {email, password} (jeton requis) : le compte
+   invité devient un vrai compte, avec le même pseudo et le même
+   diamant, gardé 1 mois. Le serveur n'envoie AUCUN e-mail : le
+   diamant est gardé tout de suite, sans étape de confirmation.
+   Choix 2 (téléphone, numéro spécial ~3 €) : affichage seulement,
+   il n'existe pas encore — rien ne marque une identification par
+   téléphone comme faite. */
+var dlAttachMsg = "";
+function dlAttachEmail(){
+  if(!me || !me.guest) return;
+  var emailEl = $("attachEmail"), pwEl = $("attachPassword"), errEl = $("attachError");
+  var email = emailEl ? emailEl.value.trim() : "";
+  var pw = pwEl ? pwEl.value : "";
+  if(errEl) errEl.textContent = "";
+  if(!email || email.indexOf("@") <= 0){
+    if(errEl) errEl.textContent = "Écris ton e-mail pour garder ton diamant.";
+    return;
+  }
+  if(!pw || pw.length < 8){
+    if(errEl) errEl.textContent = "Choisis un mot de passe de 8 caractères minimum.";
+    return;
+  }
+  var btn = $("attachBtn");
+  if(btn){ btn.disabled = true; btn.textContent = "Rattachement en cours…"; }
+  dlApi("POST", "/api/me/attach", {email:email, password:pw}).then(function(res){
+    if(res.ok && res.data && res.data.ok && res.data.user){
+      /* Le user renvoyé a guest:false ; le pseudo et le diamant ne
+         changent pas. On met à jour dlUser et me, puis on rouvre la
+         fiche avec la confirmation. */
+      dlUser = res.data.user;
+      me = meFromServerUser(res.data.user);
+      renderMe();
+      dlAttachMsg = "✓ C'est fait : ton e-mail est rattaché à ton compte. Tu gardes ton diamant 1 mois, et tu pourras revenir avec ton e-mail et ton mot de passe.";
+      toast(dlAttachMsg);
+      openProfile(me, true);
+    } else {
+      if(btn){ btn.disabled = false; btn.textContent = "Garder mon diamant avec mon e-mail"; }
+      if(errEl) errEl.textContent = (res.data && res.data.erreur)
+        || (res.status === 0 ? dlServerDownMsg() : "Le serveur a refusé le rattachement.");
+    }
+  });
 }
 /* 💝 Dons reçus par un modérateur : les MONTANTS ne sont visibles que
    par l'équipe (rdassh, modérateurs, confiance). Le bouton Don, lui,
@@ -4786,9 +4837,13 @@ function openProfile(p, isMe){
     + '<div><dt>Homme / Femme</dt><dd>' + (p.sexe==="F" ? "Femme" : "Homme") + '</dd></div>'
     + '<div><dt>Diamant du niveau</dt><dd>' + gemSVG(LEVELS[p.level].color,20) + ' ' + esc(levelLabel(p)) + '</dd></div>'
     + '<div><dt>Présence</dt><dd>' + hoursOf(p) + ' h · ' + p.points + ' points</dd></div>'
-    + '<div><dt>Identification</dt><dd>' + (p.identChoice
-        ? 'Par ' + esc(p.identChoice) + ' · diamant gardé 1 mois ✓'
-        : 'Pas encore faite (au choix : par téléphone ou par mail)') + '</dd></div>'
+    + '<div><dt>Identification</dt><dd>' + (isMe
+        ? (p.guest
+            ? 'Pas encore faite — au choix : par e-mail (gratuit) ou par téléphone (numéro spécial, bientôt)'
+            : 'Par e-mail · diamant gardé 1 mois ✓')
+        : (p.identChoice
+            ? 'Par ' + esc(p.identChoice) + ' · diamant gardé 1 mois ✓'
+            : 'Pas encore faite (au choix : par e-mail (gratuit) ou par téléphone (numéro spécial, bientôt disponible))')) + '</dd></div>'
     + '</dl>'
     + (p.role === "admin" && isSiteAdmin() ? adminPowersHTML() : '')
     + '<p style="margin:14px 0 4px"><b style="color:var(--txt)">Progression des couleurs</b> — 3 diamants de la même couleur donnent la suivante, pour chaque couleur :</p>'
@@ -4814,14 +4869,21 @@ function openProfile(p, isMe){
       + '</div>';
   } else {
     html += '<p>C\'est ta fiche. Ton avatar et ton diamant s\'affichent à côté de ton pseudo dans les salons. Ton diamant change de couleur quand tu gagnes ton 3e diamant de la même couleur.</p>'
-      + '<div class="ident-box"><h3>🪪 Identification par téléphone ou par mail</h3>'
-      + '<p>Marque ton choix sur ta fiche : <b style="color:var(--txt)">identification par téléphone</b> ou <b style="color:var(--txt)">identification par mail</b>. '
-      + 'La personne identifiée <b style="color:var(--txt)">garde son diamant pendant 1 mois</b>.</p>'
-      + '<div class="ident-choices">'
-      + '<button class="ident-btn" type="button" aria-pressed="' + (p.identChoice === "téléphone") + '" onclick="setIdentChoice(\'téléphone\')">📱 Par téléphone</button>'
-      + '<button class="ident-btn" type="button" aria-pressed="' + (p.identChoice === "mail") + '" onclick="setIdentChoice(\'mail\')">✉️ Par mail</button>'
-      + '</div>'
-      + (p.identChoice ? '<p style="margin:10px 0 0;color:var(--green);font-weight:700">✓ Tu es identifié par ' + esc(p.identChoice) + ' : ton diamant est gardé pendant 1 mois.</p>' : '')
+      + '<div class="ident-box"><h3>💎 Garde ton diamant</h3>'
+      + '<p style="margin-bottom:6px"><b style="color:var(--txt)">✉️ Choix 1 — Par e-mail (gratuit)</b></p>'
+      + (p.guest
+          ? '<p>Mets ton e-mail et un mot de passe : ton compte devient un vrai compte, avec le même pseudo et le même diamant, et ton diamant est gardé 1 mois. Ton e-mail garde ton diamant tout de suite : pas besoin d\'aller confirmer dans ta boîte mail.</p>'
+            + '<div class="field"><label for="attachEmail">Ton e-mail</label>'
+            + '<input id="attachEmail" type="email" autocomplete="email" placeholder="Ex. : toi@exemple.fr"></div>'
+            + '<div class="field"><label for="attachPassword">Mot de passe (8 caractères minimum)</label>'
+            + '<input id="attachPassword" type="password" autocomplete="new-password" placeholder="Choisis un mot de passe"></div>'
+            + '<button class="btn gold" type="button" id="attachBtn" style="width:100%" onclick="dlAttachEmail()">Garder mon diamant avec mon e-mail</button>'
+            + '<p class="form-error" id="attachError" role="alert" style="text-align:left;margin:8px 0 0"></p>'
+          : (dlAttachMsg
+              ? '<p style="color:var(--green);font-weight:700">' + esc(dlAttachMsg) + '</p>'
+              : '<p style="color:var(--green);font-weight:700">✓ Ton diamant est gardé par ton e-mail pendant 1 mois.</p>'))
+      + '<div style="opacity:.55;margin-top:14px"><p style="margin-bottom:6px"><b>📱 Choix 2 — Par téléphone : numéro spécial (environ 3 €) — bientôt disponible</b></p>'
+      + '<p style="margin:0">Ce moyen arrive bientôt : il n\'y a pas encore de numéro à appeler.</p></div>'
       + '</div>'
       + '<div class="avatar-box avatar-hero"><h3>🖼 Mets ton avatar : ta photo ou une image</h3>'
       + '<p>C\'est <b style="color:var(--txt)">au choix de chacun</b> : <b style="color:var(--txt)">ta photo</b>, <b style="color:var(--txt)">une image de ton téléphone</b>, ou une <b style="color:var(--txt)">personne dessinée</b> proposée. <b style="color:var(--txt)">Change d\'avatar quand tu veux</b>, l\'aperçu est immédiat.</p>'
@@ -5161,6 +5223,11 @@ function choosePremiumSheet(after){
 }
 function renderPremiumPlans(){
   var state = $("premiumTierState");
+  /* 🚪 Invité (entré sans e-mail) : les invités ne peuvent pas acheter
+     Premium — le serveur refuse de toute façon, et son erreur continue
+     de s'afficher telle quelle dans le parcours d'achat. */
+  var guestNote = $("premiumGuestNote");
+  if(guestNote) guestNote.style.display = (typeof me !== "undefined" && me && me.guest === true) ? "block" : "none";
   /* Date de fin du Premium renvoyée par le serveur (GET /api/me) :
      dlPremiumUntil vit dans le branchement serveur ; absent hors ligne. */
   var untilTxt = "";
@@ -6669,6 +6736,7 @@ function meFromServerUser(u){
     region: d ? d[2] : "Ta région",
     age:u.age, sexe:(u.sexe === "femme" ? "F" : "H"),
     role:mapServerRole(u.role), serverRole:u.role || "membre",
+    guest:(u.guest === true),
     level:diamantLevel(u.diamant), count:1, points:0, hue:190, status:"",
     avatar:chosenAvatar, identChoice:null};
 }
@@ -7024,19 +7092,62 @@ function dlToggleInvisible(){
   });
 }
 
-/* ---------- Créer mon compte / J'ai déjà un compte ---------- */
+/* ---------- Entrer simplement (invité) / Créer mon compte / J'ai déjà un compte ---------- */
+var dlAuthMode = "guest";   /* mode actif de l'écran d'entrée : "guest" par défaut */
 function dlSetAuthMode(mode){
-  var reg = mode === "register";
+  dlAuthMode = mode;
+  var guest = mode === "guest", reg = mode === "register", login = mode === "login";
+  $("tabGuest").classList.toggle("active", guest);
+  $("tabGuest").setAttribute("aria-pressed", guest ? "true" : "false");
   $("tabRegister").classList.toggle("active", reg);
   $("tabRegister").setAttribute("aria-pressed", reg ? "true" : "false");
-  $("tabLogin").classList.toggle("active", !reg);
-  $("tabLogin").setAttribute("aria-pressed", reg ? "false" : "true");
-  $("entryForm").hidden = !reg;
-  $("loginPanel").hidden = reg;
-  $("entry").classList.toggle("login-mode", !reg);
+  $("tabLogin").classList.toggle("active", login);
+  $("tabLogin").setAttribute("aria-pressed", login ? "true" : "false");
+  $("entryForm").hidden = login;
+  $("loginPanel").hidden = !login;
+  $("entry").classList.toggle("login-mode", login);
+  /* En mode invité : e-mail et mot de passe masqués et non requis.
+     La charte et le gros bouton Entrer restent visibles (comme en
+     mode inscription) ; en mode connexion, ils sont masqués par CSS. */
+  $("fieldEmail").hidden = guest;
+  $("fieldPassword").hidden = guest;
+  $("guestNote").hidden = !guest;
+  if(typeof refreshEnter === "function") refreshEnter();
 }
+$("tabGuest").addEventListener("click", function(){ dlSetAuthMode("guest"); });
 $("tabRegister").addEventListener("click", function(){ dlSetAuthMode("register"); });
 $("tabLogin").addEventListener("click", function(){ dlSetAuthMode("login"); });
+dlSetAuthMode("guest");
+
+/* 🚪 Entrée simple (invité, sans e-mail) : POST /api/guest.
+   Le serveur vérifie tout (âge 18+, pseudo libre — « rdassh » réservé
+   à Roland —, charte acceptée) et renvoie {ok, user (guest:true),
+   token}. En cas de refus, son erreur s'affiche telle quelle. */
+function dlGuest(){
+  var err = $("entryError");
+  err.textContent = "";
+  var btn = $("enterBtn");
+  btn.disabled = true;
+  btn.textContent = "Entrée dans DiamantLand…";
+  dlApi("POST", "/api/guest", {
+    pseudo: $("fPseudo").value.trim(),
+    ville: $("fVille").value.trim(),
+    age: parseInt($("fAge").value, 10),
+    sexe: chosenSex === "F" ? "femme" : "homme",
+    charte: true
+  }).then(function(res){
+    btn.textContent = "Entrer dans DiamantLand";
+    if(res.ok && res.data && res.data.ok && res.data.token){
+      dlSetToken(res.data.token);
+      dlEnterApp(res.data.user, false);
+      toast("Bienvenue, " + res.data.user.pseudo + " ! Tu es entré simplement, sans e-mail : tu discutes tout de suite, mais tu ne gardes pas ton diamant. Pour le garder, mets ton e-mail dans ta fiche.");
+    } else {
+      err.textContent = (res.data && res.data.erreur)
+        || (res.status === 0 ? dlServerDownMsg() : "Entrée refusée par le serveur.");
+      refreshEnter();
+    }
+  });
+}
 
 function dlRegister(){
   var err = $("entryError");
