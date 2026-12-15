@@ -54,7 +54,7 @@
   }
   .countdown-chip b{color:var(--cyan); font-variant-numeric:tabular-nums}
   .diamond-entry{position:relative; max-width:600px; margin:10px auto 0}
-  .diamond-entry>svg.bg{position:absolute; inset:0; width:100%; height:100%}
+  .diamond-entry>svg.bg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
   .diamond-form{position:relative; padding:21% 17% 27%; text-align:center}
   .diamond-form h2{margin:0 0 4px; font-size:clamp(1.25rem,5vw,1.7rem)}
   .diamond-form .sub{color:#dbeafe; font-size:.92rem; margin:0 0 16px}
@@ -130,7 +130,7 @@
   .brand-gem::before{content:"";position:absolute;inset:-38px 0;max-width:520px;margin:0 auto;background:radial-gradient(ellipse at center,rgba(103,232,249,.42),rgba(59,130,246,.18) 45%,transparent 70%);filter:blur(10px);z-index:-1}
   @keyframes gemFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   .diamond-entry{isolation:isolate}
-  .diamond-entry::before{content:"";position:absolute;inset:-46px 0;background:radial-gradient(ellipse at 50% 38%,rgba(56,189,248,.45),rgba(37,99,235,.22) 48%,rgba(250,204,21,.10) 68%,transparent 78%);filter:blur(18px);z-index:-1}
+  .diamond-entry::before{content:"";position:absolute;inset:-46px 0;background:radial-gradient(ellipse at 50% 38%,rgba(56,189,248,.45),rgba(37,99,235,.22) 48%,rgba(250,204,21,.10) 68%,transparent 78%);filter:blur(18px);z-index:-1;pointer-events:none}
   .diamond-entry>svg.bg{filter:drop-shadow(0 22px 44px rgba(14,116,233,.45)) drop-shadow(0 0 34px rgba(103,232,249,.30))}
   .hero-sheen{animation:heroSheen 6.5s ease-in-out infinite}
   @keyframes heroSheen{0%,55%{transform:translateX(-260px) skewX(-18deg)}88%,100%{transform:translateX(980px) skewX(-18deg)}}
@@ -946,7 +946,7 @@
   .server-status.wait{color:#fde68a; border-color:rgba(250,204,21,.55)}
   .server-status.ok{color:#86efac; border-color:rgba(52,211,153,.55)}
   .server-status.err{color:#fda4af; border-color:rgba(251,113,133,.6)}
-  .auth-tabs{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:16px auto 0; max-width:640px}
+  .auth-tabs{position:relative; z-index:5; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:16px auto 0; max-width:640px}
   .auth-tab{background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:10px 20px;
     font-weight:800; color:var(--muted)}
   .auth-tab.active{background:linear-gradient(92deg,var(--cyan),#93c5fd 55%,var(--yellow)); color:#04122e; border-color:transparent}
