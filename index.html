@@ -1479,10 +1479,11 @@
     <!-- ===== PREMIUM ===== -->
     <section class="view" id="view-premium" aria-label="Premium, dons et cadeaux">
       <h2 class="page">Premium, dons &amp; cadeaux</h2>
-      <p class="lede"><b style="color:var(--yellow)">Les Premium sont payants : 5 €, 10 € ou 25 €</b>, par <b>PayPal</b> sur le <b>compte PayPal de l'admin rdassh</b>, comme tous les paiements de DiamantLand (identification, boutique de diamants, dons, cadeaux animés). Le paiement depuis le site n'est pas encore branché : aucun argent ne part d'ici pour le moment.</p>
+      <p class="lede"><b style="color:var(--yellow)">Les Premium sont payants : 5 €, 10 € ou 25 €</b>, par <b>PayPal</b> sur le <b>compte PayPal de l'admin rdassh</b>, comme tous les paiements de DiamantLand (identification, boutique de diamants, dons, cadeaux animés). Tu paies sur la page PayPal, et ton Premium s'active seulement quand le serveur confirme le paiement.</p>
       <div class="example-banner" role="note"><span aria-hidden="true" style="font-size:1.3rem">💳</span>
-        <span><b>Premium payant — 5 € / 10 € / 25 € — paiements PayPal → compte de l'admin rdassh.</b> Son adresse e-mail PayPal n'est <b>pas affichée ici</b>. Le paiement depuis le site n'est <b>pas encore branché</b> : les prix et les pouvoirs ci-dessous sont ceux choisis par rdassh.</span></div>
+        <span><b>Premium payant — 5 € / 10 € / 25 € — paiements PayPal → compte de l'admin rdassh.</b> Son adresse e-mail PayPal n'est <b>pas affichée ici</b>. Le paiement se fait sur la page PayPal : ton Premium s'active uniquement quand le serveur confirme le paiement. Les prix et les pouvoirs ci-dessous sont ceux choisis par rdassh.</span></div>
       <p id="premiumTierState" role="status" style="color:var(--muted);line-height:1.6;margin:0 0 14px"></p>
+      <p id="premiumPayMsg" role="status" style="display:none;color:var(--yellow);font-weight:700;line-height:1.6;margin:0 0 14px"></p>
       <div class="grid plans" id="premiumPlans">
         <div class="card plan" data-tier-card="5">
           <h3><span data-gem="cyan" data-size="26"></span> 👑 Premium 5 €</h3>
@@ -1498,8 +1499,8 @@
             <li>Garde tes diamants et ta couleur d'une visite à l'autre</li>
             <li>Badge Premium 5 € sur ta fiche</li>
           </ul>
-          <p class="price">Premium payant : 5 € — paiement PayPal sur le compte de l'admin rdassh (paiement depuis le site pas encore branché)</p>
-          <button class="btn gold" type="button" data-premium-tier="5">Prendre Premium 5 € (PayPal)</button>
+          <p class="price">Premium payant : 5 € — paiement PayPal sur le compte de l'admin rdassh</p>
+          <button class="btn gold" type="button" data-premium-tier="5">Acheter avec PayPal</button>
         </div>
         <div class="card plan" data-tier-card="10">
           <h3><span data-gem="violet" data-size="26"></span> 👑 Premium 10 €</h3>
@@ -1515,8 +1516,8 @@
             <li>Garde tes diamants et ta couleur d'une visite à l'autre</li>
             <li>Badge Premium 10 € sur ta fiche</li>
           </ul>
-          <p class="price">Premium payant : 10 € — paiement PayPal sur le compte de l'admin rdassh (paiement depuis le site pas encore branché)</p>
-          <button class="btn gold" type="button" data-premium-tier="10">Prendre Premium 10 € (PayPal)</button>
+          <p class="price">Premium payant : 10 € — paiement PayPal sur le compte de l'admin rdassh</p>
+          <button class="btn gold" type="button" data-premium-tier="10">Acheter avec PayPal</button>
         </div>
         <div class="card plan featured" data-tier-card="25">
           <h3><span data-gem="saphir" data-size="26"></span> 👑 Premium 25 €</h3>
@@ -1531,8 +1532,8 @@
             <li><b style="color:var(--txt)">Pouvoir de mettre en mute 30 secondes ou 3 minutes</b> dans ton salon</li>
             <li>Crée ton propre salon tout de suite, privé ou public, garde tes diamants, badge Premium 25 €</li>
           </ul>
-          <p class="price">Premium payant : 25 € — paiement PayPal sur le compte de l'admin rdassh (paiement depuis le site pas encore branché)</p>
-          <button class="btn gold" type="button" data-premium-tier="25">Prendre Premium 25 € (PayPal)</button>
+          <p class="price">Premium payant : 25 € — paiement PayPal sur le compte de l'admin rdassh</p>
+          <button class="btn gold" type="button" data-premium-tier="25">Acheter avec PayPal</button>
         </div>
       </div>
       <p class="lede"><b style="color:var(--txt)">Ban de ton salon :</b> tous les Premium (5 €, 10 €, 25 €) peuvent <b style="color:var(--txt)">bannir de leur salon les gens qui se comportent mal</b>, depuis la page de leur salon. <b style="color:var(--txt)">Exception : les modérateurs, les modérateurs de confiance et l'admin rdassh ne peuvent pas être bannis par un Premium.</b> Le mute 30 secondes / 3 minutes du Premium 25 € s'utilise aussi dans ton salon. Chaque action est écrite dans le journal de modération, et les modérateurs et l'admin peuvent lever ces sanctions. Micro et caméra : 18 ans et plus ; dans les salons, uniquement dans le Salon Clash et le Salon Karaoké — plus l'appel privé Premium (caméra ou micro seul) depuis la fiche d'une personne, seulement si elle accepte.</p>
@@ -1544,7 +1545,7 @@
             <li>L'admin valide ton entrée</li>
             <li>Ton pseudo et tes diamants sont réservés</li>
           </ul>
-          <p class="price">Prix à définir par rdassh — paiement PayPal sur le compte de l'admin rdassh (paiement depuis le site pas encore branché)</p>
+          <p class="price">Prix à définir par rdassh — paiement PayPal sur le compte de l'admin rdassh</p>
           <button class="btn gold" type="button" data-pay="Identification 1 mois par téléphone">S'identifier 1 mois (PayPal)</button>
         </div>
         <div class="card plan">
@@ -1554,7 +1555,7 @@
             <li>Le don arrive sur sa fiche, en public</li>
             <li>Paiement PayPal, montant libre, sur le compte de l'admin rdassh</li>
           </ul>
-          <p class="price">Montant libre — paiement PayPal sur le compte de l'admin rdassh (paiement depuis le site pas encore branché)</p>
+          <p class="price">Montant libre — paiement PayPal sur le compte de l'admin rdassh</p>
           <button class="btn gold" type="button" id="donateBtn">Faire un don à un modérateur</button>
         </div>
       </div>
@@ -4232,7 +4233,7 @@ function premiumLockedSheet(feature){
     + '(les photos et la musique sont pour tout le monde dès le diamant blanc), <b style="color:var(--txt)">envoyer des fichiers, des photos et de la musique en conversation privée</b>, <b style="color:var(--txt)">tchatter en privé</b> en appuyant sur le pseudo '
     + 'd\'une personne puis sur sa fiche, et lui proposer un <b style="color:var(--txt)">appel avec caméra, ou sans caméra '
     + 'avec seulement le micro</b> — elle doit accepter avant l\'appel.</p>'
-    + '<p>Le paiement Premium depuis le site n\'est pas encore branché : ces fonctions s\'ouvriront quand ton Premium sera actif sur ton compte.</p>'
+    + '<p>Tu paies sur la page PayPal : ces fonctions s\'ouvriront quand le serveur aura confirmé ton paiement et activé ton Premium.</p>'
     + '<div class="actions"><button class="btn gold" type="button" id="lockedChoosePremium">👑 Choisir mon Premium (5 € / 10 € / 25 €)</button>'
     + '<button class="btn ghost" type="button" onclick="closeSheet()">Plus tard</button></div>');
   $("lockedChoosePremium").addEventListener("click", function(){
@@ -4959,26 +4960,23 @@ function premiumTierDetailHTML(tier){
     + '<b style="color:var(--txt)">appel caméra ou micro seul</b>, accepté par la personne en face.'
     + '<br>Créer ton salon tout de suite, garder tes diamants, badge Premium ' + tier + ' €.</p>';
 }
-function activatePremium(tier, after){
-  premium = true; premiumTier = tier;
-  renderRooms(); renderMe(); renderPremiumPlans(); renderModeration();
-  if(currentRoom){ renderTiles(); renderPremiumPowers(); renderSalonMediaBar(); }
-  var info = PREMIUM_TIERS[tier];
-  toast("👑 " + premiumLabel() + " actif (payant " + tier + " € par PayPal sur le compte de l\'admin rdassh) : "
-    + info.mics + " micros" + (info.cam ? " + caméra, mute 30 secondes / 3 minutes" : "")
-    + ", ban de ton salon sauf modérateurs, confiance et rdassh, photos/musique/fichiers, tchat privé et appels cam/micro !");
-  if(after) after();
-}
+/* NB : il n'existe volontairement AUCUNE fonction d'activation locale
+   du Premium. Le Premium ne devient actif que par la réponse du
+   serveur (GET /api/me après capture du paiement PayPal). */
 function buyPremiumTier(tier, after){
   tier = parseInt(tier, 10);
   if(!PREMIUM_TIERS[tier]) return;
-  if(premiumTier >= tier){
+  if(premium && premiumTier >= tier){
     toast("Tu as déjà le " + premiumLabel() + " : le Premium " + tier + " € est déjà inclus.");
-    if(after) after();
     return;
   }
-  paySheet("👑 Premium payant — " + tier + " €", function(){ activatePremium(tier, after); },
-           premiumTierDetailHTML(tier));
+  /* Vrai achat PayPal via le serveur (dlStartPremiumPurchase, dans le
+     branchement serveur) : le serveur crée la commande et redirige vers
+     PayPal. RIEN ne s'active ici : seul le serveur active le Premium,
+     après confirmation du paiement. Le rappel « after » n'est donc pas
+     exécuté : l'action qui attendait le Premium se fera une fois le
+     Premium réellement actif sur le compte. */
+  if(typeof dlStartPremiumPurchase === "function") dlStartPremiumPurchase(tier);
 }
 function buyPremiumTierFromSheet(tier){
   var cb = premiumAfter; premiumAfter = null;
@@ -4988,7 +4986,7 @@ function choosePremiumSheet(after){
   premiumAfter = after || null;
   openSheet('<h2>👑 Les Premium sont payants</h2>'
     + '<p>Choisis ton Premium, payé par <b style="color:var(--txt)">PayPal sur le compte de l\'admin rdassh</b>. '
-    + 'Le paiement depuis le site n\'est pas encore branché : aucun argent ne part d\'ici pour le moment.</p>'
+    + 'Tu paies sur la page PayPal : ton Premium s\'active seulement quand le serveur confirme le paiement.</p>'
     + '<p>Tous les Premium débloquent : <b style="color:var(--txt)">photos, musique et fichiers</b> dans les salons et en privé, '
     + '<b style="color:var(--txt)">tchat privé</b> depuis la fiche d\'une personne, <b style="color:var(--txt)">appel caméra ou micro seul</b> si elle accepte, '
     + 'et les <b style="color:var(--txt)">🔞 salons spéciaux adultes Premium (18+)</b> — avertissement 18+ avant d\'entrer, photos un peu osées seulement là-bas, entre adultes consentants.</p>'
@@ -5003,12 +5001,21 @@ function choosePremiumSheet(after){
 }
 function renderPremiumPlans(){
   var state = $("premiumTierState");
+  /* Date de fin du Premium renvoyée par le serveur (GET /api/me) :
+     dlPremiumUntil vit dans le branchement serveur ; absent hors ligne. */
+  var untilTxt = "";
+  if(premium && typeof dlPremiumUntil !== "undefined" && dlPremiumUntil){
+    var dd = new Date(dlPremiumUntil);
+    untilTxt = isNaN(dd.getTime()) ? String(dlPremiumUntil)
+      : dd.toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"});
+  }
   if(state){
     state.innerHTML = premium
-      ? '👑 Ton <b style="color:var(--yellow)">' + esc(premiumLabel()) + '</b> est actif (payé ' + premiumTier
+      ? '👑 <b style="color:var(--yellow)">Premium actif' + (untilTxt ? ' jusqu\'au ' + esc(untilTxt) : '') + '</b>'
+        + ' — ton ' + esc(premiumLabel()) + ' (payé ' + premiumTier
         + ' € par PayPal sur le compte de l\'admin rdassh) : 🎙 micro à ' + premiumMicLimit() + ' personnes'
         + (premiumTier === 25 ? ' + 📷 caméra, mute 30 secondes / 3 minutes dans ton salon' : '')
-        + ', ban de ton salon sauf modérateurs, confiance et rdassh.'
+        + ', ban de ton salon sauf modérateurs, confiance et rdassh. Tu peux prolonger avec les boutons ci-dessous.'
       : '👑 <b style="color:var(--txt)">Les Premium sont payants</b> (PayPal vers rdassh) : '
         + '<b style="color:var(--txt)">5 € = 2 micros · 10 € = 3 micros · 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes</b>. '
         + 'Tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh.';
@@ -5020,7 +5027,7 @@ function renderPremiumPlans(){
     if(!btn) return;
     if(tier === premiumTier){ btn.disabled = true; btn.textContent = "✅ Premium " + tier + " € actif"; }
     else if(tier < premiumTier){ btn.disabled = true; btn.textContent = "✅ Inclus dans ton Premium " + premiumTier + " €"; }
-    else { btn.disabled = false; btn.textContent = "Prendre Premium " + tier + " € (PayPal)"; }
+    else { btn.disabled = false; btn.textContent = "Acheter avec PayPal"; }
   });
 }
 document.querySelectorAll("[data-premium-tier]").forEach(function(btn){
@@ -6398,6 +6405,7 @@ var DL_API = "https://diamantland-serveur.onrender.com";
 var DL_WS = "wss://diamantland-serveur.onrender.com/ws";
 var dlTokenMem = null;
 var dlUser = null;            /* l'objet user renvoyé par le serveur */
+var dlPremiumUntil = null;    /* date de fin du Premium renvoyée par GET /api/me */
 var dlAdminUnlocked = false;  /* alimenté UNIQUEMENT par la réponse du serveur */
 var dlInvisible = false;      /* mode invisible de l'admin, confirmé par le serveur */
 var dlRoomsMap = null;        /* salons du serveur : id -> {id, nom, type, accessible, raison} */
@@ -6519,6 +6527,7 @@ function dlEnterApp(u, adminUnlocked){
   var t = parseInt(u.premiumTier, 10);
   premiumTier = (typeof PREMIUM_TIERS !== "undefined" && PREMIUM_TIERS[t]) ? t : 0;
   premium = !!u.premium || premiumTier > 0;
+  dlPremiumUntil = u.premiumUntil || null;
   premiumMicIds = {}; premiumCamIds = {};
   myRolePreview = me.role;
   sessionStart = Date.now();
@@ -6527,6 +6536,10 @@ function dlEnterApp(u, adminUnlocked){
   window.scrollTo(0,0);
   renderAll();
   toast("Bienvenue dans DiamantLand, " + me.pseudo + " ! Site 18 ans et plus.");
+  /* Message en attente d'un retour PayPal (succès, annulation, erreur) :
+     il s'affiche dans la vue Premium et en toast, après le bienvenue
+     pour rester le message visible. */
+  if(dlPendingPremiumMsg){ dlFillPremiumMsg(); toast(dlPendingPremiumMsg); }
   dlSyncDiamant();
   dlLoadRooms();
   dlLoadMembers();
@@ -6587,6 +6600,7 @@ function dlLogout(){
   if(dlTokenValue()) dlApi("POST", "/api/logout");
   dlSetToken(null);
   dlUser = null;
+  dlPremiumUntil = null;
   dlAdminUnlocked = false;
   dlInvisible = false;
   dlRoomsMap = null;
@@ -7155,19 +7169,145 @@ function dlLeaveRoom(){
   dlHideConnBanner();
 }
 
-/* ---------- Démarrage : état du serveur + reconnexion automatique ---------- */
+/* =====================================================================
+   💳 ACHAT PREMIUM : VRAI PAYPAL VIA LE SERVEUR
+   Le client n'envoie JAMAIS de prix : seulement la clé de formule
+   (premium5 / premium10 / premium25), le prix est fixé côté serveur.
+   Rien ne s'active côté client : le Premium ne devient actif que
+   lorsque le serveur le confirme (capture-order puis GET /api/me).
+   ===================================================================== */
+var DL_TIER_KEYS = {5:"premium5", 10:"premium10", 25:"premium25"};
+var dlPendingPremiumMsg = "";   /* message à afficher dans la vue Premium */
+
+function dlFormatDateFr(iso){
+  if(!iso) return "";
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return String(iso);
+  try{ return d.toLocaleDateString("fr-FR", {day:"numeric", month:"long", year:"numeric"}); }
+  catch(e){ return d.toLocaleDateString(); }
+}
+/* Texte d'erreur du serveur, tel quel (champ error / erreur / message). */
+function dlServerErrorText(res){
+  var d = res && res.data;
+  if(d){
+    var t = d.error || d.erreur || d.message;
+    if(t) return String(t);
+  }
+  return dlServerDownMsg();
+}
+function dlFillPremiumMsg(){
+  var el = $("premiumPayMsg");
+  if(!el) return;
+  el.textContent = dlPendingPremiumMsg || "";
+  el.style.display = dlPendingPremiumMsg ? "block" : "none";
+}
+/* Affiche un message dans la vue Premium (et en toast si on est entré). */
+function dlShowPremiumMsg(text){
+  dlPendingPremiumMsg = text || "";
+  if(typeof closeSheet === "function") closeSheet();
+  if(dlUser && typeof switchView === "function") switchView("premium");
+  dlFillPremiumMsg();
+  if(dlPendingPremiumMsg && typeof toast === "function") toast(dlPendingPremiumMsg);
+}
+
+/* Bouton « Acheter avec PayPal » d'une formule (5 / 10 / 25 €). */
+function dlStartPremiumPurchase(tier){
+  var key = DL_TIER_KEYS[tier];
+  if(!key) return;
+  if(!dlTokenValue()){
+    dlShowPremiumMsg("Connecte-toi d'abord pour acheter ton Premium.");
+    return;
+  }
+  var btn = document.querySelector('[data-premium-tier="' + tier + '"]');
+  if(btn){
+    btn.disabled = true;
+    btn.textContent = "⏳ Connexion à PayPal… le serveur gratuit peut mettre un moment à se réveiller, merci de patienter.";
+  }
+  dlApi("POST", "/api/paypal/create-order", {tier:key}).then(function(res){
+    if(res.ok && res.data && res.data.ok && res.data.approveUrl){
+      window.location.href = res.data.approveUrl; /* la page PayPal */
+      return;
+    }
+    /* Erreur du serveur : son texte, tel quel, dans la vue Premium,
+       et le bouton se réactive (renderPremiumPlans remet son libellé). */
+    dlShowPremiumMsg(dlServerErrorText(res));
+    if(typeof renderPremiumPlans === "function") renderPremiumPlans();
+  });
+}
+
+/* ---------- Retour de PayPal : paramètres dans l'adresse ---------- */
+function dlCleanPaypalUrl(){
+  try{
+    var url = new URL(window.location.href);
+    url.searchParams.delete("paypal");
+    url.searchParams.delete("token");
+    window.history.replaceState(null, document.title,
+      url.pathname + url.search + url.hash);
+  }catch(e){ /* adresse non modifiable : on continue sans nettoyer */ }
+}
+function dlAutoLogin(){
+  var tok = dlTokenValue();
+  if(!tok) return;
+  dlApi("GET", "/api/me").then(function(res){
+    if(res.ok && res.data && res.data.ok && res.data.user){
+      dlEnterApp(res.data.user, res.data.adminUnlocked === true);
+    } else if(res.status === 401 || res.status === 403){
+      dlSetToken(null); /* jeton périmé ou refusé : on repart de l'écran d'entrée */
+    }
+  });
+}
+/* Géré AVANT tout le reste au chargement. Renvoie vrai quand la capture
+   du paiement prend en charge la reconnexion (dlInit ne la relance pas). */
+function dlHandlePaypalReturn(){
+  var mode = null, orderId = null;
+  try{
+    var q = new URLSearchParams(window.location.search);
+    mode = q.get("paypal");
+    orderId = q.get("token");
+  }catch(e){ return false; }
+  if(!mode) return false;
+  dlCleanPaypalUrl(); /* dans tous les cas, on retire paypal et token */
+  if(mode === "annule"){
+    dlPendingPremiumMsg = "Paiement annulé : rien n'a été prélevé, ton Premium n'a pas changé.";
+    return false;
+  }
+  if(mode !== "retour" || !orderId) return false;
+  if(!dlTokenValue()){
+    /* Pas de jeton utilisable : rien n'est capturé ni activé. */
+    dlPendingPremiumMsg = "Reconnecte-toi pour que le serveur confirme ton paiement PayPal. Rien n'est activé tant que le serveur n'a pas confirmé.";
+    return false;
+  }
+  dlApi("POST", "/api/paypal/capture-order", {orderId:orderId}).then(function(res){
+    if(res.ok && res.data && res.data.ok){
+      /* Paiement confirmé par le serveur : on recharge le compte. */
+      dlApi("GET", "/api/me").then(function(res2){
+        if(res2.ok && res2.data && res2.data.ok && res2.data.user){
+          var until = res2.data.user.premiumUntil || (res.data && res.data.premiumUntil) || null;
+          dlPendingPremiumMsg = "✅ Ton Premium est actif"
+            + (until ? " jusqu'au " + dlFormatDateFr(until) : "") + ".";
+          dlEnterApp(res2.data.user, res2.data.adminUnlocked === true);
+          if(typeof switchView === "function") switchView("premium");
+          dlFillPremiumMsg();
+        } else {
+          dlPendingPremiumMsg = "Paiement confirmé par PayPal, mais ton compte n'a pas pu se recharger : reconnecte-toi pour voir ton Premium.";
+          dlAutoLogin();
+        }
+      });
+    } else {
+      var err = dlServerErrorText(res);
+      dlPendingPremiumMsg = /non connecté/i.test(err)
+        ? "Tu n'es plus connecté : reconnecte-toi pour que le serveur confirme ton paiement PayPal. Rien n'a été activé."
+        : err; /* texte d'erreur du serveur, tel quel */
+      dlAutoLogin(); /* l'entrée dans l'app affichera le message en attente */
+    }
+  });
+  return true;
+}
+
+/* ---------- Démarrage : état du serveur + retour PayPal + reconnexion ---------- */
 (function dlInit(){
   dlPingStatus();
-  var tok = dlTokenValue();
-  if(tok){
-    dlApi("GET", "/api/me").then(function(res){
-      if(res.ok && res.data && res.data.ok && res.data.user){
-        dlEnterApp(res.data.user, res.data.adminUnlocked === true);
-      } else if(res.status === 401 || res.status === 403){
-        dlSetToken(null); /* jeton périmé ou refusé : on repart de l'écran d'entrée */
-      }
-    });
-  }
+  if(!dlHandlePaypalReturn()) dlAutoLogin();
 })();
 </script>
 </body>
