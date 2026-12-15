@@ -424,6 +424,15 @@
   .mod-row .who h3{margin:0; font-size:1.05rem; display:flex; gap:7px; align-items:center; flex-wrap:wrap}
   .mod-row .who p{margin:2px 0 0; color:var(--muted); font-size:.86rem}
   .mod-actions{display:flex; flex-wrap:wrap; gap:7px}
+  /* choix de l'amende à la confirmation d'un ban : 4 gros boutons simples */
+  .fine-choices{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0}
+  .fine-choice-btn{font-size:1.12rem; font-weight:800; padding:16px 10px}
+  /* mode invisible de l'admin (état confirmé par le serveur) */
+  .invisible-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 16px; margin-bottom:14px}
+  .invisible-label{font-weight:800; font-size:1.05rem}
+  .invisible-btn{min-width:78px; font-weight:900; letter-spacing:.06em}
+  .invisible-btn.on{background:#16a34a; border-color:#22c55e; color:#fff}
+  .invisible-state{color:var(--muted)}
   .alert-item{border:1px solid rgba(251,113,133,.55); background:rgba(251,113,133,.1);
     border-radius:14px; padding:14px 16px; margin-bottom:10px; line-height:1.5}
   .log-item{color:var(--muted); padding:9px 2px; border-bottom:1px solid rgba(148,197,255,.13); line-height:1.5; font-size:.94rem}
@@ -1571,6 +1580,7 @@
       <p style="color:var(--muted);margin:0 0 10px">Le panneau affiche les pouvoirs de <b style="color:var(--txt)">ton compte, confirmés par le serveur</b>.</p>
       <div class="role-switch" id="roleSwitch" role="group" aria-label="Choisir le rôle à prévisualiser"></div>
       <div id="passkeyPanel"></div>
+      <div id="invisiblePanel"></div>
       <h3 class="section-title">🛡 Salon des réunions de l'équipe <span class="tag priv">rdassh + modérateurs + confiance seulement</span></h3>
       <div class="card" style="margin-bottom:18px">
         <p style="margin-top:0;color:var(--muted);line-height:1.6">En plus des 10 salons publics et des 10 salons privés, <b style="color:var(--txt)">le salon privé des réunions</b> est réservé uniquement à <b style="color:var(--txt)">l'admin rdassh authentifié, aux modérateurs (diamant bleu) et aux modérateurs de confiance (saphir jaune)</b>, pour les réunions de l'équipe. <b style="color:var(--txt)">Personne d'autre ne peut y entrer</b> : ni les membres ordinaires, ni les Premium, ni quelqu'un qui tape simplement le pseudo rdassh : seul le vrai rôle connecté compte. Il a <b style="color:var(--txt)">sa page simple</b>, comme les autres salons : messages en haut, connectés à côté, Envoyer en bas.</p>
@@ -1890,20 +1900,37 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
 function $(id){ return document.getElementById(id); }
 
 /* ================= Membres =================
-   Il n'y a AUCUN profil inventé sur DiamantLand : les seules personnes
-   affichées sont le compte connecté (renvoyé par le serveur) et les
-   vraies personnes présentes dans les salons (renvoyées par le serveur).
-   Cette liste reste donc vide : elle ne sert plus qu'aux anciens liens
-   internes, qui ne trouvent personne et affichent des états vides honnêtes. */
+   Il n'y a AUCUN profil inventé sur DiamantLand : les personnes
+   affichées sont le compte connecté et les vraies personnes inscrites
+   renvoyées par le serveur (GET /api/members, chargé à l'entrée dans
+   l'app et à chaque ouverture de la vue Modération — voir dlLoadMembers
+   dans le script de branchement au serveur). Chaque personne porte son
+   id SERVEUR, son pseudo, sa ville, son âge, son sexe, son rôle mappé
+   et, pour l'équipe seulement, le drapeau « banni » du serveur.
+   Tant que la liste n'est pas chargée, elle reste vide et les vues
+   affichent leurs états vides honnêtes. */
 var MEMBERS = [];
-function memberById(id){ for(var i=0;i<MEMBERS.length;i++) if(MEMBERS[i].id===id) return MEMBERS[i]; return null; }
-/* Les vraies personnes connues ici : uniquement ton compte connecté. */
+function memberById(id){
+  if(!id) return null;
+  if(typeof me !== "undefined" && me && (id === "moi" || id === me.id)){
+    var mine = directoryPeople();
+    return mine.length ? mine[0] : null;
+  }
+  for(var i=0;i<MEMBERS.length;i++) if(MEMBERS[i].id===id) return MEMBERS[i];
+  return null;
+}
+/* Les vraies personnes connues ici : ton compte connecté, puis les
+   membres renvoyés par le serveur (GET /api/members). */
 function directoryPeople(){
-  if(!me) return [];
-  return [{id:"moi", pseudo:me.pseudo, ville:me.ville || "", dept:me.dept || "", region:me.region || "",
-    age:me.age, sexe:me.sexe, role:(me.role||"membre"), level:me.level || 0, count:me.count || 1,
-    points:me.points || 0, hue:me.hue || 190, avatar:me.avatar, ornament:me.ornament,
-    status:me.status || "", identChoice:me.identChoice || null, isMe:true}];
+  var list = [];
+  if(typeof me !== "undefined" && me){
+    list.push({id:"moi", pseudo:me.pseudo, ville:me.ville || "", dept:me.dept || "", region:me.region || "",
+      age:me.age, sexe:me.sexe, role:(me.role||"membre"), level:me.level || 0, count:me.count || 1,
+      points:me.points || 0, hue:me.hue || 190, avatar:me.avatar, ornament:me.ornament,
+      status:me.status || "", identChoice:me.identChoice || null, isMe:true});
+  }
+  for(var i=0;i<MEMBERS.length;i++) list.push(MEMBERS[i]);
+  return list;
 }
 function hoursOf(p){ return ((p.level||0)*3 + (p.count||1)) * 4; }
 /* ================= Avatar : ta photo ou une image =================
@@ -2283,7 +2310,12 @@ function applyAllSiteUpdates(){
    reconnaît toujours, avec l'ancien et le nouveau pseudo, jusqu'à
    la fin du ban ou jusqu'à ce qu'une personne autorisée le retire. */
 function isSiteBanned(p){
-  if(!p || ["ban3","ban24","banvie"].indexOf(p.status) < 0) return false;
+  if(!p) return false;
+  /* Drapeau « banni » renvoyé par le serveur (GET /api/members, équipe
+     seulement) : le ban est réel côté serveur, sa durée exacte n'est
+     pas renvoyée dans la liste des membres. */
+  if(p.banniServeur) return true;
+  if(["ban3","ban24","banvie"].indexOf(p.status) < 0) return false;
   if(p.status !== "banvie" && p.bannedUntil && p.bannedUntil <= Date.now()){
     p.status = ""; p.bannedUntil = null; p.bannedBy = "";
     return false;
@@ -2291,7 +2323,10 @@ function isSiteBanned(p){
   return true;
 }
 function banDurationLabel(p){
-  return p.status === "banvie" ? "à vie" : p.status === "ban24" ? "24 h" : "3 h";
+  if(p.status === "banvie") return "à vie";
+  if(p.status === "ban24") return "24 h";
+  if(p.status === "ban3") return "3 h";
+  return ""; /* banni confirmé par le serveur, durée gérée par le serveur */
 }
 function banUntilLabel(p){
   if(p.status === "banvie") return "sans fin (ban à vie)";
@@ -2601,6 +2636,9 @@ function switchView(name){
   document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
   $("view-" + name).classList.add("active");
   window.scrollTo(0,0);
+  /* La liste des membres se recharge depuis le serveur à chaque
+     ouverture de la vue Modération (GET /api/members). */
+  if(name === "moderation" && typeof dlLoadMembers === "function") dlLoadMembers();
 }
 
 /* ================= Ma fiche / progression ================= */
@@ -4149,12 +4187,15 @@ function renderMembers(){
     return true;
   });
   $("membersCount").textContent = me
-    ? "Ici, seule ta fiche est affichée : les autres membres connectés se voient dans les salons, à côté des messages."
+    ? (list.length > 1
+        ? "Les fiches des membres inscrits sur DiamantLand (renvoyées par le serveur). Appuie sur un pseudo pour ouvrir sa fiche."
+        : "Ici, seule ta fiche est affichée : les autres membres connectés se voient dans les salons, à côté des messages.")
     : "";
   $("membersGrid").innerHTML = list.length ? list.map(function(p){
-    return '<button class="card member-card" type="button" onclick="openProfile(me, true)">'
+    return '<button class="card member-card" type="button" onclick="'
+      + (p.isMe ? "openProfile(me, true)" : "openProfileById('" + p.id + "')") + '">'
       + '<span class="head">' + avatarHTML(p)
-      + '<span><h3>' + esc(p.pseudo) + ' (toi) ' + pseudoGem(p,20) + statusBadge(p) + '</h3>'
+      + '<span><h3>' + esc(p.pseudo) + (p.isMe ? ' (toi)' : '') + ' ' + pseudoGem(p,20) + statusBadge(p) + '</h3>'
       + '<span class="meta">' + esc(roleLabel(p.role)) + accessBadge(p) + '</span></span></span>'
       + '<span class="meta">📍 ' + esc(p.ville) + ' · ' + esc(p.dept || deptLabel(villeDept(p.ville)) || "") + ' · ' + esc(p.region)
       + (p.age ? '<br>' + p.age + ' ans · ' + (p.sexe==="F" ? "Femme" : "Homme") : '<br>Fondateur de DiamantLand')
@@ -4164,8 +4205,8 @@ function renderMembers(){
 function renderRanking(){
   var all = directoryPeople();
   $("rankingList").innerHTML = all.length ? all.map(function(p, i){
-    return '<li><span class="pos">🥇</span>' + avatarHTML(p)
-      + '<span><b>' + esc(p.pseudo) + ' (toi)</b> ' + pseudoGem(p,18)
+    return '<li><span class="pos">' + (["🥇","🥈","🥉"][i] || (i+1) + ".") + '</span>' + avatarHTML(p)
+      + '<span><b>' + esc(p.pseudo) + (p.isMe ? ' (toi)' : '') + '</b> ' + pseudoGem(p,18)
       + '<br><small style="color:var(--muted)">' + esc(levelLabel(p)) + ' · ' + esc(roleLabel(p.role)) + '</small></span>'
       + '<span class="pts">' + p.points + ' pts</span></li>';
   }).join("") : '<li class="empty">Ton classement apparaîtra ici quand tu seras connecté.</li>';
@@ -4400,14 +4441,20 @@ function renameBannedDemo(id){
 function liftSiteBan(id){
   var p = memberById(id);
   if(!p || !isSiteBanned(p)) return;
-  var old = p.pseudo;
-  p.status = ""; p.bannedUntil = null; p.bannedBy = "";
-  modLog.unshift({txt:"<b>Ban levé</b> par une personne autorisée : <b>" + esc(old)
-    + "</b> n'est plus banni, le badge rouge disparaît pour l'équipe."});
-  renderMembers(); renderModeration(); renderRanking();
-  if(currentRoom) renderTiles();
-  toast("Ban levé pour " + old + " : le badge rouge BANNI a disparu.");
-  openProfile(p, false);
+  /* Le ban ne se lève qu'après la confirmation du SERVEUR
+     (POST /api/staff/unban {userId}) : si le serveur refuse, son erreur
+     s'affiche telle quelle et rien ne change à l'écran. */
+  if(typeof dlStaffUnban !== "function") return;
+  dlStaffUnban(p, function(){
+    var old = p.pseudo;
+    p.status = ""; p.bannedUntil = null; p.bannedBy = ""; p.banniServeur = false;
+    modLog.unshift({txt:"<b>Ban levé</b> par une personne autorisée : <b>" + esc(old)
+      + "</b> n'est plus banni, le badge rouge disparaît pour l'équipe."});
+    renderMembers(); renderModeration(); renderRanking();
+    if(currentRoom) renderTiles();
+    toast("Ban levé pour " + old + " : le badge rouge BANNI a disparu.");
+    if($("overlay").classList.contains("open")) openProfile(p, false);
+  });
 }
 function premiumPrivateHTML(p){
   if(blockedByMe[p.id]){
@@ -6085,6 +6132,15 @@ var ROLE_VIEWS = [
 /* Pouvoirs d'équipe : UNIQUEMENT le rôle du compte connecté, confirmé
    par le serveur (jamais un aperçu local, jamais un pseudo tapé).
    Les pouvoirs admin exigent en plus adminUnlocked:true du serveur. */
+/* Équipe confirmée par le serveur, pour les boutons bannir / lever le
+   ban : modérateurs et modérateurs de confiance par leur rôle serveur ;
+   l'admin seulement s'il est DÉVERROUILLÉ (isSiteAdmin : role admin +
+   adminUnlocked:true renvoyé par le serveur). */
+function canModerateFromServer(){
+  if(typeof me === "undefined" || !me) return false;
+  if(me.role === "admin") return isSiteAdmin();
+  return me.role === "moderateur" || me.role === "confiance";
+}
 function canDo(action){
   var staff = typeof isStaff === "function" && isStaff();
   var trusted = !!me && (me.role === "confiance" || isSiteAdmin());
@@ -6131,7 +6187,25 @@ function renderModeration(){
       + '<div style="margin-top:9px"><button class="btn small" type="button" onclick="resolveAlert(' + i + ')">Traiter l\'alerte</button></div></div>';
   }).join("") : '<div class="card empty">Aucune alerte pour le moment.<br>Essaie le bouton « Harcèlement : alerter » sur une fiche membre : l\'alerte apparaîtra ici, chez les modérateurs et chez rdassh.</div>';
   var othersToModerate = directoryPeople().filter(function(p){ return !p.isMe; });
-  $("modList").innerHTML = (othersToModerate.length ? ""
+  var staffOK = canModerateFromServer();
+  $("modList").innerHTML = (othersToModerate.length ? othersToModerate.map(function(p){
+    var banned = isSiteBanned(p);
+    var dis = staffOK ? "" : " disabled";
+    return '<div class="card mod-row"><div class="who">' + avatarHTML(p)
+      + '<div><h3>' + esc(p.pseudo) + ' ' + pseudoGem(p,20) + statusBadge(p) + '</h3>'
+      + '<p>' + esc(roleLabel(p.role)) + ' · 📍 ' + esc(p.ville || "—") + ' · ' + esc(p.region || "")
+      + (p.age ? ' · ' + p.age + ' ans' : '') + ' · ' + (p.sexe === "F" ? "Femme" : "Homme") + '</p></div></div>'
+      + '<div class="mod-actions">'
+      + '<button class="btn ghost small" type="button" onclick="openProfileById(\'' + p.id + '\')">Fiche</button>'
+      + (banned
+          ? '<button class="btn small" type="button"' + dis + ' onclick="liftSiteBan(\'' + p.id + '\')">Lever le ban</button>'
+          : '<button class="btn danger small" type="button"' + dis + ' onclick="modAction(\'' + p.id + '\',\'ban3\')">Bannir 3 h</button>'
+          + '<button class="btn danger small" type="button"' + dis + ' onclick="modAction(\'' + p.id + '\',\'ban24\')">Bannir 24 h</button>'
+          + '<button class="btn danger small" type="button"' + dis + ' onclick="modAction(\'' + p.id + '\',\'banvie\')">Bannir à vie</button>')
+      + '</div></div>';
+  }).join("")
+  + (staffOK ? ""
+    : '<p style="color:var(--muted);margin:2px 0 12px">🔒 Bannir et lever le ban : réservé à l\'équipe confirmée par le serveur — rdassh déverrouillé par son empreinte / visage, les modérateurs et les modérateurs de confiance.</p>')
     : '<div class="card empty">Aucun autre membre à modérer pour le moment.<br>Les personnes connectées dans les salons s\'affichent à côté des messages, dans chaque salon.</div>')
   + ((me && me.role === "admin") ? '<div class="card mod-row admin-gem-card"><div class="who">' + avatarHTML(me)
   + '<div><h3>rdassh ' + gemSVG("admin",28) + '</h3>'
@@ -6151,6 +6225,7 @@ function renderModeration(){
   renderFineChoice();
   renderSiteUpdates();
   if(typeof renderPasskeyPanel === "function") renderPasskeyPanel();
+  if(typeof dlRenderInvisiblePanel === "function") dlRenderInvisiblePanel();
   $("modLog").innerHTML = modLog.length
     ? modLog.map(function(l){ return '<div class="log-item">' + l.txt + '</div>'; }).join("")
     : '<p class="empty">Rien pour le moment.</p>';
@@ -6175,24 +6250,8 @@ function modAction(id, action){
   if(!p) return;
   var labels = {mute:"micro coupé (mute)", ban3:"banni 3 heures", ban24:"banni 24 heures",
                 banvie:"banni à vie", invisible:"mis en invisible", clear:"sanction levée"};
-  if(action === "banvie"){
-    openSheet('<h2>Bannir ' + esc(p.pseudo) + ' à vie ?</h2>'
-      + '<p>Le bannissement à vie est réservé aux modérateurs de confiance et à rdassh. '
-      + esc(p.pseudo) + ' ne pourra plus jamais entrer dans DiamantLand.</p>'
-      + '<div class="actions"><button class="btn danger" type="button" id="confirmBanVie">Oui, bannir à vie</button>'
-      + '<button class="btn ghost" type="button" onclick="closeSheet()">Annuler</button></div>');
-    $("confirmBanVie").addEventListener("click", function(){
-      closeSheet();
-      /* Le ban part au SERVEUR (POST /api/staff/ban) : il ne s'applique
-         que si le serveur confirme ; s'il refuse, son erreur s'affiche. */
-      if(typeof dlStaffBan === "function")
-        dlStaffBan(p, "banvie", function(){ applySiteBan(p, "banvie"); finishMod(p, action, labels); });
-    });
-    return;
-  }
-  if(action === "ban3" || action === "ban24"){
-    if(typeof dlStaffBan === "function")
-      dlStaffBan(p, action, function(){ applySiteBan(p, action); finishMod(p, action, labels); });
+  if(action === "banvie" || action === "ban3" || action === "ban24"){
+    openBanFineSheet(p, action);
     return;
   }
   if(action === "invisible") p.status = p.status === "invisible" ? "" : "invisible";
@@ -6200,9 +6259,41 @@ function modAction(id, action){
   else p.status = action;
   finishMod(p, action, labels);
 }
+/* Confirmation d'un ban (3 h, 24 h ou à vie) : l'équipe choisit
+   l'amende de retour avec 4 gros boutons simples, puis le ban part au
+   SERVEUR (POST /api/staff/ban {userId, heures|permanent, amende}) :
+   il ne s'applique que si le serveur confirme ; s'il refuse, son
+   erreur s'affiche telle quelle et rien ne change à l'écran. */
+function openBanFineSheet(p, action){
+  var duree = action === "banvie" ? "à vie" : action === "ban24" ? "24 heures" : "3 heures";
+  openSheet('<h2>Bannir ' + esc(p.pseudo) + ' ' + duree + ' ?</h2>'
+    + (action === "banvie"
+        ? '<p>Le bannissement à vie est réservé aux modérateurs de confiance et à rdassh. '
+          + esc(p.pseudo) + ' ne pourra plus jamais entrer dans DiamantLand.</p>'
+        : '<p>' + esc(p.pseudo) + ' ne pourra plus entrer dans DiamantLand pendant ' + duree + '.</p>')
+    + '<p><b style="color:var(--txt)">Amende de retour :</b> choisis ce que ' + esc(p.pseudo)
+    + ' devra payer (PayPal, sur le compte de Roland) pour revenir avant la fin du ban :</p>'
+    + '<div class="fine-choices">'
+    + [0, 5, 25, 50].map(function(a){
+        return '<button class="btn ' + (a === 0 ? "ghost" : "gold") + ' fine-choice-btn" type="button" '
+          + 'onclick="confirmBanWithFine(\'' + p.id + '\',\'' + action + '\',' + a + ')">'
+          + (a === 0 ? "Aucune amende (0 €)" : a + " €") + '</button>';
+      }).join("")
+    + '</div>'
+    + '<div class="actions"><button class="btn ghost" type="button" onclick="closeSheet()">Annuler</button></div>');
+}
+function confirmBanWithFine(id, action, amende){
+  var p = memberById(id);
+  if(!p) return;
+  closeSheet();
+  var labels = {ban3:"banni 3 heures", ban24:"banni 24 heures", banvie:"banni à vie"};
+  if(typeof dlStaffBan === "function")
+    dlStaffBan(p, action, amende, function(){ applySiteBan(p, action); finishMod(p, action, labels); });
+}
 function applySiteBan(p, action){
   p.accountId = p.id;
   p.formerPseudos = p.formerPseudos || [];
+  p.banniServeur = true; /* le serveur vient de confirmer ce ban */
   p.status = action;
   p.bannedUntil = action === "banvie" ? null
     : Date.now() + (action === "ban24" ? 24 : 3) * 60 * 60 * 1000;
@@ -6308,6 +6399,7 @@ var DL_WS = "wss://diamantland-serveur.onrender.com/ws";
 var dlTokenMem = null;
 var dlUser = null;            /* l'objet user renvoyé par le serveur */
 var dlAdminUnlocked = false;  /* alimenté UNIQUEMENT par la réponse du serveur */
+var dlInvisible = false;      /* mode invisible de l'admin, confirmé par le serveur */
 var dlRoomsMap = null;        /* salons du serveur : id -> {id, nom, type, accessible, raison} */
 var dlServerUp = false;
 
@@ -6412,11 +6504,17 @@ function meFromServerUser(u){
     level:diamantLevel(u.diamant), count:1, points:0, hue:190, status:"",
     avatar:chosenAvatar, identChoice:null};
 }
-function dlEnterApp(u){
+function dlEnterApp(u, adminUnlocked){
   if(!u) return;
   dlUser = u;
-  /* 🔒 Seule source des pouvoirs admin : la réponse du serveur. */
-  dlAdminUnlocked = (u.adminUnlocked === true);
+  /* 🔒 Seule source des pouvoirs admin : la valeur adminUnlocked
+     renvoyée à la RACINE de la réponse du serveur ({ok, user,
+     adminUnlocked}) — jamais un champ de l'objet user, jamais un
+     drapeau local. Aucun autre moyen d'activer les pouvoirs. */
+  dlAdminUnlocked = (adminUnlocked === true);
+  /* Mode invisible de l'admin : l'état initial vient du champ
+     « invisible » de l'utilisateur renvoyé par GET /api/me. */
+  dlInvisible = (u.invisible === true);
   me = meFromServerUser(u);
   var t = parseInt(u.premiumTier, 10);
   premiumTier = (typeof PREMIUM_TIERS !== "undefined" && PREMIUM_TIERS[t]) ? t : 0;
@@ -6431,6 +6529,7 @@ function dlEnterApp(u){
   toast("Bienvenue dans DiamantLand, " + me.pseudo + " ! Site 18 ans et plus.");
   dlSyncDiamant();
   dlLoadRooms();
+  dlLoadMembers();
 }
 function dlLoadRooms(){
   dlApi("GET", "/api/rooms").then(function(res){
@@ -6443,6 +6542,42 @@ function dlLoadRooms(){
     }
   });
 }
+/* ---------- Membres : la vraie liste vient du serveur ----------
+   GET /api/members (jeton dl_token en Authorization: Bearer, via dlApi).
+   Chaque personne construite ici porte son id SERVEUR et alimente
+   MEMBERS : la vue Modération, memberById, openProfile et
+   regionModerators travaillent donc sur les vraies personnes. */
+function personFromServerMember(m){
+  var code = m.ville ? villeDept(m.ville) : null;
+  var d = code ? deptByCode(code) : null;
+  var p = {id:m.id, pseudo:m.pseudo, ville:m.ville || "",
+    dept: d ? d[0] + " — " + d[1] : "",
+    region: d ? d[2] : "Région inconnue",
+    age:m.age, sexe:(m.sexe === "femme" ? "F" : "H"),
+    role:mapServerRole(m.role), serverRole:m.role || "membre",
+    level:diamantLevel(m.diamant), count:1, points:0, hue:190, status:"",
+    avatar:null, ornament:null, identChoice:null, isMe:false,
+    formerPseudos:(m.previousPseudos || []).slice()};
+  /* Drapeau « banni » renvoyé par le serveur, pour l'équipe seulement. */
+  if(m.banni === true) p.banniServeur = true;
+  return p;
+}
+function dlLoadMembers(){
+  if(!dlTokenValue()) return;
+  dlApi("GET", "/api/members").then(function(res){
+    if(!res.ok || !res.data || !res.data.members) return;
+    MEMBERS = res.data.members.filter(function(m){
+      return m && m.id && !(dlUser && m.id === dlUser.id);
+    }).map(personFromServerMember);
+    /* Les vues qui affichent les personnes se rafraîchissent. */
+    if(typeof renderMembers === "function") renderMembers();
+    if(typeof renderRanking === "function") renderRanking();
+    if(typeof renderRegionMods === "function") renderRegionMods();
+    var modView = $("view-moderation");
+    if(modView && modView.classList.contains("active")
+       && typeof renderModeration === "function") renderModeration();
+  });
+}
 function dlSyncDiamant(){
   if(!me || !dlTokenValue()) return;
   dlApi("POST", "/api/me/diamant", {diamant: DIAMANT_IDS[me.level || 0] || "transparent"});
@@ -6453,6 +6588,7 @@ function dlLogout(){
   dlSetToken(null);
   dlUser = null;
   dlAdminUnlocked = false;
+  dlInvisible = false;
   dlRoomsMap = null;
   dlPasskeyMsg = "";
   dlPasskeyMsgKind = "";
@@ -6651,7 +6787,7 @@ function dlPasskeyUnlock(){
         return dlApi("GET", "/api/me").then(function(res3){
           dlPasskeyBusy = false;
           if(res3.ok && res3.data && res3.data.user){
-            dlEnterApp(res3.data.user);
+            dlEnterApp(res3.data.user, res3.data.adminUnlocked === true);
             if(dlAdminUnlocked){
               dlPasskeySay("Admin ouvert : le serveur a reconnu ton empreinte / ton visage. Tes pouvoirs d'admin sont affichés sur cette page.", "ok");
             } else {
@@ -6666,6 +6802,51 @@ function dlPasskeyUnlock(){
   }).catch(function(e){
     dlPasskeyBusy = false;
     dlPasskeySay(dlPasskeyErrMsg(e), "err");
+  });
+}
+
+/* =====================================================================
+   🫥 MODE INVISIBLE DE L'ADMIN (rdassh seulement, déverrouillé)
+   - La ligne « Mode invisible » + bouton ON / OFF ne s'affiche dans la
+     vue Modération QUE pour l'admin déverrouillé par le serveur
+     (isSiteAdmin : role admin + adminUnlocked:true), comme les autres
+     pouvoirs. Par défaut : OFF (visible).
+   - L'état initial vient du champ « invisible » de l'utilisateur
+     renvoyé par GET /api/me (posé dans dlEnterApp).
+   - Au clic : POST /api/admin/invisible {invisible:true|false} avec le
+     jeton ; l'état affiché ne change QU'APRÈS la confirmation du
+     serveur, et son erreur (champ « erreur ») s'affiche telle quelle.
+   ===================================================================== */
+function dlRenderInvisiblePanel(){
+  var box = $("invisiblePanel");
+  if(!box) return;
+  if(!isSiteAdmin()){ box.innerHTML = ""; return; }
+  box.innerHTML = '<div class="card invisible-row">'
+    + '<span class="invisible-label">🫥 Mode invisible</span>'
+    + '<button class="btn small invisible-btn' + (dlInvisible ? " on" : "") + '" type="button" '
+    + 'aria-pressed="' + dlInvisible + '" onclick="dlToggleInvisible()">'
+    + (dlInvisible ? "ON" : "OFF") + '</button>'
+    + '<span class="invisible-state">' + (dlInvisible
+        ? "Activé : tu es invisible, les membres ne te voient pas dans les salons."
+        : "Désactivé : tu es visible dans les salons.") + '</span>'
+    + '</div>';
+}
+function dlToggleInvisible(){
+  var target = !dlInvisible;
+  dlApi("POST", "/api/admin/invisible", {invisible: target}).then(function(res){
+    if(res.ok && res.data && res.data.ok !== false){
+      dlInvisible = (res.data.invisible != null) ? (res.data.invisible === true) : target;
+      dlRenderInvisiblePanel();
+      if(typeof currentRoom !== "undefined" && currentRoom
+         && typeof renderLiveTiles === "function") renderLiveTiles();
+      toast(dlInvisible
+        ? "🫥 Mode invisible activé : les membres ne te voient plus dans les salons."
+        : "👁 Mode invisible désactivé : tu es de nouveau visible dans les salons.");
+    } else {
+      toast("⛔ Le serveur refuse : " + ((res.data && res.data.erreur)
+        || (res.status === 0 ? dlServerDownMsg() : "pouvoirs admin non confirmés par le serveur.")));
+      dlRenderInvisiblePanel(); /* l'état affiché reste celui confirmé par le serveur */
+    }
   });
 }
 
@@ -6701,7 +6882,7 @@ function dlRegister(){
     btn.textContent = "Entrer dans DiamantLand";
     if(res.ok && res.data && res.data.ok && res.data.token){
       dlSetToken(res.data.token);
-      dlEnterApp(res.data.user);
+      dlEnterApp(res.data.user, res.data.adminUnlocked === true);
       toast("Compte créé sur le serveur : bienvenue dans DiamantLand, " + res.data.user.pseudo + " ! Tu commences avec ton 1er diamant transparent.");
     } else {
       /* L'erreur du serveur s'affiche telle quelle (âge, pseudo réservé
@@ -6728,7 +6909,7 @@ function dlLogin(){
     btn.textContent = "Entrer dans DiamantLand";
     if(res.ok && res.data && res.data.ok && res.data.token){
       dlSetToken(res.data.token);
-      dlEnterApp(res.data.user);
+      dlEnterApp(res.data.user, res.data.adminUnlocked === true);
     } else if(res.data && res.data.banni){
       /* Compte banni : le message du serveur (avec l'amende) s'affiche,
          et personne n'entre. */
@@ -6746,17 +6927,33 @@ $("loginBtn").addEventListener("click", dlLogin);
   $(id).addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); dlLogin(); } });
 });
 
-/* ---------- Actions d'équipe : toujours via le serveur ---------- */
+/* ---------- Actions d'équipe : toujours via le serveur ----------
+   Les corps de requête sont EXACTEMENT ceux qu'attend le serveur :
+   - POST /api/admin/set-role {userId, role} avec le rôle serveur
+     (membre | moderateur | moderateur_confiance) ;
+   - POST /api/staff/ban {userId, heures: 3|24, amende} ou
+     {userId, permanent: true, amende} pour le ban à vie ;
+   - POST /api/staff/unban {userId}.
+   userId = l'id SERVEUR de la personne. Si le serveur refuse, son
+   erreur (champ « erreur ») s'affiche telle quelle et rien ne change. */
 function dlAdminSetRole(p, siteRole, applyFn){
   var serverRole = {membre:"membre", moderateur:"moderateur", confiance:"moderateur_confiance"}[siteRole] || "membre";
-  dlApi("POST", "/api/admin/set-role", {pseudo:p.pseudo, role:serverRole}).then(function(res){
+  dlApi("POST", "/api/admin/set-role", {userId:p.id, role:serverRole}).then(function(res){
     if(res.ok && res.data && res.data.ok !== false) applyFn();
     else toast("⛔ Le serveur refuse : " + ((res.data && res.data.erreur) || "pouvoirs admin non confirmés par le serveur."));
   });
 }
-function dlStaffBan(p, action, applyFn){
-  dlApi("POST", "/api/staff/ban", {pseudo:p.pseudo, action:action,
-    duree: action === "banvie" ? "vie" : (action === "ban24" ? 24 : 3)}).then(function(res){
+function dlStaffBan(p, action, amende, applyFn){
+  var body = {userId:p.id, amende: amende || 0};
+  if(action === "banvie") body.permanent = true;
+  else body.heures = action === "ban24" ? 24 : 3;
+  dlApi("POST", "/api/staff/ban", body).then(function(res){
+    if(res.ok && res.data && res.data.ok !== false) applyFn();
+    else toast("⛔ Le serveur refuse : " + ((res.data && res.data.erreur) || "pouvoirs d'équipe non confirmés par le serveur."));
+  });
+}
+function dlStaffUnban(p, applyFn){
+  dlApi("POST", "/api/staff/unban", {userId:p.id}).then(function(res){
     if(res.ok && res.data && res.data.ok !== false) applyFn();
     else toast("⛔ Le serveur refuse : " + ((res.data && res.data.erreur) || "pouvoirs d'équipe non confirmés par le serveur."));
   });
@@ -6830,12 +7027,17 @@ function renderLiveTiles(){
     if(title) title.textContent = "👥 Connectés dans le salon (connexion…)";
     return;
   }
-  if(title) title.textContent = "👥 Connectés dans le salon (" + livePresents.length + ")";
-  if(!livePresents.length){
+  /* 🫥 Mode invisible de l'admin activé : on ne ré-affiche pas rdassh
+     dans les présents du salon (le serveur filtre déjà ses listes). */
+  var shownPresents = livePresents.filter(function(u){
+    return !(dlInvisible && dlUser && u.id === dlUser.id);
+  });
+  if(title) title.textContent = "👥 Connectés dans le salon (" + shownPresents.length + ")";
+  if(!shownPresents.length){
     box.innerHTML = '<p style="color:var(--muted);padding:6px 2px">Personne d\'autre pour le moment dans ce salon.</p>';
     return;
   }
-  box.innerHTML = livePresents.map(function(u){
+  box.innerHTML = shownPresents.map(function(u){
     var mine = !!me && u.pseudo === me.pseudo;
     var person = {pseudo:u.pseudo, ville:u.ville || "", age:u.age,
       sexe:(u.sexe === "femme" ? "F" : "H"), role:mapServerRole(u.role),
@@ -6960,7 +7162,7 @@ function dlLeaveRoom(){
   if(tok){
     dlApi("GET", "/api/me").then(function(res){
       if(res.ok && res.data && res.data.ok && res.data.user){
-        dlEnterApp(res.data.user);
+        dlEnterApp(res.data.user, res.data.adminUnlocked === true);
       } else if(res.status === 401 || res.status === 403){
         dlSetToken(null); /* jeton périmé ou refusé : on repart de l'écran d'entrée */
       }
