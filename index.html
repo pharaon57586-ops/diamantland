@@ -294,6 +294,16 @@
   .gem-orn-wrap .orn-above{position:absolute; left:50%; bottom:74%; transform:translateX(-50%);
     z-index:3; pointer-events:none; line-height:0; filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
   .msg video{display:block; max-width:min(100%,420px); margin-top:8px; border-radius:14px}
+  /* 🎬 Clips YouTube dans le salon : lecteur intégré, responsive, sans débordement */
+  .msg .yt-clip{position:relative; width:min(100%,560px); aspect-ratio:16/9; margin-top:8px;
+    border-radius:14px; overflow:hidden; background:#000; border:1px solid var(--line)}
+  .msg .yt-clip iframe{position:absolute; inset:0; width:100%; height:100%; border:0; display:block}
+  .msg .yt-open{display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-weight:800;
+    color:var(--cyan); text-decoration:none; font-size:.92rem}
+  .msg .yt-open:hover{text-decoration:underline}
+  .yt-error{color:var(--red); font-weight:700; min-height:1.4em; margin:8px 0 0; line-height:1.45}
+  .yt-steps{margin:0 0 14px; padding-left:20px; color:var(--muted); line-height:1.65}
+  .yt-steps b{color:var(--txt)}
   /* 🪪 Choix d'identification sur la fiche : par téléphone ou par mail */
   .ident-box{border:1px solid rgba(103,232,249,.5); border-radius:16px; padding:14px 16px; margin:14px 0 4px;
     background:rgba(12,74,110,.3)}
@@ -1231,7 +1241,7 @@
     <section class="view active" id="view-salons" aria-label="Salons">
       <div id="roomsHome">
         <h2 class="page">Les salons : 10 publics, 10 privés</h2>
-        <p class="lede"><b style="color:var(--txt)">🔞 DiamantLand est réservé aux 18 ans et plus, aucun mineur.</b> <b style="color:var(--txt)">10 salons publics et 10 salons privés</b>, plus le <b style="color:var(--txt)">salon des réunions de l'équipe</b> et des <b style="color:var(--txt)">salons spéciaux adultes séparés, en Premium uniquement</b>. Quand tu rentres dans un salon, la page est <b style="color:var(--txt)">simple</b> : <b style="color:var(--txt)">les messages en haut</b>, <b style="color:var(--txt)">les connectés à côté</b> avec leurs pseudos et diamants, et <b style="color:var(--txt)">en bas la case pour écrire avec le bouton « Envoyer »</b> juste à côté — ton message apparaît dans les messages au-dessus. Juste à côté du bouton « ENVOYER », en petit, les boutons <b style="color:var(--txt)">📷 Photo</b> et <b style="color:var(--txt)">🎵 Musique</b> — pour tout le monde <b style="color:var(--txt)">dès le diamant blanc</b> — et <b style="color:var(--txt)">🎬 Clip</b>, réservé aux Premium. <b style="color:var(--txt)">Aucun bouton d'envoi de dossiers ou de fichiers dans les salons.</b> <b style="color:var(--txt)">🌐 Publics : entrée tout de suite. 🚪 Privés : d'abord rester 1 heure sur le site</b>, puis demande au propriétaire, qui accepte ou refuse. <b style="color:var(--txt)">🔞 Photos un peu osées : uniquement dans les salons spéciaux adultes Premium</b>, entre adultes consentants — interdites dans les salons normaux. <b style="color:var(--txt)">Le micro, c'est uniquement dans le Salon Clash, le Salon Karaoké et les salons micro + caméra des Premium</b> ; ailleurs, on écrit.</p>
+        <p class="lede"><b style="color:var(--txt)">🔞 DiamantLand est réservé aux 18 ans et plus, aucun mineur.</b> <b style="color:var(--txt)">10 salons publics et 10 salons privés</b>, plus le <b style="color:var(--txt)">salon des réunions de l'équipe</b> et des <b style="color:var(--txt)">salons spéciaux adultes séparés, en Premium uniquement</b>. Quand tu rentres dans un salon, la page est <b style="color:var(--txt)">simple</b> : <b style="color:var(--txt)">les messages en haut</b>, <b style="color:var(--txt)">les connectés à côté</b> avec leurs pseudos et diamants, et <b style="color:var(--txt)">en bas la case pour écrire avec le bouton « Envoyer »</b> juste à côté — ton message apparaît dans les messages au-dessus. Juste à côté du bouton « ENVOYER », en petit, les boutons <b style="color:var(--txt)">📷 Photo</b> et <b style="color:var(--txt)">🎵 Musique</b> — pour tout le monde <b style="color:var(--txt)">dès le diamant blanc</b> — et <b style="color:var(--txt)">🎬 Clip YouTube</b> — pour tout le monde : toi et les gens du salon, vous collez un lien YouTube et le clip se joue directement dans le salon. <b style="color:var(--txt)">Aucun bouton d'envoi de dossiers ou de fichiers dans les salons.</b> <b style="color:var(--txt)">🌐 Publics : entrée tout de suite. 🚪 Privés : d'abord rester 1 heure sur le site</b>, puis demande au propriétaire, qui accepte ou refuse. <b style="color:var(--txt)">🔞 Photos un peu osées : uniquement dans les salons spéciaux adultes Premium</b>, entre adultes consentants — interdites dans les salons normaux. <b style="color:var(--txt)">Le micro, c'est uniquement dans le Salon Clash, le Salon Karaoké et les salons micro + caméra des Premium</b> ; ailleurs, on écrit.</p>
 
         <div class="rooms-names" id="roomsNames" aria-label="Les noms des 10 salons publics et des 10 salons privés"></div>
         <div id="privateWaitBanner"></div>
@@ -1337,7 +1347,7 @@
             <div class="flood-status" id="floodStatus" role="alert" hidden></div>
             <form class="chat-send composer-bar" id="chatForm">
               <input id="chatInput" maxlength="300" placeholder="Écris ton message" aria-label="Ton message" autocomplete="off">
-              <div class="media-bar" id="salonMediaBar" aria-label="Envoyer une photo, de la musique ou un clip dans ce salon — aucun envoi de dossiers ou de fichiers"></div>
+              <div class="media-bar" id="salonMediaBar" aria-label="Envoyer une photo, de la musique, ou mettre un clip YouTube dans ce salon — aucun envoi de dossiers ou de fichiers"></div>
               <button class="btn" type="submit" id="chatSendBtn">ENVOYER</button>
             </form>
           </div>
@@ -2174,6 +2184,9 @@ function toggleAdminInvisible(){
    bouton pour appliquer (marque la ligne comme faite, aucun vrai changement
    de serveur). Inaccessible aux autres rôles. */
 var SITE_UPDATES = [
+  {id:"clips-youtube-salons", title:"Clips YouTube pour tout le monde dans les salons",
+   desc:"Demande de Roland : dans chaque salon, le bouton 🎬 s'appelle maintenant « YouTube ». Toi et les gens du salon, vous appuyez dessus, vous collez le lien d'un clip YouTube (Partager → Copier le lien sur YouTube), et le clip se joue directement dans les messages du salon, pour tout le monde — plus besoin du Premium pour les clips, et plus de fichier vidéo à envoyer. On peut aussi coller le lien YouTube directement dans la case des messages et appuyer sur ENVOYER : le lecteur du clip s'affiche tout seul. Photos et musique restent dès le diamant blanc.",
+   done:true},
   {id:"grande-maj-14-decembre", title:"Grande mise à jour du 14 décembre au soir (règles de Roland)",
    desc:"Salons épurés comme le dessin de Roland (grande feuille, RDASSH couronne + diamant en haut, ENVOYER + photo/musique/clip en bas, aucun envoi de dossiers) ; photos et musique dès le diamant blanc, clips Premium ; cadeaux animés dans les salons ; karaoké uniquement au Salon Karaoké, environ 100 chansons françaises et américaines avec la musique qui joue et les paroles qui défilent, renouvelées chaque dimanche à partir de midi ; salons créés par les gens (public/privé, micro + caméra en Premium) ; diamant gris (salon public sans micro ni caméra) et diamant jaune du propriétaire (bannir et mute dans son salon) ; fiches avec département + ville en listes défilantes ; identification par téléphone ou par mail (diamant gardé 1 mois) ; petit point rouge des déjà-bannis, équipe seulement ; bouton Don automatique sur les fiches des modérateurs, montants pour l'équipe seulement ; boutique des ornements de diamant (petit dessin au-dessus du diamant).",
    done:true},
@@ -2831,7 +2844,7 @@ var R_ADULT = [
   "<b>Seulement des photos de soi, avec accord</b> : jamais de mineurs, jamais la photo de quelqu'un d'autre sans son accord. Partager la photo d'une autre personne sans son accord = ban.",
   "<b>Respect et accord</b> : on ne force personne, on accepte un refus, on peut <b>signaler</b> (bouton ⚠ Signaler) et <b>bloquer</b> depuis la fiche d'une personne.",
   "<b>🛡 Modération</b> : les modérateurs, les modérateurs de confiance et l'admin rdassh peuvent toujours entrer ici pour surveiller, et bannir les gens qui ne respectent pas les règles.",
-  "<b>Page simple</b> : messages en haut, connectés à côté, écrire / ENVOYER en bas, avec les boutons photo, musique (dès le diamant blanc) et clip (Premium) juste à côté de la case d'écriture. Aucun envoi de dossiers ou de fichiers. Pas de micro ici : on écrit."
+  "<b>Page simple</b> : messages en haut, connectés à côté, écrire / ENVOYER en bas, avec les boutons photo, musique (dès le diamant blanc) et clip YouTube (pour tout le monde : colle un lien YouTube, le clip se joue dans le salon) juste à côté de la case d'écriture. Aucun envoi de dossiers ou de fichiers. Pas de micro ici : on écrit."
 ];
 var R_DIAMANT = "<b>Diamants</b> : en restant des heures dans les salons, tu gagnes des diamants ; au 3e de la même couleur, ton diamant change de couleur.";
 function quizRules(theme){
@@ -4163,7 +4176,9 @@ $("chatForm").addEventListener("submit", function(e){
   floodState.last = norm;
   $("chatInput").value = "";
   var log = $("chatLog");
-  log.innerHTML += '<div class="msg mine"><span class="who">' + avatarHTML(me,22) + ' ' + esc(me.pseudo) + ' ' + pseudoGem(me,16) + '</span>' + esc(txt) + '</div>';
+  var ytLocal = (typeof ytFindInText === "function") ? ytFindInText(txt) : null;
+  var localBody = esc(txt) + (ytLocal ? '<br>' + ytEmbedHTML(ytLocal.id) : '');
+  log.innerHTML += '<div class="msg mine"><span class="who">' + avatarHTML(me,22) + ' ' + esc(me.pseudo) + ' ' + pseudoGem(me,16) + '</span>' + localBody + '</div>';
   if(!chatWarned){
     chatWarned = true;
     log.innerHTML += '<div class="msg sys">Ton message est affiché au-dessus. Zéro robot ici : seules de vraies personnes adultes peuvent répondre.</div>';
@@ -4229,8 +4244,8 @@ function premiumLockedSheet(feature){
   openSheet('<h2>🔒 Fonction Premium</h2>'
     + '<p><b style="color:var(--txt)">' + esc(feature) + '</b>, c\'est réservé aux <b style="color:var(--txt)">Premium payants</b> '
     + '(5 €, 10 € ou 25 €, PayPal sur le compte de l\'admin rdassh).</p>'
-    + '<p>Avec le Premium, tu peux <b style="color:var(--txt)">envoyer des clips de musique</b> dans les salons '
-    + '(les photos et la musique sont pour tout le monde dès le diamant blanc), <b style="color:var(--txt)">envoyer des fichiers, des photos et de la musique en conversation privée</b>, <b style="color:var(--txt)">tchatter en privé</b> en appuyant sur le pseudo '
+    + '<p>Les <b style="color:var(--txt)">clips YouTube</b> dans les salons sont <b style="color:var(--txt)">pour tout le monde</b> (bouton 🎬 YouTube à côté d\'ENVOYER : colle le lien, le clip se joue dans le salon) '
+    + 'et les photos et la musique sont pour tout le monde dès le diamant blanc. Avec le Premium, tu peux en plus <b style="color:var(--txt)">envoyer des fichiers, des photos et de la musique en conversation privée</b>, <b style="color:var(--txt)">tchatter en privé</b> en appuyant sur le pseudo '
     + 'd\'une personne puis sur sa fiche, et lui proposer un <b style="color:var(--txt)">appel avec caméra, ou sans caméra '
     + 'avec seulement le micro</b> — elle doit accepter avant l\'appel.</p>'
     + '<p>Tu paies sur la page PayPal : ces fonctions s\'ouvriront quand le serveur aura confirmé ton paiement et activé ton Premium.</p>'
@@ -4243,10 +4258,12 @@ function premiumLockedSheet(feature){
     });
   });
 }
-/* ===== 📷🎵🎬 Envois dans les salons — règles de Roland (14 décembre au soir) =====
+/* ===== 📷🎵🎬 Envois dans les salons — règles de Roland =====
    • Photos et musique : TOUT LE MONDE dès le diamant BLANC
      (après 3 diamants transparents).
-   • Clips de musique : réservés aux PREMIUM.
+   • Clips YouTube : POUR TOUT LE MONDE (demande de Roland) — toi et
+     les gens du salon, vous collez un lien YouTube et le clip se joue
+     directement dans les messages du salon. Aucun fichier vidéo.
    • rdassh et les modérateurs peuvent TOUT envoyer, à tout moment.
    • AUCUN envoi de dossiers / fichiers dans les salons : Roland ne veut
      pas de bouton Fichier dans les salons. (En conversation privée
@@ -4256,15 +4273,89 @@ function isStaffRole(){
 }
 function canSendSalonMedia(kind){
   if(!me) return false;
+  if(kind === "clip") return true; /* 🎬 Clip YouTube : tout le monde */
   if(isStaffRole() || premium) return true;
-  if(kind === "clip") return false;
   return (me.level || 0) >= 1; /* niveau 1 = diamant blanc */
+}
+/* ===== 🎬 Clips YouTube : reconnaître un lien, en tirer l'identifiant =====
+   Formes acceptées : youtube.com/watch?v=…, youtu.be/…, youtube.com/shorts/…,
+   youtube.com/embed/…, youtube.com/live/…, m.youtube.com, music.youtube.com,
+   et même le lien collé au milieu d'un message. */
+function ytExtractId(str){
+  if(!str) return null;
+  var s = String(str).trim();
+  var m = s.match(/(?:youtube\.com\/(?:watch\?[^ \t\r\n]*v=|shorts\/|embed\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+  if(m) return m[1];
+  m = s.match(/^[A-Za-z0-9_-]{11}$/);
+  return m ? s : null;
+}
+function ytFindInText(str){
+  if(!str) return null;
+  var s = String(str);
+  var m = s.match(/https?:\/\/[^\s]+/i);
+  if(m){ var id = ytExtractId(m[0]); if(id) return {id:id, url:m[0]}; }
+  var id2 = ytExtractId(s);
+  return id2 ? {id:id2, url:"https://www.youtube.com/watch?v=" + id2} : null;
+}
+function ytEmbedHTML(videoId){
+  var watch = "https://www.youtube.com/watch?v=" + videoId;
+  return '<span class="yt-clip"><iframe src="https://www.youtube-nocookie.com/embed/' + videoId
+    + '" title="Clip YouTube" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></span>'
+    + '<a class="yt-open" href="' + watch + '" target="_blank" rel="noopener noreferrer">▶ Ouvrir ce clip sur YouTube</a>';
+}
+/* Affiche un clip YouTube dans le tchat du salon (mode local, hors serveur). */
+function ytAppendLocalClip(videoId, url){
+  var log = $("chatLog");
+  if(!log || !me) return;
+  log.innerHTML += '<div class="msg mine"><span class="who">' + avatarHTML(me,22) + ' ' + esc(me.pseudo)
+    + ' ' + pseudoGem(me,16) + '</span>🎬 Clip YouTube<br>' + ytEmbedHTML(videoId) + '</div>';
+  log.scrollTop = log.scrollHeight;
+}
+/* Envoie le clip dans le salon : s'il est branché au serveur, le lien part
+   comme un message normal (tout le salon le reçoit et le lecteur s'affiche
+   chez chacun) ; sinon, aperçu local dans ce salon. */
+function ytPostToSalon(videoId){
+  var url = "https://www.youtube.com/watch?v=" + videoId;
+  var live = currentRoom && typeof ROOM_SERVER_IDS !== "undefined" && ROOM_SERVER_IDS[currentRoom.id]
+    && typeof liveRoomId !== "undefined" && liveRoomId === ROOM_SERVER_IDS[currentRoom.id]
+    && typeof dlSendChat === "function";
+  if(live){ dlSendChat("🎬 Clip YouTube : " + url); }
+  else { ytAppendLocalClip(videoId, url); }
+  toast("🎬 Clip YouTube mis dans le salon : appuie sur lecture pour le regarder !");
+}
+function openYouTubeClipSheet(){
+  if(!me){ toast("Connecte-toi d'abord pour mettre un clip YouTube."); return; }
+  openSheet('<h2>🎬 Mettre un clip YouTube dans le salon</h2>'
+    + '<p><b style="color:var(--txt)">Pour tout le monde</b> : toi et les gens du salon, vous pouvez mettre vos clips YouTube ici. Le clip se joue <b style="color:var(--txt)">directement dans le salon</b>, tout le monde peut appuyer sur lecture.</p>'
+    + '<ol class="yt-steps"><li>Va sur <b>YouTube</b> et ouvre le clip que tu veux.</li>'
+    + '<li>Appuie sur <b>Partager</b>, puis <b>Copier le lien</b> (ou copie le lien en haut).</li>'
+    + '<li><b>Colle le lien ici</b>, puis appuie sur le gros bouton bleu.</li></ol>'
+    + '<div class="field"><label for="ytLinkInput">Lien YouTube du clip</label>'
+    + '<input id="ytLinkInput" type="url" inputmode="url" autocomplete="off" placeholder="Colle le lien YouTube ici…"></div>'
+    + '<p class="yt-error" id="ytError" role="alert"></p>'
+    + '<div class="actions"><button class="btn" type="button" id="ytPostBtn" style="flex:1 1 220px;padding:16px;font-size:1.08rem">🎬 Mettre le clip dans le salon</button>'
+    + '<button class="btn ghost" type="button" onclick="closeSheet()">Annuler</button></div>'
+    + '<p style="margin-top:12px">Astuce : tu peux aussi <b style="color:var(--txt)">coller le lien YouTube directement dans la case des messages</b> du salon et appuyer sur ENVOYER : le lecteur du clip s\'affichera tout seul.</p>');
+  var input = $("ytLinkInput");
+  if(input) setTimeout(function(){ try{ input.focus(); }catch(e){} }, 60);
+  $("ytPostBtn").addEventListener("click", function(){
+    var found = ytFindInText(input ? input.value : "");
+    if(!found){
+      var err = $("ytError");
+      if(err) err.textContent = "Ce lien n'est pas un lien YouTube. Copie le lien du clip depuis YouTube (Partager → Copier le lien), puis colle-le ici.";
+      if(input) input.focus();
+      return;
+    }
+    closeSheet();
+    ytPostToSalon(found.id);
+  });
+  if(input) input.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); $("ytPostBtn").click(); } });
 }
 function blancLockedSheet(){
   openSheet('<h2>💎 Photos et musique : dès le diamant blanc</h2>'
     + '<p>Dans les salons, <b style="color:var(--txt)">tout le monde peut envoyer des photos et de la musique dès le diamant blanc</b> '
     + ': gagne <b style="color:var(--txt)">3 diamants transparents</b> en restant des heures sur DiamantLand, et ton diamant devient <b style="color:var(--txt)">blanc</b>.</p>'
-    + '<p>Les <b style="color:var(--txt)">clips de musique</b> sont réservés aux <b style="color:var(--txt)">Premium</b>. '
+    + '<p>Les <b style="color:var(--txt)">clips YouTube</b>, eux, sont <b style="color:var(--txt)">pour tout le monde</b> : appuie sur le bouton 🎬 YouTube à côté d\'ENVOYER et colle le lien du clip. '
     + 'rdassh et les modérateurs peuvent tout envoyer. Et il n\'y a <b style="color:var(--txt)">aucun envoi de dossiers ou de fichiers</b> dans les salons.</p>'
     + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord</button></div>');
 }
@@ -4275,18 +4366,17 @@ function mediaButtonsHTML(scope){
     var defs = [
       {kind:"photo", icon:"📷", label:"Photo", title:"Envoyer une photo (dès le diamant blanc)"},
       {kind:"musique", icon:"🎵", label:"Musique", title:"Envoyer de la musique (dès le diamant blanc)"},
-      {kind:"clip", icon:"🎬", label:"Clip", title:"Envoyer un clip de musique (Premium)"}
+      {kind:"clip", icon:"🎬", label:"YouTube", title:"Mettre un clip YouTube dans le salon (pour tout le monde : colle le lien YouTube)"}
     ];
     return defs.map(function(d){
       var ok = canSendSalonMedia(d.kind);
       return '<button class="media-btn' + (ok ? "" : " locked") + '" type="button" aria-label="' + d.title + '" title="' + d.title
         + '" onclick="mediaButton(\'salon\',\'' + d.kind + '\')">'
         + '<span class="mb-ico">' + (ok ? "" : "🔒") + d.icon + '</span><span class="mb-txt">' + d.label
-        + (ok ? "" : (d.kind === "clip" ? '<span class="mb-crown"> 👑</span>' : '')) + '</span></button>';
+        + '</span></button>';
     }).join("")
     + '<input id="salonPhotoInput" type="file" accept="image/*" hidden aria-label="Choisir une photo à envoyer" onchange="handleMediaFile(this,\'photo\',\'salon\')">'
-    + '<input id="salonMusicInput" type="file" accept="audio/*" hidden aria-label="Choisir une musique à envoyer" onchange="handleMediaFile(this,\'musique\',\'salon\')">'
-    + '<input id="salonClipInput" type="file" accept="video/*" hidden aria-label="Choisir un clip de musique à envoyer" onchange="handleMediaFile(this,\'clip\',\'salon\')">';
+    + '<input id="salonMusicInput" type="file" accept="audio/*" hidden aria-label="Choisir une musique à envoyer" onchange="handleMediaFile(this,\'musique\',\'salon\')">';
   }
   var lock = premium ? "" : " locked";
   var pre = premium ? "" : "🔒";
@@ -4303,12 +4393,12 @@ function mediaButtonsHTML(scope){
 }
 function mediaButton(scope, kind){
   if(scope === "salon"){
+    if(kind === "clip"){ openYouTubeClipSheet(); return; }
     if(!canSendSalonMedia(kind)){
-      if(kind === "clip") premiumLockedSheet("Envoyer des clips de musique");
-      else blancLockedSheet();
+      blancLockedSheet();
       return;
     }
-    var sid = "salon" + (kind === "photo" ? "PhotoInput" : kind === "musique" ? "MusicInput" : "ClipInput");
+    var sid = "salon" + (kind === "photo" ? "PhotoInput" : "MusicInput");
     var sinput = $(sid);
     if(sinput) sinput.click();
     return;
@@ -4343,8 +4433,7 @@ function handleMediaFile(input, kind, scope){
   if(!file) return;
   if(scope === "salon"){
     if(!canSendSalonMedia(kind)){
-      if(kind === "clip") premiumLockedSheet("Envoyer des clips de musique");
-      else blancLockedSheet();
+      blancLockedSheet();
       return;
     }
   } else if(!premium){ premiumLockedSheet("Envoyer des photos, de la musique et des fichiers"); return; }
@@ -7009,9 +7098,12 @@ function dlMsgHTML(m){
     if(!isNaN(d.getTime()))
       heure = ' <span class="msg-time">' + d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}) + '</span>';
   }
+  var yt = (typeof ytFindInText === "function") ? ytFindInText(m.text) : null;
+  var body = esc(m.text);
+  if(yt) body += '<br>' + ytEmbedHTML(yt.id);
   return '<div class="msg' + (mine ? ' mine' : '') + '"><span class="who">'
     + esc(m.pseudo) + ' ' + dlGemHTML(m.diamant, m.role, 16) + heure + '</span>'
-    + esc(m.text) + '</div>';
+    + body + '</div>';
 }
 function dlAppendLiveMessage(m){
   if(!m) return;
