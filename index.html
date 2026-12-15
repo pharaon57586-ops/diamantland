@@ -616,6 +616,16 @@
   .admin-promote .promote-btns{display:grid; gap:10px}
   .admin-promote .btn{width:100%; padding:15px 16px; font-size:1.05rem; border-radius:14px}
   .admin-promote .btn[aria-pressed="true"]{box-shadow:0 0 0 3px #fff, 0 0 0 6px var(--green)}
+  /* 🔐 Clé d'accès admin (WebAuthn) : visible uniquement pour le compte
+     dont le serveur renvoie role "admin". Gros boutons, texte simple. */
+  .passkey-panel{border:2px solid rgba(250,204,21,.8); border-radius:18px; padding:20px; margin:0 0 18px;
+    background:linear-gradient(160deg,rgba(113,63,18,.55),rgba(10,16,48,.95) 60%)}
+  .passkey-panel h3{margin:0 0 8px; font-size:1.35rem}
+  .passkey-panel p{margin:0 0 12px; color:#fde68a; line-height:1.6}
+  .passkey-panel .admin-bio-btn{margin:10px 0 4px}
+  .passkey-msg{font-weight:700; min-height:1.4em; margin:10px 0 0 !important}
+  .passkey-msg.err{color:#fda4af}
+  .passkey-msg.ok{color:#6ee7b7}
   .tap-hint{display:flex; gap:10px; align-items:flex-start; border:1px solid rgba(250,204,21,.6);
     background:rgba(113,63,18,.38); color:#fef3c7; border-radius:16px; padding:14px 18px;
     line-height:1.55; font-weight:600; margin-bottom:16px}
@@ -1565,6 +1575,7 @@
         <span><b>Exemples de la démo :</b> les membres ci-dessous sont des profils d'exemple, pas de vraies personnes connectées. Sur le vrai DiamantLand : <b>que des vraies personnes, zéro robot</b>.</span></div>
       <p style="color:var(--muted);margin:0 0 10px"><b style="color:var(--txt)">Aperçu démo :</b> regarde le panneau avec les yeux de chaque rôle.</p>
       <div class="role-switch" id="roleSwitch" role="group" aria-label="Choisir le rôle à prévisualiser"></div>
+      <div id="passkeyPanel"></div>
       <h3 class="section-title">🛡 Salon des réunions de l'équipe <span class="tag priv">rdassh + modérateurs + confiance seulement</span></h3>
       <div class="card" style="margin-bottom:18px">
         <p style="margin-top:0;color:var(--muted);line-height:1.6">En plus des 10 salons publics et des 10 salons privés, <b style="color:var(--txt)">le salon privé des réunions</b> est réservé uniquement à <b style="color:var(--txt)">l'admin rdassh authentifié, aux modérateurs (diamant bleu) et aux modérateurs de confiance (saphir jaune)</b>, pour les réunions de l'équipe. <b style="color:var(--txt)">Personne d'autre ne peut y entrer</b> : ni les membres ordinaires, ni les Premium, ni quelqu'un qui tape simplement le pseudo rdassh — et l'aperçu démo ci-dessus ne donne pas l'entrée, seul le vrai rôle connecté compte. Il a <b style="color:var(--txt)">sa page simple</b>, comme les autres salons : messages en haut, connectés à côté, Envoyer en bas.</p>
@@ -6400,6 +6411,7 @@ function renderModeration(){
   renderFloodPanel();
   renderFineChoice();
   renderSiteUpdates();
+  if(typeof renderPasskeyPanel === "function") renderPasskeyPanel();
   $("modLog").innerHTML = modLog.length
     ? modLog.map(function(l){ return '<div class="log-item">' + l.txt + '</div>'; }).join("")
     : '<p class="empty">Rien pour le moment.</p>';
@@ -6701,6 +6713,219 @@ function dlLogout(){
   dlUser = null;
   dlAdminUnlocked = false;
   dlRoomsMap = null;
+  dlPasskeyMsg = "";
+  dlPasskeyMsgKind = "";
+  dlPasskeyBusy = false;
+}
+
+/* =====================================================================
+   🔐 CLÉ D'ACCÈS ADMIN (WebAuthn) : empreinte / visage de Roland
+   - Le panneau ne s'affiche QUE si le serveur renvoie role "admin"
+     pour le compte connecté (aucun autre compte ne voit les boutons).
+   - Les POUVOIRS admin, eux, restent verrouillés tant que le serveur
+     n'a pas renvoyé adminUnlocked:true dans GET /api/me (isSiteAdmin).
+   - Le site ne reçoit jamais l'empreinte ni le visage : le téléphone
+     vérifie Roland en local et ne renvoie qu'une preuve signée.
+   ===================================================================== */
+var dlPasskeyMsg = "";
+var dlPasskeyMsgKind = "";
+var dlPasskeyBusy = false;
+
+function dlPasskeySupported(){
+  return !!(window.PublicKeyCredential && navigator.credentials
+    && typeof navigator.credentials.create === "function"
+    && typeof navigator.credentials.get === "function");
+}
+function dlPasskeySay(msg, kind){
+  dlPasskeyMsg = msg;
+  dlPasskeyMsgKind = kind || "";
+  renderPasskeyPanel();
+}
+function renderPasskeyPanel(){
+  var box = $("passkeyPanel");
+  if(!box) return;
+  if(!me || me.role !== "admin" || me.serverRole !== "admin"){
+    box.innerHTML = "";
+    return;
+  }
+  var html = '<div class="passkey-panel"><h3>🔐 Ta clé admin : empreinte / visage</h3>';
+  if(dlAdminUnlocked){
+    html += '<p>✅ <b style="color:#fff">Ton admin est ouvert.</b> Le serveur a reconnu ton empreinte / ton visage : tes pouvoirs d\'admin sont affichés sur cette page.</p>';
+  } else {
+    html += '<p>Ton admin est <b style="color:#fff">fermé</b> pour le moment. La première fois, appuie sur le premier gros bouton pour enregistrer ton empreinte ou ton visage sur ton téléphone. Ensuite, appuie sur le deuxième bouton pour ouvrir l\'admin.</p>';
+  }
+  if(!dlPasskeySupported()){
+    html += '<p class="passkey-msg err">⚠️ Ce navigateur ne sait pas utiliser l\'empreinte ni le visage. Ouvre DiamantLand dans le navigateur internet de ton téléphone (Chrome ou Safari), puis reviens sur cette page.</p>';
+  }
+  html += '<button class="admin-bio-btn" type="button"' + (dlPasskeyBusy ? " disabled" : "")
+    + ' onclick="dlPasskeyRegister()">🔐 Enregistrer mon empreinte / visage</button>'
+    + '<button class="admin-bio-btn" type="button"' + (dlPasskeyBusy ? " disabled" : "")
+    + ' onclick="dlPasskeyUnlock()">👑 Ouvrir l\'admin avec mon empreinte / visage</button>';
+  if(dlPasskeyMsg)
+    html += '<p class="passkey-msg ' + dlPasskeyMsgKind + '" role="status">' + esc(dlPasskeyMsg) + '</p>';
+  html += '</div>';
+  box.innerHTML = html;
+}
+/* base64url (format du serveur et de WebAuthn) <-> ArrayBuffer (navigateur) */
+function dlB64UrlToBuf(s){
+  s = String(s || "").replace(/-/g, "+").replace(/_/g, "/");
+  while(s.length % 4) s += "=";
+  var bin = atob(s);
+  var bytes = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function dlBufToB64Url(buf){
+  var bytes = new Uint8Array(buf);
+  var bin = "";
+  for(var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+/* Les options du serveur peuvent arriver telles quelles ou dans
+   data.options / data.publicKey : on accepte les trois formes. */
+function dlPasskeyOptions(data){
+  if(!data) return null;
+  return data.options || data.publicKey || data;
+}
+function dlConvertCredList(list){
+  if(!list) return list;
+  return list.map(function(c){
+    var cc = {};
+    for(var k in c) cc[k] = c[k];
+    cc.id = dlB64UrlToBuf(c.id);
+    return cc;
+  });
+}
+function dlPasskeyErrMsg(e){
+  if(e && (e.name === "NotAllowedError" || e.name === "AbortError"))
+    return "Ton téléphone n'a pas accepté (annulé ou refusé). Réessaie quand tu es prêt, et touche le capteur ou regarde ton téléphone quand il te le demande.";
+  if(e && e.name === "InvalidStateError")
+    return "Cette empreinte / ce visage est déjà enregistré. Ouvre l'admin avec le bouton « Ouvrir l'admin ».";
+  if(e && e.name === "SecurityError")
+    return "Le téléphone a refusé pour une raison de sécurité. Vérifie que tu es bien sur diamantland.com, puis réessaie.";
+  return "Ça n'a pas marché. Réessaie dans un moment.";
+}
+function dlPasskeyNoWebAuthn(){
+  dlPasskeySay("Ce navigateur ne sait pas utiliser l'empreinte ni le visage. Ouvre DiamantLand dans le navigateur internet de ton téléphone (Chrome ou Safari), puis reviens sur cette page.", "err");
+}
+/* 1) Enregistrer la clé : options du serveur -> empreinte/visage sur le
+      téléphone -> la réponse part au serveur. */
+function dlPasskeyRegister(){
+  if(dlPasskeyBusy) return;
+  if(!dlPasskeySupported()){ dlPasskeyNoWebAuthn(); return; }
+  dlPasskeyBusy = true;
+  dlPasskeySay("Demande au serveur…", "");
+  dlApi("POST", "/api/admin/passkey/register-options").then(function(res){
+    if(!res.ok){
+      dlPasskeyBusy = false;
+      dlPasskeySay((res.data && res.data.erreur)
+        || (res.status === 0 ? dlServerDownMsg() : "Le serveur a refusé. Réessaie dans un moment."), "err");
+      return;
+    }
+    var raw = dlPasskeyOptions(res.data);
+    if(!raw || !raw.challenge || !raw.user || !raw.user.id){
+      dlPasskeyBusy = false;
+      dlPasskeySay("Le serveur n'a pas renvoyé ce qu'il faut pour enregistrer la clé. Réessaie dans un moment.", "err");
+      return;
+    }
+    var pk = {};
+    for(var k in raw) pk[k] = raw[k];
+    pk.challenge = dlB64UrlToBuf(raw.challenge);
+    var user = {};
+    for(var uk in raw.user) user[uk] = raw.user[uk];
+    user.id = dlB64UrlToBuf(raw.user.id);
+    pk.user = user;
+    if(raw.excludeCredentials) pk.excludeCredentials = dlConvertCredList(raw.excludeCredentials);
+    return navigator.credentials.create({publicKey: pk}).then(function(cred){
+      var att = dlBufToB64Url(cred.response.attestationObject);
+      var cdj = dlBufToB64Url(cred.response.clientDataJSON);
+      return dlApi("POST", "/api/admin/passkey/register", {
+        id: cred.id,
+        rawId: dlBufToB64Url(cred.rawId),
+        type: cred.type,
+        attestationObject: att,
+        clientDataJSON: cdj,
+        response: {attestationObject: att, clientDataJSON: cdj}
+      }).then(function(res2){
+        dlPasskeyBusy = false;
+        if(res2.ok && (!res2.data || res2.data.ok !== false)){
+          dlPasskeySay("Ta clé est enregistrée : ton empreinte / ton visage ouvre maintenant l'admin.", "ok");
+          toast("🔐 Ta clé est enregistrée : ton empreinte / ton visage ouvre maintenant l'admin.");
+        } else {
+          dlPasskeySay((res2.data && res2.data.erreur) || "Le serveur n'a pas accepté la clé. Réessaie.", "err");
+        }
+      });
+    });
+  }).catch(function(e){
+    dlPasskeyBusy = false;
+    dlPasskeySay(dlPasskeyErrMsg(e), "err");
+  });
+}
+/* 2) Ouvrir l'admin : options du serveur -> empreinte/visage ->
+      preuve au serveur -> on recharge /api/me : si le serveur renvoie
+      adminUnlocked:true, dlEnterApp affiche le panneau admin. */
+function dlPasskeyUnlock(){
+  if(dlPasskeyBusy) return;
+  if(!dlPasskeySupported()){ dlPasskeyNoWebAuthn(); return; }
+  dlPasskeyBusy = true;
+  dlPasskeySay("Demande au serveur…", "");
+  dlApi("POST", "/api/admin/passkey/unlock-options").then(function(res){
+    if(!res.ok){
+      dlPasskeyBusy = false;
+      dlPasskeySay((res.data && res.data.erreur)
+        || (res.status === 0 ? dlServerDownMsg()
+            : "Le serveur a refusé. Si tu n'as pas encore de clé, enregistre d'abord ton empreinte / visage avec le premier bouton."), "err");
+      return;
+    }
+    var raw = dlPasskeyOptions(res.data);
+    if(!raw || !raw.challenge){
+      dlPasskeyBusy = false;
+      dlPasskeySay("Le serveur n'a pas renvoyé ce qu'il faut pour ouvrir l'admin. Réessaie dans un moment.", "err");
+      return;
+    }
+    var pk = {};
+    for(var k in raw) pk[k] = raw[k];
+    pk.challenge = dlB64UrlToBuf(raw.challenge);
+    if(raw.allowCredentials) pk.allowCredentials = dlConvertCredList(raw.allowCredentials);
+    return navigator.credentials.get({publicKey: pk}).then(function(cred){
+      var authData = dlBufToB64Url(cred.response.authenticatorData);
+      var cdj = dlBufToB64Url(cred.response.clientDataJSON);
+      var sig = dlBufToB64Url(cred.response.signature);
+      var body = {
+        id: cred.id,
+        rawId: dlBufToB64Url(cred.rawId),
+        type: cred.type,
+        authenticatorData: authData,
+        clientDataJSON: cdj,
+        signature: sig,
+        response: {authenticatorData: authData, clientDataJSON: cdj, signature: sig}
+      };
+      if(cred.response.userHandle) body.response.userHandle = dlBufToB64Url(cred.response.userHandle);
+      return dlApi("POST", "/api/admin/passkey/unlock", body).then(function(res2){
+        if(!(res2.ok && (!res2.data || res2.data.ok !== false))){
+          dlPasskeyBusy = false;
+          dlPasskeySay((res2.data && res2.data.erreur) || "Le serveur n'a pas reconnu ta clé. Réessaie, ou enregistre à nouveau ton empreinte / visage.", "err");
+          return;
+        }
+        return dlApi("GET", "/api/me").then(function(res3){
+          dlPasskeyBusy = false;
+          if(res3.ok && res3.data && res3.data.user){
+            dlEnterApp(res3.data.user);
+            if(dlAdminUnlocked){
+              dlPasskeySay("Admin ouvert : le serveur a reconnu ton empreinte / ton visage. Tes pouvoirs d'admin sont affichés sur cette page.", "ok");
+            } else {
+              dlPasskeySay("Le serveur n'a pas confirmé l'ouverture de l'admin. Réessaie.", "err");
+            }
+          } else {
+            dlPasskeySay("Ta clé a été acceptée, mais la confirmation n'est pas arrivée. Recharge la page, puis rouvre l'admin.", "err");
+          }
+        });
+      });
+    });
+  }).catch(function(e){
+    dlPasskeyBusy = false;
+    dlPasskeySay(dlPasskeyErrMsg(e), "err");
+  });
 }
 
 /* ---------- Créer mon compte / J'ai déjà un compte ---------- */
