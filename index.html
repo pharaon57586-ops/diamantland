@@ -978,6 +978,9 @@
   .live-conn{background:#7f1d1d; color:#fecdd3; border:1px solid rgba(251,113,133,.6); border-radius:12px;
     padding:10px 14px; font-weight:700; text-align:center; margin:0 0 10px; line-height:1.45}
   .msg .msg-time{color:var(--muted); font-weight:600; font-size:.74rem; margin-left:auto}
+  .msg-del{display:inline-block; margin-top:7px; padding:3px 9px; font-size:.74rem; font-weight:700;
+    color:var(--muted); background:none; border:1px solid var(--line); border-radius:999px; cursor:pointer}
+  .msg-del:hover{color:#fda4af; border-color:rgba(251,113,133,.6)}
 </style>
 </head>
 <body>
@@ -7304,9 +7307,48 @@ function dlMsgHTML(m){
     body = esc(m.text);
     if(yt) body += '<br>' + ytEmbedHTML(yt.id);
   }
-  return '<div class="msg' + (mine ? ' mine' : '') + '"><span class="who">'
+  var delBtn = "";
+  if(m.userId && ((dlUser && m.userId === dlUser.id)
+    || (typeof isStaff === "function" && isStaff())))
+    delBtn = '<button type="button" class="msg-del" onclick="dlDeleteMessage(\'' + m.id + '\')">🗑 Supprimer</button>';
+  return '<div class="msg' + (mine ? ' mine' : '') + '"'
+    + (m.id != null ? ' data-msgid="' + m.id + '"' : '')
+    + '><span class="who">'
     + esc(m.pseudo) + ' ' + dlGemHTML(m.diamant, m.role, 16) + heure + '</span>'
-    + body + '</div>';
+    + body + delBtn + '</div>';
+}
+function dlRemoveMessage(id){
+  var log = $("chatLog");
+  if(log){
+    var el = log.querySelector('[data-msgid="' + id + '"]');
+    if(el) el.remove();
+  }
+  delete liveMsgIds[id];
+}
+var dlPendingDeleteId = null;
+function dlDeleteMessage(id){
+  /* Confirmation dans la page : la boîte de confirmation du navigateur
+     ne fonctionne pas dans la page publiée, on utilise la fenêtre du site. */
+  dlPendingDeleteId = id;
+  openSheet('<h2>🗑 Supprimer ce message</h2>'
+    + '<p>Supprimer ce message pour tout le monde ?</p>'
+    + '<p style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px">'
+    + '<button type="button" class="btn danger" onclick="dlConfirmDeleteMessage()">Oui, supprimer</button>'
+    + '<button type="button" class="btn ghost" onclick="closeSheet()">Annuler</button></p>');
+}
+function dlConfirmDeleteMessage(){
+  var id = dlPendingDeleteId;
+  dlPendingDeleteId = null;
+  closeSheet();
+  if(id == null) return;
+  dlApi("DELETE", "/api/messages/" + encodeURIComponent(id)).then(function(res){
+    if(res.ok && res.data && res.data.ok){
+      dlRemoveMessage(id);
+      toast("Message supprimé.");
+    } else {
+      toast("⛔ Le serveur refuse : " + ((res.data && res.data.erreur) || "suppression impossible."));
+    }
+  });
 }
 function dlAppendLiveMessage(m){
   if(!m) return;
@@ -7421,6 +7463,7 @@ function dlConnectWs(sid){
     try{ data = JSON.parse(ev.data); }catch(e){ return; }
     if(!data) return;
     if(data.type === "message" && data.message) dlAppendLiveMessage(data.message);
+    else if(data.type === "message-supprime" && data.id) dlRemoveMessage(data.id);
     else if(data.type === "presents"){ livePresents = data.presents || []; renderLiveTiles(); }
     else if(data.type === "bienvenue"){ dlHideConnBanner(); }
     else if(data.type === "erreur"){ dlAppendSys("⚠️ " + (data.erreur || "Message refusé par le serveur."), "flood"); }
