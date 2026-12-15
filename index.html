@@ -930,6 +930,21 @@
     .sheet .chat-send.composer-bar .btn{width:60px;font-size:13px}
   }
 
+  /* ---------- Branchement serveur (comptes réels + tchat en direct) ---------- */
+  .server-status{max-width:640px; margin:14px auto 2px; text-align:center; border:1px solid var(--line);
+    border-radius:999px; padding:10px 18px; font-weight:700; line-height:1.45; background:rgba(16,24,61,.85)}
+  .server-status.wait{color:#fde68a; border-color:rgba(250,204,21,.55)}
+  .server-status.ok{color:#86efac; border-color:rgba(52,211,153,.55)}
+  .server-status.err{color:#fda4af; border-color:rgba(251,113,133,.6)}
+  .auth-tabs{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:16px auto 0; max-width:640px}
+  .auth-tab{background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:10px 20px;
+    font-weight:800; color:var(--muted)}
+  .auth-tab.active{background:linear-gradient(92deg,var(--cyan),#93c5fd 55%,var(--yellow)); color:#04122e; border-color:transparent}
+  #entry.login-mode label.accept, #entry.login-mode #enterBtn{display:none}
+  #entry.login-mode .avatar-box{display:none}
+  .live-conn{background:#7f1d1d; color:#fecdd3; border:1px solid rgba(251,113,133,.6); border-radius:12px;
+    padding:10px 14px; font-weight:700; text-align:center; margin:0 0 10px; line-height:1.45}
+  .msg .msg-time{color:var(--muted); font-weight:600; font-size:.74rem; margin-left:auto}
 </style>
 </head>
 <body>
@@ -950,6 +965,12 @@
     <div class="countdown-chip" role="status">
       <span>Quiz : <b>100 questions par salon</b>, nouvelle série <b>chaque dimanche à 12h00</b></span>
       <span>Prochain changement dans <b id="entryCountdown">…</b></span>
+    </div>
+
+    <div class="server-status wait" id="serverStatus" role="status">🔄 Connexion au serveur en cours… le serveur se réveille, patiente un peu</div>
+    <div class="auth-tabs" role="group" aria-label="Créer un compte ou se connecter">
+      <button type="button" class="auth-tab active" id="tabRegister" aria-pressed="true">Créer mon compte</button>
+      <button type="button" class="auth-tab" id="tabLogin" aria-pressed="false">J'ai déjà un compte</button>
     </div>
 
     <div class="diamond-entry">
@@ -1028,6 +1049,14 @@
           <p class="pseudo-reserved-note" id="pseudoReservedNote">🔒 Le pseudo <b>rdassh</b> est <b>réservé à Roland</b> : personne d'autre ne peut le prendre, et <b>même en tapant ce pseudo, personne ne rentre en admin</b>.</p>
         </div>
         <div class="field">
+          <label for="fEmail">E-mail</label>
+          <input id="fEmail" name="email" type="email" autocomplete="email" placeholder="Ex. : toi@exemple.fr" required>
+        </div>
+        <div class="field">
+          <label for="fPassword">Mot de passe (8 caractères minimum)</label>
+          <input id="fPassword" name="password" type="password" autocomplete="new-password" placeholder="Choisis un mot de passe" required>
+        </div>
+        <div class="field">
           <label for="fDept">Département — fais défiler la liste, rien à taper</label>
           <select id="fDept" name="departement" aria-describedby="deptVilleNote"></select>
         </div>
@@ -1052,6 +1081,20 @@
         </div>
         <p class="sub" style="margin:2px 0 0">Tu commences avec le <b>1<sup>er</sup> diamant transparent</b>. Reste des heures pour en gagner d'autres : <b>3 diamants transparents → le diamant blanc</b>, puis 3 blancs → la couleur suivante. <b>Au 3<sup>e</sup> diamant de la même couleur, il se transforme et change de couleur !</b> Et c'est la même chose pour chaque couleur, sur plus de 20 couleurs.</p>
       </form>
+      <div class="diamond-form" id="loginPanel" hidden>
+        <h2>Content de te revoir</h2>
+        <p class="sub">Entre ton identifiant (ton e-mail ou ton pseudo) et ton mot de passe pour retrouver tes salons en direct.</p>
+        <div class="field">
+          <label for="loginId">Identifiant (e-mail ou pseudo)</label>
+          <input id="loginId" autocomplete="username" placeholder="Ex. : Diamant75 ou ton e-mail">
+        </div>
+        <div class="field">
+          <label for="loginPassword">Mot de passe</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Ton mot de passe">
+        </div>
+        <button class="enter-btn" id="loginBtn" type="button">Entrer dans DiamantLand</button>
+        <p class="form-error" id="loginError" role="alert"></p>
+      </div>
     </div>
 
     <section class="avatar-box avatar-hero" aria-labelledby="entryAvatarTitle">
@@ -1109,48 +1152,8 @@
         <span><b>Je suis une vraie personne, pas un robot.</b> Dans cette démo, c'est une simple case à cocher ; sur le vrai site, une vérification anti-robot aura lieu à l'inscription.</span>
       </label>
       <button class="enter-btn" id="enterBtn" disabled>Entrer dans DiamantLand</button>
-      <button class="admin-open-btn" id="adminOpenBtn" type="button" aria-expanded="false" aria-controls="adminEntry">👑 Entrée admin rdassh (réservée à Roland)</button>
       <p class="form-error" id="entryError" role="alert"></p>
     </div>
-
-    <section class="admin-entry" id="adminEntry" hidden aria-label="Entrée admin rdassh">
-      <h2>👑 Entrée admin rdassh</h2>
-      <p>Cet écran est <b>séparé de l'entrée normale</b> et réservé à <b>Roland, l'admin rdassh</b>. Roland a choisi : <b>son empreinte / son visage, sur son téléphone</b>. Seul le téléphone de Roland le reconnaît, donc <b>personne d'autre ne peut rentrer en admin</b>.</p>
-      <div class="admin-lock-box" role="note">
-        🔒 <b>Même si une personne prend ou tape le pseudo « rdassh », elle ne rentre pas en admin.</b><br>
-        Le pseudo <b>rdassh est bloqué à l'entrée normale</b> : personne d'autre que Roland ne peut le prendre, même déguisé (RDASSH, r d a s s h, rd.assh, rdassh75…).<br>
-        Et le pseudo tout seul <b>ne donne aucun pouvoir</b> : pas de panneau admin, pas de modérateurs à nommer, rien. Pour rentrer en admin, il faut <b>Roland lui-même</b> : son empreinte / son visage sur <b>son</b> téléphone, ou son mot de passe secret <b>plus</b> le code envoyé sur <b>son</b> téléphone. <b>Toi seul, Roland. Personne d'autre.</b>
-      </div>
-      <button class="admin-bio-btn" id="adminBioBtn" type="button">👆 Entrer avec mon empreinte / mon visage</button>
-      <p style="text-align:center;margin:0 0 6px">Simulation de la démo : appuie sur le bouton pour essayer.</p>
-      <p>Dans le <b>vrai site</b>, c'est <b>le téléphone de Roland</b> qui vérifiera son empreinte ou son visage, comme pour déverrouiller son téléphone. <b>Le site ne recevra jamais son empreinte ni son visage</b> : le téléphone dira seulement « oui, c'est Roland » ou « non ». Ici, dans la démo, <b>aucune vraie donnée biométrique n'est demandée ni gardée</b> : c'est juste une simulation.</p>
-      <h3 style="margin:22px 0 8px">En secours, si le téléphone est perdu</h3>
-      <p>Si Roland perd son téléphone, il pourra rentrer avec <b>deux clés de secours</b>, comme deux serrures sur la même porte :</p>
-      <p><b>1. Le mot de passe secret de rdassh.</b><br>
-      <b>2. Un code envoyé sur le téléphone de rdassh (06 •• •• •• 22)</b>, qui change à chaque fois. Le numéro complet de Roland n'est <b>jamais affiché</b> sur le site, seulement masqué comme ici. Dans cette démo, <b>aucun vrai SMS n'est envoyé</b> ; dans le vrai site, le code de secours partira sur son téléphone.</p>
-      <p>Dans le <b>vrai site</b>, le mot de passe et le code de secours seront <b>vérifiés par le serveur</b> (l'ordinateur du site), pas par cette page. Sans eux, impossible d'entrer en admin, même en connaissant le pseudo rdassh.</p>
-      <p><b>Roland : ne donne jamais ton mot de passe à personne</b>, même à quelqu'un qui dit travailler pour DiamantLand. Ton mot de passe, c'est pour toi tout seul.</p>
-      <p>Ici, c'est une <b>simulation de démo</b> : aucun vrai mot de passe de Roland n'est dans cette page, et le code affiché ci-dessous n'est <b>pas le vrai code</b>. Pour essayer : tape n'importe quel mot de passe d'au moins 4 caractères, demande le code, puis recopie le code de démonstration.</p>
-      <form id="adminForm" novalidate>
-        <div class="field">
-          <label for="adminPseudo">Pseudo admin</label>
-          <input id="adminPseudo" value="rdassh" readonly autocomplete="username" aria-readonly="true">
-        </div>
-        <div class="field">
-          <label for="adminPassword">Mot de passe secret (simulation démo)</label>
-          <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Mot de passe de démonstration (4 caractères minimum)">
-        </div>
-        <button class="btn gold" id="adminCodeBtn" type="button" style="width:100%">📱 Code envoyé sur le téléphone de rdassh (06 •• •• •• 22) — simulation</button>
-        <div class="admin-code-demo" id="adminCodeDemo" hidden role="status"></div>
-        <div class="field" id="adminCodeField" hidden>
-          <label for="adminCode">Code reçu sur le téléphone (6 chiffres)</label>
-          <input id="adminCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Ex. : 123456">
-        </div>
-        <button class="enter-btn" id="adminEnterBtn" type="submit" hidden>Entrer en admin rdassh 👑</button>
-        <p class="form-error" id="adminError" role="alert"></p>
-      </form>
-      <button class="btn ghost" id="adminCloseBtn" type="button" style="width:100%">← Retour à l'entrée normale</button>
-    </section>
 
     <section class="security-entry" aria-label="Sécurité DiamantLand">
       <h2>🔒 Sécurité DiamantLand</h2>
@@ -1305,6 +1308,7 @@
           </div>
           <div id="salonActivity"></div>
           <div class="salon-alerts" id="entryRequestsPanel"></div>
+          <div class="live-conn" id="liveConnBanner" role="alert" hidden>Connexion au salon perdue, reconnexion en cours…</div>
           <div class="chat-log" id="chatLog" aria-live="polite" aria-label="Messages du salon"></div>
           <div class="salon-composer">
             <div class="salon-toolbar" id="salonToolbar">
@@ -2108,7 +2112,7 @@ function adminPowersHTML(){
     + (adminInvisible ? '<b style="color:var(--violet)">rdassh est invisible</b> (les membres ne le voient pas dans les salons).'
                       : 'rdassh est visible dans les salons.')
     + '</p><p style="margin:0 0 14px;display:flex;gap:8px;flex-wrap:wrap">'
-    + (typeof me !== "undefined" && me && me.role === "admin"
+    + (isSiteAdmin()
         ? '<button class="btn gold small" type="button" onclick="openSiteUpdates()">🔄 Mises à jour</button>'
         : '<span class="tag priv">🔒 Bouton « Mises à jour » réservé à l\'admin rdassh</span>')
     + '<button class="btn ghost small" type="button" onclick="toggleAdminInvisible()">'
@@ -2182,16 +2186,16 @@ var SITE_UPDATES = [
    desc:"Chaque dimanche à 12h00 (heure de Paris) : nouvelle série de 100 questions par salon quiz.",
    done:false}
 ];
-/* 👑 Admin = Roland authentifié, jamais le pseudo tout seul.
-   adminAuthenticated ne passe à true que dans enterAsAdmin(), après
-   l'empreinte / le visage simulés ou le mot de passe + le code de secours.
-   Taper ou prendre le pseudo « rdassh » ne met jamais ce drapeau à true :
-   à l'entrée normale, ce pseudo est bloqué (voir isReservedAdminPseudo)
-   et le rôle reste toujours « membre ». */
-var adminAuthenticated = false;
+/* 👑 Admin = UNIQUEMENT ce que le SERVEUR confirme pour la session
+   en cours : GET /api/me renvoie role "admin" ET adminUnlocked:true
+   (compte de Roland + sa clé d'accès biométrique côté serveur).
+   Il n'existe AUCUNE entrée admin cliquable sur le site, aucun drapeau
+   local, aucun clic et aucun pseudo ne peut activer les pouvoirs :
+   dlAdminUnlocked n'est alimenté que par la réponse du serveur. */
 function isSiteAdmin(){
-  return adminAuthenticated && typeof me !== "undefined" && !!me
-    && me.id === "rdassh" && me.role === "admin";
+  return typeof dlAdminUnlocked !== "undefined" && dlAdminUnlocked === true
+    && typeof me !== "undefined" && !!me
+    && me.role === "admin" && me.serverRole === "admin";
 }
 function siteUpdatesCounts(){
   var done = SITE_UPDATES.filter(function(u){ return u.done; }).length;
@@ -2313,9 +2317,9 @@ function banUntilLabel(p){
 function canSeeBannedBadge(p){
   if(!isSiteBanned(p)) return false;
   if(typeof me !== "undefined" && me && p.id && me.id === p.id) return false;
-  var realStaff = typeof isStaff === "function" && isStaff();
-  var previewStaff = typeof myRolePreview !== "undefined" && myRolePreview !== "membre";
-  return realStaff || previewStaff;
+  /* Équipe seulement, avec le VRAI rôle confirmé par le serveur :
+     aucun aperçu local ne montre ce badge. */
+  return typeof isStaff === "function" && isStaff();
 }
 function bannedBadge(p){
   if(!canSeeBannedBadge(p)) return "";
@@ -2515,7 +2519,7 @@ function setSex(s){
   $("sexF").setAttribute("aria-pressed", s === "F" ? "true" : "false");
   refreshEnter();
 }
-["fPseudo","fVille","fAge"].forEach(function(id){ $(id).addEventListener("input", refreshEnter); });
+["fPseudo","fVille","fAge","fEmail","fPassword"].forEach(function(id){ $(id).addEventListener("input", refreshEnter); });
 /* 📍 Roulette ville / département : choisir la ville remplit le
    département ; choisir le département réduit la liste des villes. */
 buildDeptVilleSelects();
@@ -2535,9 +2539,9 @@ $("acceptHuman").addEventListener("change", refreshEnter);
    On bloque aussi les déguisements : majuscules, espaces, points, tirets,
    accents, chiffres collés (rdassh75), lettres doublées (rdaasshh),
    remplacements du type rd4ssh / rda55h… Même bloqué ou tapé ailleurs,
-   ce pseudo ne donne jamais l'admin : seuls l'empreinte / le visage du
-   téléphone de Roland, ou son mot de passe secret + le code envoyé sur
-   son téléphone, ouvrent l'entrée admin (voir enterAsAdmin). */
+   ce pseudo ne donne jamais l'admin : il n'existe aucune entrée admin
+   sur le site. Les pouvoirs admin n'existent que si le SERVEUR confirme
+   le compte de Roland (role "admin" + adminUnlocked:true). */
 function isReservedAdminPseudo(value){
   var s = String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   s = s.replace(/[@4]/g, "a").replace(/[5$]/g, "s").replace(/[^a-z0-9]/g, "");
@@ -2545,165 +2549,56 @@ function isReservedAdminPseudo(value){
   if(s.indexOf("rdassh") !== -1) return true;
   return /^r+d+a+s+h+[0-9]*$/.test(s);
 }
-var RESERVED_PSEUDO_MSG = "🔒 Pseudo refusé : « rdassh » est réservé à Roland, l'admin, et à lui seul. Personne d'autre ne peut le prendre — et même en tapant ce pseudo, personne ne rentre en admin : le pseudo ne donne aucun pouvoir. Choisis un autre pseudo. Roland, toi, passe par le bouton « Entrée admin rdassh » ci-dessous, avec ton empreinte / ton visage ou ton mot de passe secret + le code de ton téléphone.";
 var MINOR_MSG = "⛔ Entrée refusée : DiamantLand est réservé aux 18 ans et plus. Aucun mineur sur le site — si tu as moins de 18 ans, tu ne peux pas entrer.";
 function entryValid(){
   var age = parseInt($("fAge").value, 10);
-  return $("fPseudo").value.trim().length >= 2 && !isReservedAdminPseudo($("fPseudo").value)
+  var email = $("fEmail").value.trim();
+  return $("fPseudo").value.trim().length >= 2
+    && email.length >= 5 && email.indexOf("@") > 0
+    && $("fPassword").value.length >= 8
     && $("fVille").value.trim().length >= 2
     && age >= 18 && age <= 110 && chosenSex && $("acceptCharte").checked
     && $("acceptAdult").checked && $("acceptHuman").checked;
 }
 function refreshEnter(){
-  var blocked = isReservedAdminPseudo($("fPseudo").value);
   var age = parseInt($("fAge").value, 10);
   var minor = !isNaN(age) && age < 18;
-  $("fPseudo").classList.toggle("pseudo-blocked", blocked);
-  $("fPseudo").setAttribute("aria-invalid", blocked ? "true" : "false");
   $("fAge").classList.toggle("pseudo-blocked", minor);
   $("fAge").setAttribute("aria-invalid", minor ? "true" : "false");
-  if(blocked){
-    $("entryError").textContent = RESERVED_PSEUDO_MSG;
-  } else if(minor){
+  if(minor){
     $("entryError").textContent = MINOR_MSG;
-  } else if($("entryError").textContent === RESERVED_PSEUDO_MSG
-            || $("entryError").textContent === MINOR_MSG){
+  } else if($("entryError").textContent === MINOR_MSG){
     $("entryError").textContent = "";
   }
   $("enterBtn").disabled = !entryValid();
 }
 $("enterBtn").addEventListener("click", function(){
-  if(isReservedAdminPseudo($("fPseudo").value)){
-    $("entryError").textContent = RESERVED_PSEUDO_MSG;
-    $("fPseudo").focus();
-    return;
-  }
   if(parseInt($("fAge").value, 10) < 18){
     $("entryError").textContent = MINOR_MSG;
     $("fAge").focus();
     return;
   }
   if(!entryValid()){
-    $("entryError").textContent = "Remplis ta fiche (pseudo, ville, âge — 18 ans minimum, homme ou femme), mets une croix pour accepter la charte, certifie que tu as 18 ans ou plus et confirme que tu es une vraie personne, pas un robot.";
+    $("entryError").textContent = "Remplis ta fiche (pseudo, e-mail, mot de passe de 8 caractères minimum, ville, âge — 18 ans minimum, homme ou femme), mets une croix pour accepter la charte, certifie que tu as 18 ans ou plus et confirme que tu es une vraie personne, pas un robot.";
     return;
   }
-  var age = parseInt($("fAge").value, 10);
-  premium = false; premiumTier = 0; premiumMicIds = {}; premiumCamIds = {};
-  myRolePreview = "membre"; /* entrée normale : on regarde en membre, badge BANNI invisible */
-  adminAuthenticated = false; /* entrée normale : jamais admin, quel que soit le pseudo */
-  var myDept = deptByCode(villeDept($("fVille").value) || $("fDept").value);
-  me = {id:"moi", pseudo:$("fPseudo").value.trim(), ville:$("fVille").value.trim(),
-        dept: myDept ? myDept[0] + " — " + myDept[1] : "",
-        region: myDept ? myDept[2] : "Ta région", age:age, sexe:chosenSex, role:"membre",
-        level:0, count:1, points:0, hue:190, status:"", avatar:chosenAvatar, identChoice:null};
-  sessionStart = Date.now();
-  $("entry").style.display = "none";
-  $("app").style.display = "block";
-  window.scrollTo(0,0);
-  renderAll();
-  toast("Bienvenue dans DiamantLand, " + me.pseudo + " ! Site 18 ans et plus. Tu commences avec ton 1er diamant transparent.");
+  /* Le compte est créé par le SERVEUR DiamantLand : c'est lui qui
+     vérifie tout (âge 18+, pseudo libre — « rdassh » réservé à Roland —,
+     mot de passe) et qui renvoie le jeton de connexion. Sans réponse
+     du serveur, personne n'entre : aucun accès simulé. */
+  if(typeof dlRegister === "function") dlRegister();
 });
 $("quitBtn").addEventListener("click", function(){
+  /* Déconnexion réelle : le serveur est prévenu (POST /api/logout),
+     le jeton est effacé et le salon en direct est fermé. */
+  if(typeof dlLogout === "function") dlLogout();
   premium = false; premiumTier = 0; premiumMicIds = {}; premiumCamIds = {};
   myRolePreview = "membre";
-  adminAuthenticated = false; /* en quittant, l'admin se referme complètement */
   $("app").style.display = "none";
   $("entry").style.display = "block";
-  adminDemoCode = "";
-  if($("adminPassword")) $("adminPassword").value = "";
-  if($("adminCode")) $("adminCode").value = "";
-  if($("adminCodeDemo")) $("adminCodeDemo").hidden = true;
-  if($("adminCodeField")) $("adminCodeField").hidden = true;
-  if($("adminEnterBtn")) $("adminEnterBtn").hidden = true;
   window.scrollTo(0,0);
 });
 $("meChip").addEventListener("click", function(){ if(me) openProfile(me, true); });
-/* ===== Entrée admin rdassh : mot de passe secret + code téléphone =====
-   SIMULATION DE DÉMO uniquement : aucun vrai mot de passe de Roland n'est
-   dans cette page, et le code affiché n'est pas le vrai code. Dans le vrai
-   site, le serveur vérifiera le mot de passe et enverra le code sur le
-   téléphone de Roland ; le code ne s'affichera jamais sur le site. */
-var adminDemoCode = "";
-$("adminOpenBtn").addEventListener("click", function(){
-  var box = $("adminEntry");
-  box.hidden = !box.hidden;
-  $("adminOpenBtn").setAttribute("aria-expanded", box.hidden ? "false" : "true");
-  if(!box.hidden){
-    box.scrollIntoView({behavior:"smooth", block:"start"});
-    setTimeout(function(){ $("adminPassword").focus(); }, 350);
-  }
-});
-$("adminCloseBtn").addEventListener("click", function(){
-  $("adminEntry").hidden = true;
-  $("adminOpenBtn").setAttribute("aria-expanded", "false");
-  window.scrollTo(0,0);
-});
-$("adminCodeBtn").addEventListener("click", function(){
-  if($("adminPassword").value.length < 4){
-    $("adminError").textContent = "Tape d'abord un mot de passe (dans cette démo, n'importe quel mot de passe d'au moins 4 caractères : ce n'est pas le vrai mot de passe de Roland).";
-    $("adminPassword").focus();
-    return;
-  }
-  $("adminError").textContent = "";
-  adminDemoCode = String(Math.floor(100000 + Math.random()*900000));
-  var demo = $("adminCodeDemo");
-  demo.hidden = false;
-  demo.innerHTML = "📱 <b>Simulation SMS de la démo</b> (pas un vrai SMS, pas le vrai code) :"
-    + '<span class="code">' + adminDemoCode + '</span>'
-    + "Dans le vrai site, le code de secours sera <b>envoyé sur le téléphone de rdassh (06 •• •• •• 22)</b> et ne s'affichera jamais sur le site. Ici, aucun vrai SMS n'est envoyé. Recopie le code de démonstration ci-dessous pour essayer la double sécurité.";
-  $("adminCodeField").hidden = false;
-  $("adminEnterBtn").hidden = false;
-  $("adminCode").value = "";
-  $("adminCode").focus();
-});
-function enterAsAdmin(how){
-  /* Seul endroit du site qui ouvre l'admin, et seulement après
-     l'empreinte / le visage simulés ou le mot de passe + le code de
-     secours. Le pseudo « rdassh » tapé à l'entrée normale n'arrive
-     jamais ici : il y est bloqué. */
-  adminAuthenticated = true;
-  me = {id:"rdassh", pseudo:"rdassh", ville:"DiamantLand", dept:"—", region:"Partout", age:null, sexe:"H",
-        role:"admin", level:LEVELS.length-1, count:3, points:9999, hue:45, status:"",
-        avatar:{type:"drawn", id:"admin"}, identChoice:"téléphone"};
-  premium = true; premiumTier = 25;
-  myRolePreview = "admin";
-  sessionStart = Date.now();
-  $("entry").style.display = "none";
-  $("app").style.display = "block";
-  window.scrollTo(0,0);
-  renderAll();
-  toast("Bienvenue Roland 👑 Admin rdassh (" + how + ", démo). Appuie sur un pseudo pour mettre en modérateur : 2 à 3 par région, choisis par toi.");
-}
-$("adminBioBtn").addEventListener("click", function(){
-  var btn = $("adminBioBtn");
-  btn.disabled = true;
-  btn.textContent = "👆 Simulation : pose ton doigt / regarde ton téléphone…";
-  $("adminError").textContent = "";
-  setTimeout(function(){
-    btn.disabled = false;
-    btn.textContent = "👆 Entrer avec mon empreinte / mon visage";
-    enterAsAdmin("empreinte / visage simulés, aucune donnée biométrique gardée");
-  }, 1100);
-});
-$("adminForm").addEventListener("submit", function(e){
-  e.preventDefault();
-  if($("adminPassword").value.length < 4){
-    $("adminError").textContent = "Mot de passe manquant (démo : 4 caractères minimum, ce n'est pas le vrai mot de passe de Roland).";
-    return;
-  }
-  if(!adminDemoCode){
-    $("adminError").textContent = "Demande d'abord le code sur ton téléphone (simulation), c'est la deuxième serrure.";
-    return;
-  }
-  if($("adminCode").value.trim() !== adminDemoCode){
-    $("adminError").textContent = "Code incorrect : dans le vrai site, le serveur refuserait l'entrée admin. Vérifie le code de démonstration affiché ci-dessus et réessaie.";
-    return;
-  }
-  $("adminError").textContent = "";
-  enterAsAdmin("mot de passe + code de secours simulés");
-});
-
-
 /* ================= Navigation ================= */
 document.querySelectorAll("nav.tabs button").forEach(function(btn){
   btn.addEventListener("click", function(){ switchView(btn.getAttribute("data-view")); });
@@ -2712,6 +2607,7 @@ var DEFAULT_TITLE = document.title;
 function switchView(name){
   if(name !== "salon-page" && document.body.classList.contains("salon-open")){
     parkActivity();
+    if(typeof dlLeaveRoom === "function") dlLeaveRoom();
     document.body.classList.remove("salon-open");
     document.body.classList.remove("quiz-salon");
     document.title = DEFAULT_TITLE;
@@ -2792,6 +2688,8 @@ function gainDiamond(){
     toast("Bravo ! Tu as ton " + me.count + "e diamant " + LEVELS[me.level].name.toLowerCase()
       + ". Encore " + (3-me.count) + " et il change de couleur !");
   }
+  /* La couleur actuelle part au serveur pour que les autres la voient juste. */
+  if(typeof dlSyncDiamant === "function") dlSyncDiamant();
 }
 function showTransform(oldLevel, newLevel){
   openSheet('<h2 style="text-align:center">Ton diamant change de couleur !</h2>'
@@ -3364,6 +3262,7 @@ function parkActivity(){
 }
 function exitSalonTo(view){
   parkActivity();
+  if(typeof dlLeaveRoom === "function") dlLeaveRoom();
   document.body.classList.remove("salon-open");
   document.body.classList.remove("quiz-salon");
   document.title = DEFAULT_TITLE;
@@ -3432,13 +3331,24 @@ function enterRoom(id, adultConfirmed){
   ROOMS.forEach(function(x){ if(x.id===id) r = x; });
   if(!r || !me) return;
   /* Tous les modérateurs et l'admin rdassh rentrent dans TOUS les salons,
-     privés et publics, pour surveiller et modérer. */
-  var isModeration = myRolePreview !== "membre";
+     privés et publics, pour surveiller et modérer.
+     Vrai rôle du compte connecté (confirmé par le serveur) seulement :
+     aucun aperçu local ne débloque une entrée. */
+  var isModeration = !!me && me.role !== "membre";
   /* 🛡 Salon des réunions de l'équipe : vrai rôle connecté seulement
      (admin rdassh authentifié, modérateur, confiance). Ni membre,
      ni Premium, ni pseudo rdassh tapé, ni aperçu démo. */
   if(r.staff && !isStaff()){
     staffRefusalSheet(r);
+    return;
+  }
+  /* Serveur : s'il dit que ce salon n'est pas accessible pour ce compte,
+     on affiche SA raison à la place de l'entrée. */
+  var srvId = (typeof ROOM_SERVER_IDS !== "undefined") ? ROOM_SERVER_IDS[r.id] : null;
+  if(srvId && typeof dlRoomsMap !== "undefined" && dlRoomsMap && dlRoomsMap[srvId]
+     && dlRoomsMap[srvId].accessible === false){
+    openSheet('<h2>' + esc(r.name) + '</h2><p>' + esc(dlRoomsMap[srvId].raison || "Ce salon n'est pas accessible pour ton compte.") + '</p>'
+      + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord</button></div>');
     return;
   }
   /* ⏳ Salon privé : d'abord rester 1 heure sur le site.
@@ -3562,6 +3472,14 @@ function enterRoom(id, adultConfirmed){
   }
   document.body.classList.add("salon-open");
   switchView("salon-page");
+  /* 🔴 Salon branché au serveur : historique réel + WebSocket en direct.
+     Les salons créés par les membres restent des salons locaux. */
+  if(srvId && typeof dlTokenValue === "function" && dlTokenValue()
+     && typeof dlEnterLiveRoom === "function"){
+    dlEnterLiveRoom(r);
+  } else if(typeof dlLeaveRoom === "function"){
+    dlLeaveRoom();
+  }
 }
 function roomPeople(){
   var list = currentRoom.people.map(memberById).filter(Boolean);
@@ -3577,6 +3495,14 @@ function ownerGemHTML(size){
 }
 function renderTiles(){
   if(!currentRoom || !me) return;
+  /* 🔴 Salon en direct : la liste des connectés vient UNIQUEMENT du
+     serveur (presents) — jamais les profils d'exemple de la démo. */
+  if(typeof liveRoomId !== "undefined" && liveRoomId
+     && typeof ROOM_SERVER_IDS !== "undefined" && ROOM_SERVER_IDS[currentRoom.id] === liveRoomId
+     && typeof renderLiveTiles === "function"){
+    renderLiveTiles();
+    return;
+  }
   var people = roomPeople();
   var canMic = micAllowed(currentRoom);
   var title = $("roomMembersTitle");
@@ -4221,6 +4147,17 @@ $("chatForm").addEventListener("submit", function(e){
   e.preventDefault();
   var txt = $("chatInput").value.trim();
   if(!txt) return;
+  /* 🔴 Salon branché au serveur : le message part par le WebSocket et
+     s'affiche quand le serveur le renvoie à tout le salon (aucun
+     affichage simulé). Le flood est refusé par le serveur lui-même,
+     qui envoie alors son message d'erreur, affiché dans le salon. */
+  if(currentRoom && typeof ROOM_SERVER_IDS !== "undefined" && ROOM_SERVER_IDS[currentRoom.id]
+     && typeof liveRoomId !== "undefined" && liveRoomId === ROOM_SERVER_IDS[currentRoom.id]
+     && typeof dlSendChat === "function"){
+    $("chatInput").value = "";
+    dlSendChat(txt);
+    return;
+  }
   if(floodState.lifeBan || floodState.bannedUntil > Date.now() || floodState.mutedUntil > Date.now()){
     updateFloodUI();
     toast(floodStatusText());
@@ -4263,7 +4200,7 @@ function renderMembers(){
   var q = ($("searchMember").value || "").toLowerCase();
   var region = $("filterRegion").value, sexe = $("filterSexe").value;
   var list = MEMBERS.filter(function(p){
-    if(p.status === "invisible" && myRolePreview !== "admin" && myRolePreview !== "confiance") return false;
+    if(p.status === "invisible" && !(me && (me.role === "admin" || me.role === "confiance"))) return false;
     if(q && (p.pseudo + " " + p.ville + " " + (p.dept || "")).toLowerCase().indexOf(q) < 0) return false;
     if(region && p.region !== region) return false;
     if(sexe && p.sexe !== sexe) return false;
@@ -4479,7 +4416,8 @@ function bannedPanelHTML(p){
   if(!canSeeBannedBadge(p)) return "";
   var canLift = p.status !== "banvie"
     || (typeof isStaff === "function" && isStaff() && me.role !== "moderateur")
-    || myRolePreview === "confiance" || myRolePreview === "admin";
+    || (typeof isStaff === "function" && isStaff() && me.role === "confiance")
+    || isSiteAdmin();
   return '<div class="banned-panel"><h3>⛔ BANNI ' + banDurationLabel(p)
     + ' <span class="status-badge st-banni">Badge rouge — équipe seulement</span></h3>'
     + '<p>Ce badge rouge n\'est visible que par <b style="color:#fff">rdassh, les modérateurs et les modérateurs de confiance</b>. '
@@ -4509,7 +4447,7 @@ function renameBannedDemo(id){
   $("confirmRenameBanned").addEventListener("click", function(){
     var next = $("newBannedPseudo").value.trim();
     if(next.length < 2){ toast("Tape un nouveau pseudo (2 lettres minimum)."); return; }
-    if(isReservedAdminPseudo(next)){ toast(RESERVED_PSEUDO_MSG); return; }
+    if(isReservedAdminPseudo(next)){ toast("🔒 Pseudo refusé : « rdassh » est réservé à Roland, l'admin, et à lui seul — et même en tapant ce pseudo, personne ne rentre en admin : le pseudo ne donne aucun pouvoir."); return; }
     var old = p.pseudo;
     p.formerPseudos = p.formerPseudos || [];
     if(p.formerPseudos.indexOf(old) < 0) p.formerPseudos.push(old);
@@ -4653,10 +4591,11 @@ function adminPromoteHTML(p){
     + '</div></div>';
 }
 function promoteFromPseudo(id, role){
-  if(!isSiteAdmin()){ toast("Seul rdassh, entré en admin, peut mettre une personne en modérateur."); return; }
-  promote(id, role);
-  var p = memberById(id);
-  if(p) openProfile(p, false); /* la fiche se rouvre avec le nouveau diamant */
+  if(!isSiteAdmin()){ toast("🔒 Pouvoirs admin non confirmés par le serveur : seul rdassh, confirmé par le serveur, nomme les modérateurs."); return; }
+  promote(id, role, function(){
+    var p = memberById(id);
+    if(p) openProfile(p, false); /* la fiche se rouvre avec le nouveau diamant */
+  });
 }
 /* 🪪 Identification par téléphone ou par mail : la personne identifiée
    garde son diamant pendant 1 mois. Le choix est marqué sur sa fiche. */
@@ -4672,8 +4611,7 @@ function setIdentChoice(choice){
    par l'équipe (rdassh, modérateurs, confiance). Le bouton Don, lui,
    est visible par tout le monde sur la fiche du modérateur. */
 function canSeeDonTotals(){
-  return (typeof isStaff === "function" && isStaff())
-    || (typeof myRolePreview !== "undefined" && myRolePreview !== "membre");
+  return typeof isStaff === "function" && isStaff();
 }
 function donTotalsHTML(p){
   if(!p || !p.role || p.role === "membre" || !p.dons || !canSeeDonTotals()) return "";
@@ -4708,7 +4646,7 @@ function openProfile(p, isMe){
         ? 'Par ' + esc(p.identChoice) + ' · diamant gardé 1 mois ✓'
         : 'Pas encore faite (au choix : par téléphone ou par mail)') + '</dd></div>'
     + '</dl>'
-    + (p.role === "admin" ? adminPowersHTML() : '')
+    + (p.role === "admin" && isSiteAdmin() ? adminPowersHTML() : '')
     + '<p style="margin:14px 0 4px"><b style="color:var(--txt)">Progression des couleurs</b> — 3 diamants de la même couleur donnent la suivante, pour chaque couleur :</p>'
     + gemSlotsHTML(p);
   if(!isMe){
@@ -4993,6 +4931,8 @@ function addDiamonds(n, source){
   if(transformations.length) msg += " Ton diamant a changé de couleur : " + transformations.join(" → ") + " !";
   toast(msg);
   if(transformations.length) giftRain(LEVELS[me.level].color, 18);
+  /* La couleur actuelle part au serveur pour que les autres la voient juste. */
+  if(typeof dlSyncDiamant === "function") dlSyncDiamant();
 }
 function buyDiamondPack(id){
   var pack = DIAMOND_PACKS.filter(function(x){ return x.id === id; })[0];
@@ -5249,7 +5189,7 @@ function codeSheet(id){
   openSheet('<h2>🔑 Bouton à code de ' + esc(p.pseudo) + ' ' + pseudoGem(p,22) + '</h2>'
     + '<p>Chaque modérateur de confiance a un bouton à code sur sa fiche. Avec son code secret, '
     + esc(p.pseudo) + ' peut passer en <b style="color:var(--txt)">invisible</b> pour surveiller les salons sans être vu.</p>'
-    + (myRolePreview === "admin"
+    + (isSiteAdmin()
         ? '<p>En tant que <b style="color:var(--txt)">rdassh</b>, tu vois son code : <b style="color:var(--yellow);font-size:1.3rem">' + esc(p.code || "—") + '</b></p>'
         : '<p>Seul rdassh et ' + esc(p.pseudo) + ' connaissent ce code.</p>')
     + '<div class="field"><label for="codeInput">Entrer le code</label>'
@@ -6350,34 +6290,43 @@ var ROLE_VIEWS = [
   {id:"confiance", label:"Confiance (saphir jaune)"},
   {id:"admin", label:"rdassh (admin)"}
 ];
+/* Pouvoirs d'équipe : UNIQUEMENT le rôle du compte connecté, confirmé
+   par le serveur (jamais un aperçu local, jamais un pseudo tapé).
+   Les pouvoirs admin exigent en plus adminUnlocked:true du serveur. */
 function canDo(action){
-  var r = myRolePreview;
-  if(action === "mute" || action === "ban3" || action === "ban24") return r !== "membre";
-  if(action === "banvie" || action === "invisible" || action === "code") return r === "confiance" || r === "admin";
-  if(action === "promote") return r === "admin";
-  if(action === "enterAll") return r !== "membre";
+  var staff = typeof isStaff === "function" && isStaff();
+  var trusted = !!me && (me.role === "confiance" || isSiteAdmin());
+  if(action === "mute" || action === "ban3" || action === "ban24") return staff;
+  if(action === "banvie" || action === "invisible" || action === "code") return trusted;
+  if(action === "promote") return isSiteAdmin();
+  if(action === "enterAll") return staff;
   return false;
 }
 function renderModeration(){
+  /* Le sélecteur affiche le VRAI rôle du compte connecté (confirmé par
+     le serveur) : les autres rôles sont grisés, aucun aperçu ne donne
+     de pouvoir. */
   $("roleSwitch").innerHTML = ROLE_VIEWS.map(function(r){
     var gem = r.id === "membre" ? gemSVG("#dbeafe",20)
       : gemSVG(ROLE_GEMS[r.id].color, r.id==="admin" ? 26 : 20);
-    return '<button type="button" aria-pressed="' + (myRolePreview===r.id) + '" onclick="setRolePreview(\'' + r.id + '\')">'
+    var real = !!me && r.id === me.role;
+    return '<button type="button" aria-pressed="' + (myRolePreview===r.id) + '"'
+      + (real ? '' : ' disabled') + ' onclick="setRolePreview(\'' + r.id + '\')">'
       + gem + ' ' + esc(r.label) + '</button>';
   }).join("");
   var powers = [
     {t:"Couper le micro (mute)", d:"Empêcher un membre de parler au micro dans le clash et le karaoké (les seuls salons avec micro).", ok:canDo("mute")},
     {t:"Bannir 3 h ou plus", d:"Bannissement temporaire de 3 heures, 24 heures…", ok:canDo("ban3")},
     {t:"Bannir à vie", d:"Réservé aux modérateurs de confiance et à rdassh.", ok:canDo("banvie")},
-    {t:"⛔ Badge rouge « BANNI » (équipe seulement)", d:"Une personne bannie porte un badge rouge visible uniquement par rdassh, les modérateurs et les modérateurs de confiance — ni elle ni les membres ordinaires ne le voient. Le ban suit son compte : même si elle change de pseudo, l'équipe la reconnaît toujours, avec l'ancien et le nouveau pseudo, jusqu'à la fin du ban ou son retrait par une personne autorisée.", ok:myRolePreview!=="membre"},
+    {t:"⛔ Badge rouge « BANNI » (équipe seulement)", d:"Une personne bannie porte un badge rouge visible uniquement par rdassh, les modérateurs et les modérateurs de confiance — ni elle ni les membres ordinaires ne le voient. Le ban suit son compte : même si elle change de pseudo, l'équipe la reconnaît toujours, avec l'ancien et le nouveau pseudo, jusqu'à la fin du ban ou son retrait par une personne autorisée.", ok:(typeof isStaff === "function" && isStaff())},
     {t:"Mode invisible + bouton à code", d:"Surveiller les salons sans être vu, avec le code de sa fiche.", ok:canDo("invisible")},
     {t:"Donner les pouvoirs", d:"C'est rdassh, et lui seul, qui fait les modérateurs : il appuie sur le pseudo de la personne, puis « Mettre en modérateur » (diamant bleu) ou « Mettre en confiance » (saphir jaune) sur sa fiche. Sur chaque région : 2 à 3 modérateurs, choisis par rdassh (maximum 3 par région).", ok:canDo("promote")},
     {t:"Rentrer dans tous les salons", d:"Tous les modérateurs et l'admin rdassh peuvent rentrer dans tous les salons, privés et publics — y compris les salons créés par les gens et les salons Premium — pour surveiller et modérer.", ok:canDo("enterAll")},
-    {t:"Recevoir les alertes harcèlement", d:"Les alertes arrivent tout de suite chez les modérateurs et chez rdassh.", ok:myRolePreview!=="membre"},
-    {t:"🌊 Ban automatique anti-flood", d:"Le flood est détecté dans chaque salon : avertissement, mute, puis ban automatique par les modérateurs, signalé à rdassh. Ban à vie si récidive (confiance / admin).", ok:myRolePreview!=="membre"},
-    {t:"💶 Amendes de retour", d:"Choisir petit ou grand délit pour une personne bannie : ban 3 h = 5 € pour revenir tout de suite, petit délit = 25 €, grand délit = 50 €, PayPal vers Roland.", ok:myRolePreview!=="membre"},
-    {t:"👑 Premium payant : ban de son salon", d:"Tous les Premium (5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes) peuvent bannir de LEUR salon les gens qui se comportent mal — sauf les modérateurs, les modérateurs de confiance et l'admin rdassh, que les Premium ne peuvent pas bannir.", ok:premium || myRolePreview!=="membre"},
-    {t:"🔒 Sécurité DiamantLand", d:"Double sécurité, anti-robot, journal des actions, sauvegardes, mises à jour, HTTPS, PayPal officiel uniquement. On ne promet pas zéro piratage à 100 %, on met toutes les protections.", ok:myRolePreview!=="membre"}
+    {t:"Recevoir les alertes harcèlement", d:"Les alertes arrivent tout de suite chez les modérateurs et chez rdassh.", ok:(typeof isStaff === "function" && isStaff())},
+    {t:"🌊 Ban automatique anti-flood", d:"Le flood est détecté dans chaque salon : avertissement, mute, puis ban automatique par les modérateurs, signalé à rdassh. Ban à vie si récidive (confiance / admin).", ok:(typeof isStaff === "function" && isStaff())},
+    {t:"💶 Amendes de retour", d:"Choisir petit ou grand délit pour une personne bannie : ban 3 h = 5 € pour revenir tout de suite, petit délit = 25 €, grand délit = 50 €, PayPal vers Roland.", ok:(typeof isStaff === "function" && isStaff())},
+    {t:"👑 Premium payant : ban de son salon", d:"Tous les Premium (5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes) peuvent bannir de LEUR salon les gens qui se comportent mal — sauf les modérateurs, les modérateurs de confiance et l'admin rdassh, que les Premium ne peuvent pas bannir.", ok:premium || (typeof isStaff === "function" && isStaff())},
+    {t:"🔒 Sécurité DiamantLand", d:"Double sécurité, anti-robot, journal des actions, sauvegardes, mises à jour, HTTPS, PayPal officiel uniquement. On ne promet pas zéro piratage à 100 %, on met toutes les protections.", ok:(typeof isStaff === "function" && isStaff())}
   ];
   $("powersGrid").innerHTML = powers.map(function(p){
     return '<div class="card power' + (p.ok ? "" : " locked") + '"><h3>' + (p.ok ? "✅ " : "🔒 ") + esc(p.t)
@@ -6456,13 +6405,13 @@ function renderModeration(){
     : '<p class="empty">Rien pour le moment.</p>';
 }
 function setRolePreview(r){
-  myRolePreview = r;
+  /* Aucun aperçu ne donne de pouvoir : l'affichage reste calé sur le
+     vrai rôle du compte connecté, confirmé par le serveur. */
+  myRolePreview = me ? me.role : "membre";
   renderModeration(); renderMembers(); renderRanking();
   if(currentRoom) renderTiles();
   if(me) renderMe();
-  var labels = {membre:"membre (diamant transparent au départ)", moderateur:"modérateur au diamant bleu",
-                confiance:"modérateur de confiance au saphir jaune", admin:"rdassh, l'admin au diamant spécial"};
-  toast("Aperçu démo : tu regardes DiamantLand en tant que " + labels[r] + ".");
+  toast("Les pouvoirs affichés sont ceux de ton compte, confirmés par le serveur DiamantLand.");
 }
 function resolveAlert(i){
   var a = alerts.splice(i,1)[0];
@@ -6481,13 +6430,21 @@ function modAction(id, action){
       + '<div class="actions"><button class="btn danger" type="button" id="confirmBanVie">Oui, bannir à vie</button>'
       + '<button class="btn ghost" type="button" onclick="closeSheet()">Annuler</button></div>');
     $("confirmBanVie").addEventListener("click", function(){
-      applySiteBan(p, "banvie"); closeSheet(); finishMod(p, action, labels);
+      closeSheet();
+      /* Le ban part au SERVEUR (POST /api/staff/ban) : il ne s'applique
+         que si le serveur confirme ; s'il refuse, son erreur s'affiche. */
+      if(typeof dlStaffBan === "function")
+        dlStaffBan(p, "banvie", function(){ applySiteBan(p, "banvie"); finishMod(p, action, labels); });
     });
+    return;
+  }
+  if(action === "ban3" || action === "ban24"){
+    if(typeof dlStaffBan === "function")
+      dlStaffBan(p, action, function(){ applySiteBan(p, action); finishMod(p, action, labels); });
     return;
   }
   if(action === "invisible") p.status = p.status === "invisible" ? "" : "invisible";
   else if(action === "clear"){ p.status = ""; p.bannedUntil = null; p.bannedBy = ""; }
-  else if(action === "ban3" || action === "ban24") applySiteBan(p, action);
   else p.status = action;
   finishMod(p, action, labels);
 }
@@ -6512,23 +6469,34 @@ function finishMod(p, action, labels){
   toast(p.pseudo + " : " + labels[action] + "."
     + (isBan ? " Badge rouge BANNI visible par l'équipe seulement, lié à son compte même s'il change de pseudo." : ""));
 }
-function promote(id, role){
+function promote(id, role, after){
   var p = memberById(id);
+  if(!isSiteAdmin()){
+    toast("🔒 Pouvoirs admin non confirmés par le serveur : seul rdassh, confirmé par le serveur, nomme les modérateurs.");
+    return false;
+  }
   /* 🗺 Maximum 3 modérateurs par région (règle de Roland : 2 à 3 par région). */
   if((role === "moderateur" || role === "confiance") && p.role === "membre"
       && regionModerators(p.region).length >= 3){
     toast("⛔ " + p.region + " a déjà ses 3 modérateurs (2 à 3 par région). Retire d'abord les pouvoirs à un modérateur de cette région.");
     return false;
   }
-  p.role = role;
-  if(role === "confiance" && !p.code) p.code = String(1000 + Math.floor(Math.random()*9000));
-  var txt = role === "moderateur" ? "a reçu le diamant bleu de modérateur"
-          : role === "confiance" ? "a reçu le saphir jaune de modérateur de confiance (bouton à code : " + p.code + ")"
-          : "n'a plus de pouvoirs de modération";
-  modLog.unshift({txt:"<b>rdassh</b> : <b>" + esc(p.pseudo) + "</b> " + txt + "."});
-  renderModeration(); renderMembers(); renderRanking();
-  if(currentRoom) renderTiles(); /* le nouveau diamant s'affiche dans le salon */
-  toast("👑 rdassh : " + p.pseudo + " " + txt + ".");
+  /* L'action part au SERVEUR (POST /api/admin/set-role, avec le jeton) :
+     le changement ne s'applique que si le serveur confirme. S'il refuse
+     (403), son message d'erreur s'affiche et rien ne change ici. */
+  if(typeof dlAdminSetRole !== "function") return false;
+  dlAdminSetRole(p, role, function(){
+    p.role = role;
+    if(role === "confiance" && !p.code) p.code = String(1000 + Math.floor(Math.random()*9000));
+    var txt = role === "moderateur" ? "a reçu le diamant bleu de modérateur"
+            : role === "confiance" ? "a reçu le saphir jaune de modérateur de confiance (bouton à code : " + p.code + ")"
+            : "n'a plus de pouvoirs de modération";
+    modLog.unshift({txt:"<b>rdassh</b> : <b>" + esc(p.pseudo) + "</b> " + txt + "."});
+    renderModeration(); renderMembers(); renderRanking();
+    if(currentRoom) renderTiles(); /* le nouveau diamant s'affiche dans le salon */
+    toast("👑 rdassh : " + p.pseudo + " " + txt + ".");
+    if(after) after();
+  });
   return true;
 }
 
@@ -6567,6 +6535,472 @@ renderGifts();
 renderOrnaments();
 tickQuiz();
 setInterval(tickQuiz, 1000);
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   🔴 BRANCHEMENT AU VRAI SERVEUR DIAMANTLAND
+   Comptes réels + tchat en direct entre appareils et personnes.
+   - API : https://diamantland-serveur.onrender.com (jeton, jamais de cookies)
+   - WebSocket : wss://diamantland-serveur.onrender.com/ws?room=<id>&token=<jeton>
+   - Le serveur gratuit s'endort : le premier appel peut prendre ~1 minute.
+   - SÉCURITÉ ADMIN : il n'existe AUCUNE entrée admin cliquable sur le
+     site. Les pouvoirs admin ne s'affichent que si le serveur confirme
+     pour la session : role "admin" ET adminUnlocked:true dans la réponse
+     de GET /api/me (compte de Roland + sa clé biométrique côté serveur).
+     Aucun drapeau local, aucun clic, aucun pseudo ne peut changer cela.
+   ===================================================================== */
+var DL_API = "https://diamantland-serveur.onrender.com";
+var DL_WS = "wss://diamantland-serveur.onrender.com/ws";
+var dlTokenMem = null;
+var dlUser = null;            /* l'objet user renvoyé par le serveur */
+var dlAdminUnlocked = false;  /* alimenté UNIQUEMENT par la réponse du serveur */
+var dlRoomsMap = null;        /* salons du serveur : id -> {id, nom, type, accessible, raison} */
+var dlServerUp = false;
+
+/* Correspondance salons du site -> identifiants du serveur.
+   Les salons créés par les membres n'y sont pas : ils restent locaux. */
+var ROOM_SERVER_IDS = {
+  "grand":"grand-salon", "villes":"cafe-des-villes", "musique":"musique-souvenirs",
+  "quiz-cinema":"quiz-cinema", "quiz-musique":"quiz-musique", "quiz-culture":"quiz-culture",
+  "quiz-dessin":"quiz-dessin-anime", "dessin-room":"salon-dessin", "clash-room":"salon-clash",
+  "karaoke-room":"salon-karaoke",
+  "saphir":"cercle-saphir", "premium-ex":"salon-premium", "jardin-secret":"jardin-secret",
+  "nuit-etoilee":"nuit-etoilee", "coin-des-amis":"coin-des-amis", "loge-diamant":"loge-diamant",
+  "souvenirs-or":"souvenirs-or", "cafe-tranquille":"cafe-tranquille", "bulle-de-rires":"bulle-de-rires",
+  "entraide-diamant":"entraide-diamant",
+  "reunions-equipe":"reunions-equipe",
+  "boudoir-diamant":"adulte-1", "nuit-de-velours":"adulte-2", "loge-des-adultes":"adulte-3"
+};
+/* Identifiants de couleur des diamants, parallèles à LEVELS. */
+var DIAMANT_IDS = ["transparent","blanc","nacre","rose-pale","rose-vif","corail","orange","ambre",
+  "jaune-citron","vert-menthe","vert-emeraude","gris","turquoise","cyan","bleu-ciel","bleu-nuit",
+  "indigo","violet","amethyste","magenta","rouge-rubis","grenat-bordeaux","onyx-noir","argent",
+  "or","arc-en-ciel"];
+
+function dlTokenValue(){
+  if(dlTokenMem) return dlTokenMem;
+  try{ return window.localStorage.getItem("dl_token"); }catch(e){ return null; }
+}
+function dlSetToken(t){
+  dlTokenMem = t || null;
+  try{
+    if(t) window.localStorage.setItem("dl_token", t);
+    else window.localStorage.removeItem("dl_token");
+  }catch(e){ /* stockage indisponible : le jeton reste en mémoire */ }
+}
+/* Appel API avec le jeton (jamais de cookies). Ne rejette jamais :
+   renvoie {ok, status, data} ; status 0 = serveur injoignable. */
+function dlApi(method, path, body){
+  var headers = {"Content-Type":"application/json"};
+  var tok = dlTokenValue();
+  if(tok) headers["Authorization"] = "Bearer " + tok;
+  return fetch(DL_API + path, {
+    method: method, headers: headers,
+    body: body ? JSON.stringify(body) : undefined
+  }).then(function(r){
+    return r.json().catch(function(){ return null; }).then(function(d){
+      return {ok:r.ok, status:r.status, data:d};
+    });
+  }).catch(function(){
+    return {ok:false, status:0, data:null};
+  });
+}
+function dlServerDownMsg(){
+  return "Le serveur ne répond pas pour le moment, réessaie dans un moment.";
+}
+
+/* ---------- État du serveur (réveil du plan gratuit) ---------- */
+function dlSetStatus(state, msg){
+  var el = $("serverStatus");
+  if(!el) return;
+  el.className = "server-status " + state;
+  el.textContent = msg;
+}
+var dlStatusStart = Date.now();
+function dlPingStatus(){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 70000) : null;
+  fetch(DL_API + "/api/status", ctrl ? {signal:ctrl.signal} : {})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(timer) clearTimeout(timer);
+      if(d && d.ok){
+        dlServerUp = true;
+        dlSetStatus("ok", "✅ Serveur DiamantLand connecté : les comptes et les salons sont en direct.");
+      } else dlRetryStatus();
+    })
+    .catch(function(){ if(timer) clearTimeout(timer); dlRetryStatus(); });
+}
+function dlRetryStatus(){
+  if(dlServerUp) return;
+  if(Date.now() - dlStatusStart > 120000)
+    dlSetStatus("err", "⚠️ Le serveur ne répond pas pour le moment, réessaie dans un moment.");
+  setTimeout(dlPingStatus, 10000);
+}
+
+/* ---------- Compte : du user du serveur vers la fiche du site ---------- */
+function mapServerRole(sr){
+  return {membre:"membre", moderateur:"moderateur",
+          moderateur_confiance:"confiance", admin:"admin"}[sr] || "membre";
+}
+function diamantLevel(id){
+  var i = DIAMANT_IDS.indexOf(id);
+  return i < 0 ? 0 : i;
+}
+function meFromServerUser(u){
+  var code = u.ville ? villeDept(u.ville) : null;
+  var d = code ? deptByCode(code) : null;
+  return {id:u.id, pseudo:u.pseudo, ville:u.ville || "",
+    dept: d ? d[0] + " — " + d[1] : "",
+    region: d ? d[2] : "Ta région",
+    age:u.age, sexe:(u.sexe === "femme" ? "F" : "H"),
+    role:mapServerRole(u.role), serverRole:u.role || "membre",
+    level:diamantLevel(u.diamant), count:1, points:0, hue:190, status:"",
+    avatar:chosenAvatar, identChoice:null};
+}
+function dlEnterApp(u){
+  if(!u) return;
+  dlUser = u;
+  /* 🔒 Seule source des pouvoirs admin : la réponse du serveur. */
+  dlAdminUnlocked = (u.adminUnlocked === true);
+  me = meFromServerUser(u);
+  var t = parseInt(u.premiumTier, 10);
+  premiumTier = (typeof PREMIUM_TIERS !== "undefined" && PREMIUM_TIERS[t]) ? t : 0;
+  premium = !!u.premium || premiumTier > 0;
+  premiumMicIds = {}; premiumCamIds = {};
+  myRolePreview = me.role;
+  sessionStart = Date.now();
+  $("entry").style.display = "none";
+  $("app").style.display = "block";
+  window.scrollTo(0,0);
+  renderAll();
+  toast("Bienvenue dans DiamantLand, " + me.pseudo + " ! Site 18 ans et plus.");
+  dlSyncDiamant();
+  dlLoadRooms();
+}
+function dlLoadRooms(){
+  dlApi("GET", "/api/rooms").then(function(res){
+    if(!res.ok || !res.data) return;
+    var list = res.data.rooms || res.data;
+    if(!list || typeof list.length !== "number") return;
+    dlRoomsMap = {};
+    for(var i=0;i<list.length;i++){
+      if(list[i] && list[i].id) dlRoomsMap[list[i].id] = list[i];
+    }
+  });
+}
+function dlSyncDiamant(){
+  if(!me || !dlTokenValue()) return;
+  dlApi("POST", "/api/me/diamant", {diamant: DIAMANT_IDS[me.level || 0] || "transparent"});
+}
+function dlLogout(){
+  dlLeaveRoom();
+  if(dlTokenValue()) dlApi("POST", "/api/logout");
+  dlSetToken(null);
+  dlUser = null;
+  dlAdminUnlocked = false;
+  dlRoomsMap = null;
+}
+
+/* ---------- Créer mon compte / J'ai déjà un compte ---------- */
+function dlSetAuthMode(mode){
+  var reg = mode === "register";
+  $("tabRegister").classList.toggle("active", reg);
+  $("tabRegister").setAttribute("aria-pressed", reg ? "true" : "false");
+  $("tabLogin").classList.toggle("active", !reg);
+  $("tabLogin").setAttribute("aria-pressed", reg ? "false" : "true");
+  $("entryForm").hidden = !reg;
+  $("loginPanel").hidden = reg;
+  $("entry").classList.toggle("login-mode", !reg);
+}
+$("tabRegister").addEventListener("click", function(){ dlSetAuthMode("register"); });
+$("tabLogin").addEventListener("click", function(){ dlSetAuthMode("login"); });
+
+function dlRegister(){
+  var err = $("entryError");
+  err.textContent = "";
+  var btn = $("enterBtn");
+  btn.disabled = true;
+  btn.textContent = "Création du compte sur le serveur…";
+  dlApi("POST", "/api/register", {
+    pseudo: $("fPseudo").value.trim(),
+    email: $("fEmail").value.trim(),
+    password: $("fPassword").value,
+    ville: $("fVille").value.trim(),
+    age: parseInt($("fAge").value, 10),
+    sexe: chosenSex === "F" ? "femme" : "homme",
+    charte: true
+  }).then(function(res){
+    btn.textContent = "Entrer dans DiamantLand";
+    if(res.ok && res.data && res.data.ok && res.data.token){
+      dlSetToken(res.data.token);
+      dlEnterApp(res.data.user);
+      toast("Compte créé sur le serveur : bienvenue dans DiamantLand, " + res.data.user.pseudo + " ! Tu commences avec ton 1er diamant transparent.");
+    } else {
+      /* L'erreur du serveur s'affiche telle quelle (âge, pseudo réservé
+         ou déjà pris, mot de passe trop court…). */
+      err.textContent = (res.data && res.data.erreur)
+        || (res.status === 0 ? dlServerDownMsg() : "Inscription refusée par le serveur.");
+      refreshEnter();
+    }
+  });
+}
+function dlLogin(){
+  var err = $("loginError");
+  err.textContent = "";
+  var id = $("loginId").value.trim(), pw = $("loginPassword").value;
+  if(!id || !pw){
+    err.textContent = "Entre ton identifiant (e-mail ou pseudo) et ton mot de passe.";
+    return;
+  }
+  var btn = $("loginBtn");
+  btn.disabled = true;
+  btn.textContent = "Connexion au serveur…";
+  dlApi("POST", "/api/login", {identifiant:id, password:pw}).then(function(res){
+    btn.disabled = false;
+    btn.textContent = "Entrer dans DiamantLand";
+    if(res.ok && res.data && res.data.ok && res.data.token){
+      dlSetToken(res.data.token);
+      dlEnterApp(res.data.user);
+    } else if(res.data && res.data.banni){
+      /* Compte banni : le message du serveur (avec l'amende) s'affiche,
+         et personne n'entre. */
+      err.textContent = res.data.erreur
+        || ("⛔ Ton compte est banni de DiamantLand. Amende à payer pour revenir : "
+            + (res.data.amende != null ? res.data.amende + " €" : "montant indiqué par l'équipe") + ".");
+    } else {
+      err.textContent = (res.data && res.data.erreur)
+        || (res.status === 0 ? dlServerDownMsg() : "Connexion refusée par le serveur.");
+    }
+  });
+}
+$("loginBtn").addEventListener("click", dlLogin);
+["loginId","loginPassword"].forEach(function(id){
+  $(id).addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); dlLogin(); } });
+});
+
+/* ---------- Actions d'équipe : toujours via le serveur ---------- */
+function dlAdminSetRole(p, siteRole, applyFn){
+  var serverRole = {membre:"membre", moderateur:"moderateur", confiance:"moderateur_confiance"}[siteRole] || "membre";
+  dlApi("POST", "/api/admin/set-role", {pseudo:p.pseudo, role:serverRole}).then(function(res){
+    if(res.ok && res.data && res.data.ok !== false) applyFn();
+    else toast("⛔ Le serveur refuse : " + ((res.data && res.data.erreur) || "pouvoirs admin non confirmés par le serveur."));
+  });
+}
+function dlStaffBan(p, action, applyFn){
+  dlApi("POST", "/api/staff/ban", {pseudo:p.pseudo, action:action,
+    duree: action === "banvie" ? "vie" : (action === "ban24" ? 24 : 3)}).then(function(res){
+    if(res.ok && res.data && res.data.ok !== false) applyFn();
+    else toast("⛔ Le serveur refuse : " + ((res.data && res.data.erreur) || "pouvoirs d'équipe non confirmés par le serveur."));
+  });
+}
+
+/* =====================================================================
+   🔴 TCHAT EN DIRECT (WebSocket) dans les 24 salons du serveur
+   ===================================================================== */
+var dlWs = null;
+var liveRoomId = null;      /* identifiant SERVEUR du salon ouvert */
+var livePresents = null;    /* vraies personnes renvoyées par le serveur */
+var liveMsgIds = {};
+var wsManualClose = false;
+var wsRetryTimer = null;
+var wsRetryDelay = 3000;
+var pendingQueue = [];      /* messages écrits pendant une coupure */
+
+function dlShowConnBanner(){
+  var b = $("liveConnBanner");
+  if(b) b.hidden = false;
+}
+function dlHideConnBanner(){
+  var b = $("liveConnBanner");
+  if(b) b.hidden = true;
+}
+function dlGemHTML(diamantId, role, size){
+  size = size || 18;
+  if(role === "admin") return gemSVG("admin", Math.round(size * 1.35), "Diamant spécial de rdassh, fondateur et admin");
+  if(role === "moderateur") return gemSVG("#2563eb", size, "Diamant bleu de modérateur");
+  if(role === "moderateur_confiance") return gemSVG("#facc15", size, "Saphir jaune de modérateur de confiance");
+  var idx = diamantLevel(diamantId);
+  return gemSVG(LEVELS[idx].color, size, "Diamant " + LEVELS[idx].name.toLowerCase());
+}
+function dlMsgHTML(m){
+  var mine = !!me && m.pseudo === me.pseudo;
+  var heure = "";
+  if(m.at){
+    var d = new Date(m.at);
+    if(!isNaN(d.getTime()))
+      heure = ' <span class="msg-time">' + d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}) + '</span>';
+  }
+  return '<div class="msg' + (mine ? ' mine' : '') + '"><span class="who">'
+    + esc(m.pseudo) + ' ' + dlGemHTML(m.diamant, m.role, 16) + heure + '</span>'
+    + esc(m.text) + '</div>';
+}
+function dlAppendLiveMessage(m){
+  if(!m) return;
+  if(m.id != null){
+    if(liveMsgIds[m.id]) return;
+    liveMsgIds[m.id] = true;
+  }
+  var log = $("chatLog");
+  if(!log) return;
+  log.innerHTML += dlMsgHTML(m);
+  log.scrollTop = log.scrollHeight;
+}
+function dlAppendSys(text, cls){
+  var log = $("chatLog");
+  if(!log) return;
+  log.innerHTML += '<div class="msg ' + (cls || "sys") + '">' + esc(text) + '</div>';
+  log.scrollTop = log.scrollHeight;
+}
+/* La liste des connectés d'un salon en direct : UNIQUEMENT les vraies
+   personnes renvoyées par le serveur (presents). Aucun profil d'exemple. */
+function renderLiveTiles(){
+  if(!currentRoom || !me) return;
+  var title = $("roomMembersTitle");
+  var box = $("talkPeople");
+  if(!box) return;
+  if(!livePresents){
+    if(title) title.textContent = "👥 Connectés dans le salon (connexion…)";
+    return;
+  }
+  if(title) title.textContent = "👥 Connectés dans le salon (" + livePresents.length + ")";
+  if(!livePresents.length){
+    box.innerHTML = '<p style="color:var(--muted);padding:6px 2px">Personne d\'autre pour le moment dans ce salon.</p>';
+    return;
+  }
+  box.innerHTML = livePresents.map(function(u){
+    var mine = !!me && u.pseudo === me.pseudo;
+    var person = {pseudo:u.pseudo, ville:u.ville || "", age:u.age,
+      sexe:(u.sexe === "femme" ? "F" : "H"), role:mapServerRole(u.role),
+      level:diamantLevel(u.diamant), count:1, hue:190, avatar:null};
+    var note = (mine ? "toi · " : "") + esc(u.ville || "")
+      + (u.age ? " · " + u.age + " ans" : "") + " · " + esc(roleLabel(person.role));
+    return '<span class="connected-person">' + avatarHTML(person, 40)
+      + '<span class="cp-main"><span class="cp-name">' + esc(u.pseudo) + (mine ? " (toi)" : "")
+      + ' ' + dlGemHTML(u.diamant, u.role, 18) + '</span>'
+      + '<span class="cp-sub">' + note + '</span></span></span>';
+  }).join("");
+}
+function dlEnterLiveRoom(r){
+  var sid = ROOM_SERVER_IDS[r.id];
+  if(!sid) return;
+  dlLeaveRoom();
+  liveRoomId = sid;
+  livePresents = null;
+  liveMsgIds = {};
+  pendingQueue = [];
+  var log = $("chatLog");
+  if(log) log.innerHTML = '<div class="msg sys">🔄 Connexion au salon en direct…</div>';
+  var tp = $("talkPeople");
+  if(tp) tp.innerHTML = '<p style="color:var(--muted);padding:6px 2px">Connexion en cours…</p>';
+  var title = $("roomMembersTitle");
+  if(title) title.textContent = "👥 Connectés dans le salon (connexion…)";
+  dlApi("GET", "/api/rooms/" + encodeURIComponent(sid) + "/messages").then(function(res){
+    if(liveRoomId !== sid) return; /* on a changé de salon entre-temps */
+    if(!res.ok || !res.data){
+      if(log) log.innerHTML = '<div class="msg sys">⚠️ '
+        + esc((res.data && (res.data.erreur || res.data.raison)) || dlServerDownMsg()) + '</div>';
+      return;
+    }
+    var msgs = res.data.messages || [];
+    if(log){
+      log.innerHTML = msgs.length
+        ? msgs.map(function(m){ return dlMsgHTML(m); }).join("")
+        : '<div class="msg sys">Aucun message pour le moment dans ce salon. Écris le premier message en bas !</div>';
+      log.scrollTop = log.scrollHeight;
+    }
+    msgs.forEach(function(m){ if(m && m.id != null) liveMsgIds[m.id] = true; });
+    livePresents = res.data.presents || [];
+    renderLiveTiles();
+    dlConnectWs(sid);
+  });
+}
+function dlConnectWs(sid){
+  if(liveRoomId !== sid) return;
+  wsManualClose = false;
+  var ws;
+  try{
+    ws = new WebSocket(DL_WS + "?room=" + encodeURIComponent(sid)
+      + "&token=" + encodeURIComponent(dlTokenValue() || ""));
+  }catch(e){
+    dlShowConnBanner();
+    dlScheduleReconnect(sid);
+    return;
+  }
+  dlWs = ws;
+  ws.onopen = function(){
+    wsRetryDelay = 3000;
+    dlHideConnBanner();
+    /* Les messages écrits pendant la coupure partent maintenant. */
+    while(pendingQueue.length && dlWs && dlWs.readyState === 1){
+      var txt = pendingQueue.shift();
+      try{ dlWs.send(JSON.stringify({type:"message", text:txt})); }
+      catch(e){ pendingQueue.unshift(txt); break; }
+    }
+  };
+  ws.onmessage = function(ev){
+    var data;
+    try{ data = JSON.parse(ev.data); }catch(e){ return; }
+    if(!data) return;
+    if(data.type === "message" && data.message) dlAppendLiveMessage(data.message);
+    else if(data.type === "presents"){ livePresents = data.presents || []; renderLiveTiles(); }
+    else if(data.type === "bienvenue"){ dlHideConnBanner(); }
+    else if(data.type === "erreur"){ dlAppendSys("⚠️ " + (data.erreur || "Message refusé par le serveur."), "flood"); }
+  };
+  ws.onclose = function(){
+    if(dlWs === ws) dlWs = null;
+    if(!wsManualClose && liveRoomId === sid){
+      dlShowConnBanner();
+      dlScheduleReconnect(sid);
+    }
+  };
+  ws.onerror = function(){ try{ ws.close(); }catch(e){} };
+}
+function dlScheduleReconnect(sid){
+  clearTimeout(wsRetryTimer);
+  wsRetryTimer = setTimeout(function(){
+    if(liveRoomId === sid && !wsManualClose) dlConnectWs(sid);
+  }, wsRetryDelay);
+  wsRetryDelay = Math.min(Math.round(wsRetryDelay * 1.6), 15000);
+}
+function dlSendChat(txt){
+  txt = String(txt || "").slice(0, 500);
+  if(!txt) return;
+  if(dlWs && dlWs.readyState === 1){
+    try{ dlWs.send(JSON.stringify({type:"message", text:txt})); return; }catch(e){}
+  }
+  /* Pas de connexion : le message n'est PAS affiché comme envoyé,
+     il attend la reconnexion. */
+  pendingQueue.push(txt);
+  dlShowConnBanner();
+  toast("Connexion au salon perdue : ton message partira dès la reconnexion.");
+}
+function dlLeaveRoom(){
+  wsManualClose = true;
+  clearTimeout(wsRetryTimer);
+  if(dlWs){ try{ dlWs.close(); }catch(e){} dlWs = null; }
+  liveRoomId = null;
+  livePresents = null;
+  liveMsgIds = {};
+  pendingQueue = [];
+  dlHideConnBanner();
+}
+
+/* ---------- Démarrage : état du serveur + reconnexion automatique ---------- */
+(function dlInit(){
+  dlPingStatus();
+  var tok = dlTokenValue();
+  if(tok){
+    dlApi("GET", "/api/me").then(function(res){
+      if(res.ok && res.data && res.data.ok && res.data.user){
+        dlEnterApp(res.data.user);
+      } else if(res.status === 401 || res.status === 403){
+        dlSetToken(null); /* jeton périmé ou refusé : on repart de l'écran d'entrée */
+      }
+    });
+  }
+})();
 </script>
 </body>
 </html>
