@@ -503,6 +503,21 @@
   body.salon-open header.top, body.salon-open nav.tabs{display:none}
   body.salon-open main{max-width:1580px; padding:14px clamp(12px,3vw,44px) 76px}
   #view-salon-page{--salon-accent:#22d3ee; font-size:1.06rem}
+  /* Fond de page d'un salon de membre (mise à jour du 2026-12-19) :
+     l'image du salon, choisie par son créateur, s'affiche en PLEIN
+     FOND de la page du salon, avec un voile sombre par-dessus pour
+     que les messages restent lisibles. Sans image : fond habituel. */
+  #view-salon-page.room-bg{position:relative; background-size:cover; background-position:center; background-repeat:no-repeat; background-attachment:scroll; border-radius:18px; overflow:hidden}
+  #view-salon-page.room-bg::before{content:""; position:absolute; inset:0; background:rgba(4,8,22,.70); z-index:0; pointer-events:none}
+  #view-salon-page.room-bg>*{position:relative; z-index:1}
+  /* Panneaux de jeu des salons (Quiz Musical / Clash, 2026-12-19) */
+  .game-panel{border:1px solid #2b3f66; background:linear-gradient(180deg,#13203d,#0e1730); border-radius:14px; padding:12px; margin-bottom:12px}
+  .game-panel h4{margin:0 0 6px; font-size:1rem}
+  .game-panel .gbtn{display:inline-flex; align-items:center; gap:6px; border:1px solid #3a5484; background:#1d2f52; color:#eaf2ff; border-radius:10px; padding:9px 14px; font-size:.92rem; cursor:pointer; margin:2px 4px 2px 0}
+  .game-panel .gbtn:hover{background:#26406e}
+  .game-panel .gbtn:disabled{opacity:.5; cursor:default}
+  .game-panel .gscore{margin-top:8px; font-size:.86rem; color:#aebedd; line-height:1.5}
+  .game-panel .gbig{font-size:1.05rem; font-weight:800; margin:6px 0}
   .salon-topbar{position:sticky; top:0; z-index:45; display:flex; flex-wrap:wrap; gap:10px; align-items:center;
     padding:12px 0; margin-bottom:18px; background:rgba(6,10,28,.94); backdrop-filter:blur(10px);
     border-bottom:1px solid var(--line)}
@@ -1281,6 +1296,12 @@
               <option value="chat">Tchat écrit (pas de micro)</option>
               <option value="clash">Salon clash (micro autorisé)</option>
               <option value="miccam">Salon micro + caméra (👑 Premium)</option>
+              <option value="quizmusical">🎵 Quiz Musical (blind test, sans micro)</option>
+            </select>
+            <select id="newRoomAcces" aria-label="Qui peut entrer dans ton salon">
+              <option value="tous">👥 Tout le monde peut entrer</option>
+              <option value="hommes">♂️ Hommes seulement</option>
+              <option value="femmes">♀️ Femmes seulement</option>
             </select>
             <select id="newRoomImage" aria-label="Image de ton salon (Premium seulement)" hidden>
               <option value="">Aucune image</option>
@@ -1463,26 +1484,42 @@
       </div>
 
       <div id="clashActivity">
-      <h3 class="salon-section" style="margin-top:0">🎤 Le jeu du salon clash — deux micros, 30 secondes chacun</h3>
+      <h3 class="salon-section" style="margin-top:0">⚔️ Le clash — ton morceau, 30 secondes, le micro passe à l'autre</h3>
       <div class="card">
-        <p style="margin-top:0;color:var(--muted);line-height:1.55">Un duel à <b style="color:var(--txt)">deux micros qui se passent le relais</b> : Micro 1 (toi) contre Micro 2 (ton adversaire). <b style="color:var(--txt)">3 manches</b> : chaque joueur a 3 tours de 30 secondes, en alternance, pour parler ou chanter — et pendant son tour, il peut lancer sa musique. Le public applaudit : le plus applaudi gagne le duel et des points diamants.</p>
-        <div class="field" style="max-width:440px;margin:0 auto 14px">
-          <label for="clashOppName">Ton adversaire — micro 2</label>
-          <input type="text" id="clashOppName" placeholder="Pseudo de ton adversaire (micro 2)" maxlength="30" autocomplete="off">
+        <p style="margin-top:0;color:var(--muted);line-height:1.55">Un duel entre <b style="color:var(--txt)">vraies personnes présentes dans le salon</b>, piloté par le serveur : appuie sur <b style="color:var(--txt)">« Demander le clash »</b> (ta demande s'affiche avec ton pseudo), un deuxième joueur demande aussi, et le clash commence. <b style="color:var(--txt)">Chaque joueur a 3 tours de 30 secondes</b> : pendant TON tour, lance <b style="color:var(--txt)">ton propre morceau depuis ton téléphone</b> (bouton ci-dessous) — <b style="color:var(--txt)">aucune musique du karaoké ici</b>. Quand ton temps est fini, le micro passe à l'autre. Une nouvelle personne peut demander le clash pendant le duel : elle entre au tour suivant. Si personne ne demande, les mêmes joueurs continuent. Le public applaudit : <b style="color:var(--txt)">40 points au gagnant, 20 points aux autres joueurs</b>.</p>
+        <div id="clashPanel" class="game-panel">
+          <div class="gbig" id="clashTourLine">Le clash attend ses joueurs…</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="gbtn" id="clashAskBtn" type="button">⚔️ Demander le clash</button>
+            <button class="gbtn" id="clashQuitBtn" type="button" style="display:none">Quitter le clash</button>
+            <button class="gbtn" id="clashClapBtn" type="button">👏 Applaudir</button>
+            <span id="clashTimer" style="font-weight:800"></span>
+          </div>
+          <div style="margin-top:10px">
+            <label for="clashMyMusic" style="display:block;margin-bottom:6px">🎵 Ton morceau, depuis ton téléphone (pendant TON tour seulement) :</label>
+            <input type="file" id="clashMyMusic" accept="audio/*">
+            <div class="gscore">Ton morceau se joue sur ton téléphone ET il est envoyé dans le salon pour que tout le monde l'entende (comme un envoi de musique normal). Le son du micro, lui, reste sur ton appareil pour le moment.</div>
+          </div>
+          <div class="gscore" id="clashPlayers"></div>
+          <div class="gscore" id="clashResult"></div>
         </div>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;margin-bottom:16px">
-          <select id="clashMusicSelect" aria-label="Chanson à jouer pendant le tour" style="padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(16,24,61,.9);max-width:100%"></select>
-          <button class="btn ghost" id="clashMusicBtn" type="button" disabled>🎵 Lancer la musique</button>
+      </div>
+      </div>
+
+      <div id="quizMusicalActivity">
+      <h3 class="salon-section" style="margin-top:0">🎵 Quiz Musical — blind test : titre + interprète</h3>
+      <div class="card">
+        <p style="margin-top:0;color:var(--muted);line-height:1.55">Un <b style="color:var(--txt)">extrait de vraie musique</b> (environ 30 secondes) se joue, <b style="color:var(--txt)">sans titre ni interprète affichés</b>. Écris dans le tchat le <b style="color:var(--txt)">TITRE</b> et l'<b style="color:var(--txt)">INTERPRÈTE</b> : les <b style="color:var(--txt)">trois plus rapides</b> gagnent <b style="color:var(--txt)">5, 3 et 2 points</b>, et <b style="color:var(--txt)">l'extrait ne change qu'après eux</b>. <b style="color:var(--txt)">200 points de quiz musical = un diamant</b> ! Nouvelles questions chaque dimanche à partir de 12h00. Le jeu est piloté par le serveur : tout le monde entend le même extrait au même moment.</p>
+        <div id="quizMusicalPanel" class="game-panel">
+          <div class="gbig" id="quizmStatus">Prêt ? Lance le premier extrait !</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="gbtn" id="quizmPlayBtn" type="button">▶ Lancer l'extrait</button>
+            <button class="gbtn" id="quizmRevealBtn" type="button">Révéler la réponse</button>
+            <span id="quizmTimer" style="font-weight:800"></span>
+          </div>
+          <audio id="quizmAudio" preload="auto" style="width:100%;margin-top:10px" controls></audio>
+          <div class="gscore" id="quizmScores"></div>
         </div>
-        <div class="clash-mics" id="clashMics"></div>
-        <div class="clash-timer" id="clashTimer">0:30</div>
-        <p id="clashStatus" style="text-align:center;color:var(--muted);min-height:1.5em"></p>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <button class="btn" id="clashStartBtn" type="button">Lancer le clash</button>
-          <button class="btn gold" id="clashClapBtn" type="button" disabled>👏 Applaudir (<span id="clashClaps">0</span>)</button>
-          <button class="btn ghost" id="clashNextBtn" type="button" disabled>Micro suivant →</button>
-        </div>
-        <div id="clashResult" style="margin-top:16px"></div>
       </div>
       </div>
 
@@ -2830,7 +2867,18 @@ var R_RESPECT = "<b>Respect</b> : on parle poliment, sans insultes. Le bouton «
 var R_FLOOD = "<b>🌊 Anti-flood</b> : interdit d'inonder le tchat avec plein de messages répétés ou trop rapides (6 messages en 10 secondes, ou 3 fois le même message). Protection automatique : <b>avertissement, puis mute, puis ban automatique par les modérateurs</b>, signalé aux modérateurs et à rdassh ; ban à vie si récidive (modérateurs de confiance / admin). Pour revenir après un ban : <b>ban 3 h = 5 €</b> pour revenir tout de suite, <b>petit délit = 25 €</b>, <b>grand délit = 50 €</b> (PayPal vers Roland).";
 var R_MIC = "<b>Micro autorisé dans ce salon</b> (18 ans et plus) : sur DiamantLand, le micro c'est uniquement dans le Salon Clash, le Salon Karaoké et les salons micro + caméra des Premium.";
 var R_ECRIT = "<b>Pas de micro dans ce salon : on écrit</b> dans le tchat pour parler aux gens. Le micro, c'est uniquement dans le Salon Clash, le Salon Karaoké et les salons micro + caméra des Premium.";
-function micAllowed(r){ return !!r && (r.kind === "clash" || r.kind === "karaoke" || r.kind === "miccam"); }
+function micAllowed(r){
+  if(!r) return false;
+  if(r.kind === "clash" || r.kind === "karaoke" || r.kind === "miccam") return true;
+  /* 🛡 Salon des Réunions de l'Équipe (mise à jour du 2026-12-19) :
+     micro ET caméra ajoutés, réservés à l'équipe — admin rdassh
+     authentifié, modérateurs et modérateurs de confiance. Le salon
+     lui-même est déjà fermé aux membres ordinaires (serveur), et
+     isStaff() ne regarde que le vrai rôle connecté : un membre ne
+     voit donc jamais ces boutons. */
+  if(r.id === "reunions-equipe" && typeof isStaff === "function" && isStaff()) return true;
+  return false;
+}
 /* L'équipe de modération : le VRAI rôle connecté seulement.
    Ni le pseudo tapé, ni le Premium, ni un aperçu du panneau
    ne donnent l'entrée du salon des réunions. */
@@ -2973,6 +3021,9 @@ var ROOMS = [
   {id:"quiz-musique", kind:"quiz", quizCat:"musique", accent:"#ec4899", name:"Salon Quiz Musique", type:"public",
    desc:"100 questions : chansons, chanteurs et instruments. Écris dans le tchat pour parler aux gens, en plus des questions — pas de micro dans ce salon. Nouvelles questions chaque dimanche à 12h00.",
    people:[], rules:quizRules("musique")},
+  {id:"quiz-musical-room", kind:"quizmusical", accent:"#a855f7", name:"Salon Quiz Musical", type:"public",
+   desc:"🎵 Blind test : un extrait de vraie musique (30 secondes) se joue, SANS titre ni interprète affichés. Écris le TITRE et l'INTERPRÈTE dans le tchat : points aux trois plus rapides (5, 3, 2), l'extrait ne change qu'après eux. 200 points = un diamant ! Nouvelles questions chaque dimanche à partir de midi. Pas de micro ici.",
+   people:[], rules:["<b>🎵 Blind test</b> : écoute l'extrait, puis écris le <b>titre</b> ET l'<b>interprète</b> dans le tchat.","<b>Points</b> : 5, 3 et 2 points aux trois plus rapides. <b>200 points de quiz musical = un diamant</b>.","<b>L'extrait ne change</b> qu'après les trois plus rapides (ou quand le temps est fini / la réponse révélée par l'équipe).","<b>Nouvelles questions</b> chaque dimanche à partir de 12h00."]},
   {id:"quiz-culture", kind:"quiz", quizCat:"culture", accent:"#34d399", name:"Salon Quiz Culture", type:"public",
    desc:"100 questions : culture générale, géographie et histoire. Écris dans le tchat pour parler aux gens, en plus des questions — pas de micro dans ce salon. Nouvelles questions chaque dimanche à 12h00.",
    people:[], rules:quizRules("culture générale")},
@@ -3019,16 +3070,17 @@ var ROOMS = [
    rules:R_ADULT.concat([R_RESPECT, R_HUMAIN])},
   {id:"reunions-equipe", kind:"chat", accent:"#f59e0b", name:"Salon des Réunions de l'Équipe",
    type:"prive", locked:"staff", staff:true,
-   desc:"Salon privé spécial, en plus des 10 salons publics et des 10 salons privés : les réunions de rdassh, des modérateurs et des modérateurs de confiance. Personne d'autre ne peut y entrer — ni les membres, ni les Premium, ni quelqu'un qui tape le pseudo rdassh. On y écrit dans le tchat, pas de micro ici.",
+   desc:"Salon privé spécial, en plus des 10 salons publics et des 10 salons privés : les réunions de rdassh, des modérateurs et des modérateurs de confiance. Personne d'autre ne peut y entrer — ni les membres, ni les Premium, ni quelqu'un qui tape le pseudo rdassh. On y écrit dans le tchat, et l'équipe y a le micro et la caméra (boutons sous le tchat).",
    people:[],
    rules:["<b>🛡 Réservé à l'équipe de modération</b> : uniquement l'<b>admin rdassh authentifié</b> (empreinte / visage de son téléphone, ou mot de passe secret + code), les <b>modérateurs</b> (diamant bleu) et les <b>modérateurs de confiance</b> (saphir jaune).",
      "<b>Personne d'autre n'entre</b> : ni les membres ordinaires, ni les Premium, ni quelqu'un qui tape simplement le pseudo <b>rdassh</b> — le pseudo ne donne aucun pouvoir, seul le vrai rôle connecté compte.",
+     "<b>🎤📷 Micro et caméra de l'équipe</b> : dans ce salon, l'équipe a les boutons micro et caméra (les mêmes que dans les salons micro + caméra). Le son et l'image restent sur l'appareil de chacun pour le moment : la voix ne voyage pas encore entre les téléphones.",
      "<b>🤝 Réunions de l'équipe</b> : on se parle des salons, des alertes harcèlement, des bans, des amendes et des mises à jour du site. rdassh décide en dernier.",
      "<b>Confidentialité</b> : ce qui se dit dans les réunions reste dans les réunions. On ne recopie rien dans les salons publics.",
-     R_ECRIT, R_RESPECT, R_HUMAIN]}
+     R_RESPECT, R_HUMAIN]}
 ];
 var currentRoom = null, micOn = false, camOn = false;
-var KIND_LABELS = {chat:"Tchat", quiz:"Quiz", dessin:"Dessin", clash:"Clash", karaoke:"Karaoké", miccam:"Micro + caméra"};
+var KIND_LABELS = {chat:"Tchat", quiz:"Quiz", dessin:"Dessin", clash:"Clash", karaoke:"Karaoké", miccam:"Micro + caméra", quizmusical:"Quiz Musical"};
 function roomTagsHTML(r){
   var tags = r.adult ? '<span class="tag adult">🔞 18+ adultes seulement</span>'
       + ' <span class="tag adult">Salon spécial séparé</span> <span class="tag">👑 Premium uniquement</span>'
@@ -3118,7 +3170,11 @@ function memberRoomImageHTML(r, size){
 function memberRoomCardHTML(r){
   var mine = isMySalon(r);
   var kindLabel = r.kind === "clash" ? "Clash (micro)"
-    : r.kind === "miccam" ? "Micro + caméra" : "Tchat écrit";
+    : r.kind === "miccam" ? "Micro + caméra"
+    : r.kind === "quizmusical" ? "🎵 Quiz Musical" : "Tchat écrit";
+  /* 👥 Choix d'entrée du créateur (2026-12-19), affiché sur la carte. */
+  var accesTag = r.acces === "hommes" ? ' <span class="tag">♂️ Hommes seulement</span>'
+    : r.acces === "femmes" ? ' <span class="tag">♀️ Femmes seulement</span>' : '';
   var presents = (typeof r.presentsCount === "number") ? r.presentsCount : 0;
   var presentsTxt = presents > 0
     ? '👥 <b>' + presents + ' personne' + (presents > 1 ? 's' : '') + '</b> dedans'
@@ -3129,7 +3185,7 @@ function memberRoomCardHTML(r){
     : '<button class="btn" type="button" onclick="enterRoom(\'' + r.id + '\')">Entrer dans le salon →</button>';
   var html = '<article class="card room-card"><div class="room-meta">'
     + (r.type === "public" ? '<span class="tag pub">Salon public</span>' : '<span class="tag priv">Salon privé</span>')
-    + ' <span class="tag">' + kindLabel + '</span>'
+    + ' <span class="tag">' + kindLabel + '</span>' + accesTag
     + ' <span class="tag">Créé par ' + esc(r.ownerPseudo || r.owner || "un membre") + '</span>'
     + (mine ? ' <span class="tag">💎 Ton salon</span>' : '')
     + '</div>'
@@ -3338,7 +3394,10 @@ $("createRoomBtn").addEventListener("click", function(){
   var theme = $("newRoomTheme").value.trim();
   if(name.length < 3){ toast("Donne un nom à ton salon (3 lettres minimum)."); return; }
   var type = $("newRoomType").value === "prive" ? "prive" : "public";
-  var kind = ["chat","clash","miccam"].indexOf($("newRoomKind").value) >= 0 ? $("newRoomKind").value : "chat";
+  var kind = ["chat","clash","miccam","quizmusical"].indexOf($("newRoomKind").value) >= 0 ? $("newRoomKind").value : "chat";
+  /* 👥 Qui peut entrer (mise à jour du 2026-12-19) : tout le monde,
+     hommes seulement, ou femmes seulement — appliqué par le serveur. */
+  var acces = ["hommes","femmes"].indexOf($("newRoomAcces").value) >= 0 ? $("newRoomAcces").value : "tous";
   /* 🎬 Salon micro + caméra : réservé aux Premium. */
   if(kind === "miccam" && !premium){
     toast("Le salon micro + caméra est réservé aux Premium payants.");
@@ -3350,9 +3409,9 @@ $("createRoomBtn").addEventListener("click", function(){
   if(!canCreateRoom()){
     /* 🩶 Voie du diamant gris : salon PUBLIC, sans micro ni caméra. */
     if(hasGreyDiamond()){
-      if(type !== "public" || kind !== "chat"){
-        type = "public"; kind = "chat";
-        $("newRoomType").value = "public"; $("newRoomKind").value = "chat";
+      if(type !== "public" || (kind !== "chat" && kind !== "quizmusical")){
+        type = "public"; if(kind !== "quizmusical") kind = "chat";
+        $("newRoomType").value = "public"; $("newRoomKind").value = kind;
         toast("🩶 Avec le diamant gris, ton salon est public et sans micro ni caméra : je l'ai réglé pour toi. Pour le reste (privé, clash, micro + caméra), il faut le diamant violet, 500 points ou un Premium.");
       }
     } else {
@@ -3370,7 +3429,7 @@ $("createRoomBtn").addEventListener("click", function(){
     toast("Le serveur ne répond pas pour le moment, réessaie dans un moment.");
     return;
   }
-  var payload = {nom:name, theme:theme, type:type, kind:kind};
+  var payload = {nom:name, theme:theme, type:type, kind:kind, acces:acces};
   var wantPhonePhoto = false;
   var isPremiumAccount = (typeof dlUser !== "undefined" && dlUser && dlUser.premium === true);
   var imgSel = $("newRoomImage");
@@ -3409,7 +3468,7 @@ function parkActivity(){
   if(!act) return;
   var qp = $("quizPlayer");
   if(qp && act.contains(qp)){ qp.style.display = "none"; $("quizPark").appendChild(qp); }
-  ["drawActivity","clashActivity","karaokeActivity"].forEach(function(id){
+  ["drawActivity","clashActivity","karaokeActivity","quizMusicalActivity"].forEach(function(id){
     var n = $(id);
     if(n && act.contains(n)) $("activityPark").appendChild(n);
   });
@@ -3421,16 +3480,10 @@ function parkActivity(){
     var dt = $("drawTimer"); if(dt) dt.textContent = "Prêt ?";
   }
   if(typeof resetKaraoke === "function") resetKaraoke();
-  if(typeof clash !== "undefined" && clash){
-    clearInterval(clash.timer); clash = null;
-    if(typeof stopClashMusic === "function") stopClashMusic();
-    $("clashStartBtn").disabled = false;
-    $("clashClapBtn").disabled = true;
-    $("clashNextBtn").disabled = true;
-    $("clashTimer").textContent = "0:30";
-    $("clashStatus").textContent = "";
-    if(me) renderClash(-1);
-  }
+  /* Clash serveur (2026-12-19) : on coupe le morceau du joueur et on
+     remet le panneau à zéro en quittant le salon. */
+  if(typeof clashResetPanel === "function") clashResetPanel();
+  if(typeof quizmResetPanel === "function") quizmResetPanel();
 }
 function exitSalonTo(view){
   parkActivity();
@@ -3583,6 +3636,24 @@ function enterRoom(id, adultConfirmed){
     $("roomTitle").innerHTML = '<span style="display:inline-block;vertical-align:middle;margin-right:12px">'
       + memberRoomImageHTML(r, 52) + '</span>' + esc(r.name);
   }
+  /* 🖼 Fond de page du salon (mise à jour du 2026-12-19) : l'image
+     d'un salon de membre devient le fond PLEIN PAGE de la page du
+     salon, avec un voile sombre pour lire les messages (voir le CSS
+     #view-salon-page.room-bg). Sans image : fond habituel. */
+  var salonPageEl = $("view-salon-page");
+  if(salonPageEl){
+    /* Seule la PHOTO envoyée par le créateur peut faire un fond de
+       page (l'image de la boutique est un petit ornement, pas une
+       photo : elle reste en haut de page, comme avant). */
+    var bgImg = (r.memberRoom && r.imageUrl) ? absServerUrl(r.imageUrl) : "";
+    if(bgImg){
+      salonPageEl.classList.add("room-bg");
+      salonPageEl.style.backgroundImage = 'url("' + bgImg.replace(/"/g, "%22") + '")';
+    } else {
+      salonPageEl.classList.remove("room-bg");
+      salonPageEl.style.backgroundImage = "";
+    }
+  }
   /* 👑 Comme sur le dessin de Roland : en haut de la grande feuille,
      RDASSH avec sa couronne et son diamant spécial. */
   $("salonOwnerLine").innerHTML = '<span aria-hidden="true">👑</span> ' + gemSVG("admin", 30)
@@ -3605,7 +3676,7 @@ function enterRoom(id, adultConfirmed){
     ? '<span aria-hidden="true">🔞</span><span><b>Adultes Premium 18+</b> : photos osées seulement ici, photos de soi avec accord. Pas de micro, on écrit.</span>'
     : canMic
     ? '<span aria-hidden="true">🎙</span><span><b>Micro autorisé dans ce salon</b> '
-      + (r.kind === "karaoke" ? "pour chanter" : r.kind === "miccam" ? "et caméra ouverte (salon micro + caméra Premium)" : "pour le clash, 30 secondes par micro")
+      + (r.kind === "karaoke" ? "pour chanter" : r.kind === "miccam" ? "et caméra ouverte (salon micro + caméra Premium)" : r.id === "reunions-equipe" ? "et caméra ouverte — réunion de l'équipe seulement" : "pour le clash, 30 secondes par micro")
       + ' (adultes 18+). Tu peux aussi écrire en bas.</span>'
     : '<span aria-hidden="true">💬</span><span><b>Pas de micro ici : on écrit en bas.</b> Micro uniquement clash, karaoké et salons micro + caméra Premium.'
       + (isQuiz ? ' Réponds aux questions et écris aux gens.' : '') + '</span>';
@@ -3650,7 +3721,10 @@ function enterRoom(id, adultConfirmed){
     act.appendChild($("drawActivity"));
   } else if(r.kind === "clash"){
     act.appendChild($("clashActivity"));
-    renderClash(-1);
+    clashResetPanel();
+  } else if(r.kind === "quizmusical"){
+    act.appendChild($("quizMusicalActivity"));
+    quizmResetPanel();
   } else if(r.kind === "karaoke"){
     act.appendChild($("karaokeActivity"));
     renderKaraoke();
@@ -6515,154 +6589,15 @@ $("karaokeDoneBtn").addEventListener("click", function(){
   addPoints(20, "karaoké : " + song.t);
 });
 
-/* ================= Salon clash : deux micros, 30 secondes chacun, en relais =================
-   Un duel : Micro 1 (moi) contre Micro 2 (l'adversaire, pseudo écrit
-   dans le champ ; « Adversaire » si le champ est vide). 3 manches :
-   chaque joueur a 3 tours de 30 secondes, en alternance. Pendant son
-   tour, le joueur peut lancer la musique de la chanson choisie
-   (moteur musical du karaoké) ; elle s'arrête toute seule au passage
-   de relais et à la fin du duel. */
-var clash = null;
-var clashMusicOn = false;
-var CLASH_TOTAL_TURNS = 6; /* 2 joueurs × 3 manches */
-function clashOpponentName(){
-  var inp = $("clashOppName");
-  var v = inp ? inp.value.trim() : "";
-  return v || "Adversaire";
-}
-function clashPeople(){
-  return [
-    {pseudo:me.pseudo + " (toi)", role:(me.role||"membre"), level:me.level, count:me.count, hue:me.hue, avatar:me.avatar, isMe:true},
-    {pseudo:clashOpponentName(), role:"membre", level:0, count:1, hue:210, avatar:null, isMe:false}
-  ];
-}
-function clashPlayerIdx(){ return clash.turn % clash.people.length; }
-/* 🎵 Le sélecteur du clash reprend les chansons du karaoké de la semaine. */
-function fillClashMusicSelect(){
-  var sel = $("clashMusicSelect");
-  if(!sel) return;
-  var vis = karaokeVisible();
-  if(sel.options.length === vis.length) return;
-  var cur = sel.value;
-  sel.innerHTML = vis.map(function(sg, i){
-    return '<option value="' + i + '">🎵 ' + esc(sg.t) + '</option>';
-  }).join("");
-  if(cur !== "" && +cur < vis.length) sel.value = cur;
-}
-function updateClashMusicBtn(){
-  var b = $("clashMusicBtn");
-  if(!b) return;
-  b.textContent = clashMusicOn ? "⏹ Arrêter la musique" : "🎵 Lancer la musique";
-  b.disabled = !clash && !clashMusicOn;
-}
-function stopClashMusic(){
-  if(clashMusicOn) stopKaraokeMusic();
-  clashMusicOn = false;
-  updateClashMusicBtn();
-}
-$("clashMusicBtn").addEventListener("click", function(){
-  if(clashMusicOn){ stopClashMusic(); return; }
-  if(!clash){ toast("Lance d'abord le duel : la musique joue pendant le tour d'un joueur, 30 secondes."); return; }
-  var vis = karaokeVisible();
-  var sel = $("clashMusicSelect");
-  var idx = sel ? (parseInt(sel.value, 10) || 0) : 0;
-  var song = vis[idx % vis.length];
-  if(!song) return;
-  /* Même moteur que le karaoké : accompagnement synthétisé, ou le
-     vrai MP3 pour la chanson audio « Pour elle ». */
-  startKaraokeMusic(song);
-  clashMusicOn = true;
-  updateClashMusicBtn();
-});
-function renderClash(activeIdx){
-  var people = clash ? clash.people : clashPeople();
-  fillClashMusicSelect();
-  $("clashMics").innerHTML = people.map(function(p, i){
-    return '<div class="card clash-mic' + (i===activeIdx ? " active" : "") + '">'
-      + '<div class="mic-ring"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="'
-      + (i===activeIdx ? "#fb7185" : "#a9bce0") + '" stroke-width="2" aria-hidden="true">'
-      + '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>'
-      + '<b>' + esc(p.pseudo) + '</b> ' + pseudoGem(p,17)
-      + '<div style="color:var(--muted);font-size:.85rem">Micro ' + (i+1) + ' / ' + people.length
-      + (clash && clash.claps[i] != null ? '<br>👏 ' + clash.claps[i] + ' applaudissements' : '') + '</div></div>';
-  }).join("");
-}
-$("clashStartBtn").addEventListener("click", function(){
-  /* Mêmes gardes que le karaoké : micro seulement dans le Salon Clash
-     et 18 ans et plus. */
-  if(!micAllowed(currentRoom)){ toast("Micro uniquement dans le Salon Clash et le Salon Karaoké."); return; }
-  if(me && !isAdult()){ toast("Micro réservé aux 18 ans et plus, même pour chanter. Écris dans le tchat pour encourager !"); return; }
-  stopClashMusic();
-  var cp = clashPeople();
-  clash = {people:cp, turn:0, claps:cp.map(function(){ return 0; }), myClaps:0, timer:null, left:30};
-  $("clashResult").innerHTML = "";
-  $("clashStartBtn").disabled = true;
-  updateClashMusicBtn();
-  startClashTurn();
-});
-function startClashTurn(){
-  var pi = clashPlayerIdx();
-  var p = clash.people[pi];
-  clash.left = 30; clash.myClaps = 0;
-  $("clashClaps").textContent = "0";
-  renderClash(pi);
-  $("clashStatus").innerHTML = "Micro " + (pi+1) + " : <b style='color:var(--txt)'>" + esc(p.pseudo) + "</b> "
-    + pseudoGem(p,17) + " — à toi de parler ou chanter, 30 secondes !";
-  $("clashClapBtn").disabled = !!p.isMe;
-  $("clashNextBtn").disabled = false;
-  updateClashMusicBtn();
-  clearInterval(clash.timer);
-  updateClashTimer();
-  clash.timer = setInterval(function(){
-    clash.left--;
-    /* La chanson s'est finie toute seule avant les 30 secondes :
-       le bouton musique redevient « Lancer ». */
-    if(clashMusicOn && !kPlay){ clashMusicOn = false; updateClashMusicBtn(); }
-    renderClash(clashPlayerIdx());
-    updateClashTimer();
-    if(clash.left <= 0) nextClashTurn();
-  }, 1000);
-}
-function updateClashTimer(){
-  var t = $("clashTimer");
-  t.textContent = "0:" + (clash.left < 10 ? "0" : "") + clash.left;
-  t.classList.toggle("low", clash.left <= 5);
-}
-$("clashClapBtn").addEventListener("click", function(){
-  if(!clash) return;
-  var pi = clashPlayerIdx();
-  clash.claps[pi]++; clash.myClaps++;
-  $("clashClaps").textContent = clash.myClaps;
-  renderClash(pi);
-});
-$("clashNextBtn").addEventListener("click", nextClashTurn);
-function nextClashTurn(){
-  if(!clash) return;
-  clearInterval(clash.timer);
-  /* 🎵 Le relais coupe la musique du tour qui se termine. */
-  stopClashMusic();
-  clash.turn++;
-  if(clash.turn < CLASH_TOTAL_TURNS){ startClashTurn(); return; }
-  $("clashClapBtn").disabled = true;
-  $("clashNextBtn").disabled = true;
-  $("clashStartBtn").disabled = false;
-  $("clashTimer").textContent = "0:30";
-  $("clashStatus").textContent = "Duel terminé ! Voici le classement des applaudissements.";
-  renderClash(-1);
-  var ranked = clash.people.map(function(p, i){ return {p:p, claps:clash.claps[i]}; })
-    .sort(function(a,b){ return b.claps - a.claps; });
-  $("clashResult").innerHTML = '<ol class="rank-list">' + ranked.map(function(r, i){
-    var medal = ["🥇","🥈","🥉"][i] || (i+1) + ".";
-    return '<li' + (r.p.isMe ? ' style="border-color:var(--yellow)"' : '') + '><span class="pos">' + medal + '</span>'
-      + avatarHTML(r.p) + '<span><b>' + esc(r.p.pseudo) + '</b> ' + pseudoGem(r.p,18) + '</span>'
-      + '<span class="pts">👏 ' + r.claps + '</span></li>';
-  }).join("") + '</ol>';
-  var myRank = ranked.findIndex(function(r){ return r.p.isMe; });
-  if(myRank === 0) addPoints(40, "tu gagnes le duel du clash !");
-  else addPoints(20, "participation au duel du clash");
-  clash = null;
-  updateClashMusicBtn();
-}
+/* ================= Salon clash — piloté par le SERVEUR (mise à jour du 2026-12-19) =================
+   L’ancien duel local (adversaire tapé à la main, musiques du
+   karaoké) est RETIRÉ, comme demandé par Roland : plus aucune
+   musique du karaoké dans le clash, ni « Pour elle ». Le vrai clash
+   — demandes affichées avec le pseudo, tours de 30 secondes qui
+   passent tout seuls, morceau du joueur depuis son téléphone,
+   applaudissements et points — est tenu par le serveur
+   (lib/clash.js côté serveur) ; le panneau et les événements sont
+   dans le bloc « JEUX PILOTÉS PAR LE SERVEUR » (dlClashEvent). */
 
 /* ================= Modération & espace de rdassh ================= */
 var ROLE_VIEWS = [
@@ -6889,7 +6824,7 @@ function promote(id, role, after){
 /* ================= Démarrage ================= */
 function renderAll(){
   renderMe(); renderRooms(); renderMembers(); renderRanking();
-  renderQuizCats(); renderGifts(); renderShop(); renderOrnaments(); renderPremiumPlans(); renderModeration(); renderClash(-1);
+  renderQuizCats(); renderGifts(); renderShop(); renderOrnaments(); renderPremiumPlans(); renderModeration();
   clearInterval(sessionTimer);
   sessionTimer = setInterval(function(){
     var el = $("sessionTime");
@@ -6952,6 +6887,7 @@ var dlServerUp = false;
 var ROOM_SERVER_IDS = {
   "grand":"grand-salon", "villes":"cafe-des-villes", "musique":"musique-souvenirs", "photo":"salon-photo",
   "quiz-cinema":"quiz-cinema", "quiz-musique":"quiz-musique", "quiz-culture":"quiz-culture",
+  "quiz-musical-room":"quiz-musical",
   "quiz-dessin":"quiz-dessin-anime", "dessin-room":"salon-dessin", "clash-room":"salon-clash",
   "karaoke-room":"salon-karaoke",
   "saphir":"cercle-saphir", "premium-ex":"salon-premium", "jardin-secret":"jardin-secret",
@@ -7160,6 +7096,7 @@ function dlLoadMemberRooms(){
       var entry = {
         id: cid, serverId: room.id, memberRoom: true,
         kind: room.kind || "chat",
+        acces: room.acces || "tous",
         owner: mine ? "moi" : (room.ownerPseudo || ""),
         ownerPseudo: room.ownerPseudo || "",
         accent: room.kind === "clash" ? "#fb7185" : room.kind === "miccam" ? "#a78bfa" : "#22d3ee",
@@ -7183,7 +7120,14 @@ function dlLoadMemberRooms(){
           room.type === "prive"
             ? "<b>🚪 Salon privé de membre</b> : réservé aux Premium, c'est le serveur qui garde l'entrée."
             : "<b>🌐 Salon public</b> : tout le monde peut entrer. Les modérateurs, les modérateurs de confiance et l'admin rdassh peuvent toujours entrer partout.",
-          canMic
+          room.acces === "hommes"
+            ? "<b>♂️ Salon réservé aux hommes</b> par son créateur : le serveur refuse l'entrée aux autres. L'équipe peut toujours entrer pour surveiller."
+            : room.acces === "femmes"
+            ? "<b>♀️ Salon réservé aux femmes</b> par son créateur : le serveur refuse l'entrée aux autres. L'équipe peut toujours entrer pour surveiller."
+            : "<b>👥 Entrée libre</b> : le créateur a choisi « tout le monde » pour ce salon.",
+          room.kind === "quizmusical"
+            ? "<b>🎵 Quiz Musical</b> : blind test piloté par le serveur — extrait sans titre affiché, écris le titre ET l'interprète dans le tchat. 5, 3, 2 points aux trois plus rapides, 200 points = un diamant."
+            : canMic
             ? "<b>Micro autorisé dans ce salon</b> (" + (room.kind === "miccam" ? "salon micro + caméra" : "salon clash") + ")."
             : "<b>Tchat d'écriture</b> : on écrit dans le tchat pour parler aux gens. Pas de micro dans ce salon.",
           R_RESPECT, R_MOD_ACCESS, R_DIAMANT, R_HUMAIN]
@@ -7206,6 +7150,14 @@ function dlLoadMemberRooms(){
       var rt = $("roomTitle");
       if(rt) rt.innerHTML = '<span style="display:inline-block;vertical-align:middle;margin-right:12px">'
         + memberRoomImageHTML(currentRoom, 52) + '</span>' + esc(currentRoom.name);
+      /* Le fond de page suit aussi le changement d'image (2026-12-19),
+         pour la photo du créateur (pas pour l'ornement boutique). */
+      var sp = $("view-salon-page");
+      if(sp && currentRoom.imageUrl){
+        var bg2 = absServerUrl(currentRoom.imageUrl);
+        sp.classList.add("room-bg");
+        sp.style.backgroundImage = 'url("' + bg2.replace(/"/g, "%22") + '")';
+      }
     }
   }).catch(function(){ /* serveur endormi : on garde l'affichage actuel */ });
 }
@@ -7976,6 +7928,9 @@ function dlConnectWs(sid){
     else if(data.type === "presents"){ livePresents = data.presents || []; renderLiveTiles(); }
     else if(data.type === "bienvenue"){ dlHideConnBanner(); }
     else if(data.type === "erreur"){ dlAppendSys("⚠️ " + (data.erreur || "Message refusé par le serveur."), "flood"); }
+    /* Jeux pilotés par le serveur (mise à jour du 2026-12-19). */
+    else if(data.type.indexOf("quiz-") === 0) dlQuizEvent(data);
+    else if(data.type.indexOf("clash-") === 0) dlClashEvent(data);
   };
   ws.onclose = function(){
     if(dlWs === ws) dlWs = null;
@@ -8014,7 +7969,229 @@ function dlLeaveRoom(){
   liveMsgIds = {};
   pendingQueue = [];
   dlHideConnBanner();
+  /* Jeux : on coupe les sons en quittant le salon. */
+  if(typeof quizmStopAudio === "function") quizmStopAudio();
+  if(typeof clashStopMusic === "function") clashStopMusic();
 }
+
+/* =====================================================================
+   🎵⚔️ JEUX PILOTÉS PAR LE SERVEUR (mise à jour du 2026-12-19)
+   Quiz Musical (lib/quiz.js côté serveur) et Clash (lib/clash.js) :
+   le serveur tient l'état, les extraits, les tours de 30 s et les
+   points ; le site ne fait qu'afficher et jouer les sons. Aucune
+   réponse, aucun titre de question n'est connu du site.
+   ===================================================================== */
+function dlGameSend(obj){
+  if(dlWs && dlWs.readyState === 1){
+    try{ dlWs.send(JSON.stringify(obj)); return true; }catch(e){}
+  }
+  toast("Connexion au salon perdue : réessaie dans un instant.");
+  return false;
+}
+function dlGameCountdown(elId, finAt, prefix){
+  var el = $(elId);
+  if(!el) return;
+  if(window["dlCnt_" + elId]){ clearInterval(window["dlCnt_" + elId]); window["dlCnt_" + elId] = null; }
+  if(!finAt){ el.textContent = ""; return; }
+  var tick = function(){
+    var reste = Math.max(0, Math.round((finAt - Date.now()) / 1000));
+    el.textContent = prefix + " " + Math.floor(reste / 60) + ":" + String(reste % 60).padStart(2, "0");
+    if(reste <= 0 && window["dlCnt_" + elId]){ clearInterval(window["dlCnt_" + elId]); window["dlCnt_" + elId] = null; }
+  };
+  tick();
+  window["dlCnt_" + elId] = setInterval(tick, 500);
+}
+
+/* ---------- 🎵 Quiz Musical ---------- */
+var quizmState = null;
+function quizmResetPanel(){
+  quizmStopAudio();
+  var st = $("quizmStatus"); if(st) st.textContent = "Prêt ? Lance le premier extrait !";
+  var sc = $("quizmScores"); if(sc) sc.innerHTML = "";
+  dlGameCountdown("quizmTimer", null, "");
+}
+function quizmStopAudio(){
+  var a = $("quizmAudio");
+  if(a){ try{ a.pause(); }catch(e){} a.removeAttribute("src"); }
+}
+function quizmRenderScores(){
+  var sc = $("quizmScores");
+  if(!sc || !quizmState) return;
+  var html = "";
+  if(quizmState.scores && quizmState.scores.length){
+    html += "<b>Scores du salon :</b> " + quizmState.scores.map(function(s){
+      return esc(s.pseudo) + " : " + s.points + " pts";
+    }).join(" · ") + "<br>";
+  }
+  html += "Tes points de Quiz Musical : <b>" + (quizmState.mesPoints || 0) + "</b>"
+    + " — 200 points = un diamant 💎"
+    + " · " + (quizmState.totalQuestions || 0) + " questions au réservoir, nouvelles chaque dimanche à partir de 12h00.";
+  sc.innerHTML = html;
+}
+function dlQuizEvent(d){
+  var st = $("quizmStatus");
+  if(d.type === "quiz-etat"){
+    quizmState = d;
+    if(st && !d.enCours) st.textContent = "Prêt ? Lance un extrait quand vous êtes plusieurs !";
+    if(st && d.enCours) st.textContent = "🎵 Extrait n°" + d.manche + " en cours… écris le TITRE et l'INTERPRÈTE dans le tchat !";
+    dlGameCountdown("quizmTimer", d.enCours ? d.finAt : null, "⏳ Temps pour répondre :");
+    quizmRenderScores();
+  }
+  else if(d.type === "quiz-extrait"){
+    if(st) st.textContent = "🎵 Extrait n°" + d.manche + " : écoute bien, puis écris le TITRE et l'INTERPRÈTE dans le tchat !";
+    var a = $("quizmAudio");
+    if(a){
+      a.src = DL_API + d.url;
+      var pr = a.play();
+      if(pr && pr.catch) pr.catch(function(){
+        if(st) st.textContent = "🎵 Extrait n°" + d.manche + " : appuie sur le bouton ▶ du lecteur pour l'écouter, puis écris le TITRE et l'INTERPRÈTE !";
+      });
+    }
+    dlGameCountdown("quizmTimer", d.finAt, "⏳ Temps pour répondre :");
+  }
+  else if(d.type === "quiz-trouve"){
+    if(st) st.textContent = "🎉 " + d.pseudo + " a trouvé (" + ["premier", "deuxième", "troisième"][d.rang - 1] + ", +" + d.points + " points) !";
+  }
+  else if(d.type === "quiz-points"){
+    if(quizmState) quizmState.mesPoints = d.total;
+    quizmRenderScores();
+    toast("🎵 Bonne réponse ! +" + d.points + " points de Quiz Musical (total : " + d.total + ").");
+  }
+  else if(d.type === "quiz-diamant"){
+    /* 200 points de quiz musical = un diamant : la mécanique de
+       diamants du site s'applique (règle des 3, comme toujours). */
+    gainDiamond();
+    toast("💎 200 points de Quiz Musical : tu gagnes un diamant !");
+  }
+  else if(d.type === "quiz-revelation"){
+    quizmStopAudio();
+    dlGameCountdown("quizmTimer", null, "");
+    if(st) st.textContent = "🎵 C'était « " + d.titre + " » de " + d.artiste + ". Lance l'extrait suivant quand vous voulez !";
+  }
+  else if(d.type === "quiz-erreur"){
+    toast(d.erreur || "Le quiz ne peut pas faire ça pour le moment.");
+  }
+}
+document.addEventListener("click", function(ev){
+  if(ev.target && ev.target.id === "quizmPlayBtn") dlGameSend({type: "quiz-lancer"});
+  if(ev.target && ev.target.id === "quizmRevealBtn") dlGameSend({type: "quiz-reveler"});
+});
+
+/* ---------- ⚔️ Clash (serveur) ---------- */
+var clashState = null;
+var clashMusicObjUrl = null;
+var clashMusicAudio = null;
+function clashResetPanel(){
+  clashStopMusic();
+  clashState = null;
+  var t = $("clashTourLine"); if(t) t.textContent = "Le clash attend ses joueurs…";
+  var p = $("clashPlayers"); if(p) p.innerHTML = "";
+  var r = $("clashResult"); if(r) r.innerHTML = "";
+  dlGameCountdown("clashTimer", null, "");
+}
+function clashStopMusic(){
+  if(clashMusicAudio){ try{ clashMusicAudio.pause(); }catch(e){} clashMusicAudio = null; }
+  if(clashMusicObjUrl){ try{ URL.revokeObjectURL(clashMusicObjUrl); }catch(e){} clashMusicObjUrl = null; }
+}
+function clashRenderPlayers(){
+  var p = $("clashPlayers");
+  if(!p || !clashState) return;
+  var html = "";
+  if(clashState.joueurs && clashState.joueurs.length){
+    html += clashState.joueurs.map(function(j){
+      var tour = clashState.actif && clashState.tourUserId === j.userId ? " 🎤 <b>à lui/elle de jouer !</b>" : "";
+      return "⚔️ <b>" + esc(j.pseudo) + "</b> — 👏 " + (j.claps || 0) + " · tours : " + (j.tours || 0) + "/3" + tour;
+    }).join("<br>");
+  }
+  if(clashState.file && clashState.file.length)
+    html += (html ? "<br>" : "") + "En attente d'entrer : " + clashState.file.map(esc).join(", ");
+  if(!clashState.actif && clashState.enAttente && clashState.enAttente.length)
+    html += (html ? "<br>" : "") + "Demande en cours : " + clashState.enAttente.map(esc).join(", ")
+      + " — un deuxième joueur ? Appuie sur « Demander le clash » !";
+  p.innerHTML = html;
+}
+function dlClashEvent(d){
+  var t = $("clashTourLine");
+  if(d.type === "clash-etat" || d.type === "clash-tour"){
+    clashState = d;
+    var quit = $("clashQuitBtn");
+    var suisJoueur = !!(dlUser && d.joueurs && d.joueurs.some(function(j){ return j.userId === dlUser.id; }));
+    if(quit) quit.style.display = suisJoueur ? "" : "none";
+    if(d.type === "clash-tour" && t){
+      t.innerHTML = "🎤 Au tour de <b>" + esc(d.tourPseudo || "") + "</b> — 30 secondes !"
+        + (dlUser && d.tourUserId === dlUser.id
+          ? " C'est TON tour : lance ton morceau ci-dessous et chante !"
+          : " Écoute, puis applaudis si ça te plaît !");
+      /* Le tour change : la musique du tour précédent s'arrête. */
+      clashStopMusic();
+    }
+    if(t && d.type === "clash-etat" && !d.actif && !(d.joueurs && d.joueurs.length))
+      t.textContent = "Le clash attend ses joueurs…";
+    dlGameCountdown("clashTimer", d.actif ? d.finAt : null, "⏱ Tour :");
+    clashRenderPlayers();
+  }
+  else if(d.type === "clash-demande"){
+    dlAppendSys("⚔️ " + d.pseudo + " demande le clash !", "sys");
+  }
+  else if(d.type === "clash-entre"){
+    dlAppendSys("⚔️ " + d.pseudo + " entre dans le clash !", "sys");
+  }
+  else if(d.type === "clash-claps"){
+    if(clashState && clashState.joueurs){
+      clashState.joueurs.forEach(function(j){ if(j.userId === d.userId) j.claps = d.claps; });
+      clashRenderPlayers();
+    }
+  }
+  else if(d.type === "clash-points"){
+    addPoints(d.points, "clash terminé (" + (d.rang === 1 ? "gagnant" : "participant") + ")");
+  }
+  else if(d.type === "clash-fin"){
+    clashStopMusic();
+    dlGameCountdown("clashTimer", null, "");
+    if(t) t.textContent = "🏆 Clash terminé !";
+    var r = $("clashResult");
+    if(r && d.classement){
+      r.innerHTML = "<b>Résultat :</b> " + d.classement.map(function(j, i){
+        return (i + 1) + ". " + esc(j.pseudo) + " (👏 " + j.claps + ", +" + j.points + " points)";
+      }).join(" · ");
+    }
+  }
+  else if(d.type === "clash-erreur"){
+    toast(d.erreur || "Le clash ne peut pas faire ça pour le moment.");
+  }
+}
+document.addEventListener("click", function(ev){
+  if(!ev.target) return;
+  if(ev.target.id === "clashAskBtn") dlGameSend({type: "clash-demande"});
+  if(ev.target.id === "clashQuitBtn") dlGameSend({type: "clash-quitter"});
+  if(ev.target.id === "clashClapBtn") dlGameSend({type: "clash-clap"});
+});
+document.addEventListener("change", function(ev){
+  if(!ev.target || ev.target.id !== "clashMyMusic") return;
+  var f = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if(!f) return;
+  /* Le morceau du joueur : uniquement pendant SON tour (règle de Roland). */
+  if(!clashState || !clashState.actif || !dlUser || clashState.tourUserId !== dlUser.id){
+    toast("C'est pendant TON tour du clash que tu lances ton morceau — attends ton tour !");
+    return;
+  }
+  if(!/^audio\//.test(f.type || "")){
+    toast("Choisis un fichier de musique (MP3, etc.).");
+    return;
+  }
+  /* 1) Lecture sur son propre téléphone. */
+  clashStopMusic();
+  clashMusicObjUrl = URL.createObjectURL(f);
+  clashMusicAudio = new Audio(clashMusicObjUrl);
+  var pr = clashMusicAudio.play();
+  if(pr && pr.catch) pr.catch(function(){});
+  /* 2) Envoi dans le salon par le chemin d'envoi de musique existant :
+        tout le salon entend le morceau du joueur. */
+  if(typeof dlUploadSalonMedia === "function"){
+    dlUploadSalonMedia(f, "musique");
+  }
+});
 
 /* =====================================================================
    💳 ACHAT PREMIUM : VRAI PAYPAL VIA LE SERVEUR
