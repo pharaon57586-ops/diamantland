@@ -1940,6 +1940,7 @@ function gemSVG(color, size, label){
     + '</svg>';
 }
 /* Diamant affiché à côté du pseudo : rôle spécial d'abord, sinon couleur du niveau + x1/x2 */
+function badgeConfianceHTML(person){ return (person && (person.role==="confiance" || person.serverRole==="moderateur_confiance" || person.badgeConfiance)) ? ' <span class="badge-confiance" title="Modérateur de confiance">' + gemSVG("#2563eb", 20, "Diamant bleu saphir — Modérateur de confiance") + ' <span>Modérateur de confiance</span></span>' : ''; }
 function pseudoGem(person, size){
   size = size || 22;
   var html;
@@ -1952,7 +1953,7 @@ function pseudoGem(person, size){
       + ' <span class="gem-count" title="Diamant ' + lv.name.toLowerCase() + ' numéro ' + (person.count||1) + ' sur 3 : au 3e, la couleur change">x' + (person.count || 1) + '</span>';
   }
   /* ✨ L'ornement acheté flotte juste au-dessus du diamant. */
-  return gemWithOrnament(person, html, size);
+  return gemWithOrnament(person, html, size) + badgeConfianceHTML(person);
 }
 function levelLabel(person){
   var lv = LEVELS[person.level || 0];
@@ -2962,6 +2963,10 @@ var ROOMS = [
      "<b>On écoute et on en parle</b> dans le tchat. <b>Pour chanter au micro, va dans le Salon Karaoké</b> : le micro, c'est uniquement là et dans le Salon Clash.",
      "<b>On respecte les goûts</b> de tout le monde, toutes les années et tous les styles.",
      R_RESPECT, R_ECRIT, R_HUMAIN]},
+  {id:"clips", kind:"chat", accent:"#f43f5e", name:"Salon Clips", type:"public",
+    desc:"Le salon des clips : envoie tes clips vidéo avec le bouton 🎬 Clip — c'est le seul bouton média du salon. Il faut au moins le 3e diamant de la chaîne et 3 clips par jour maximum pour les membres.",
+    people:[],
+    rules:["<b>🎬 Clips seulement</b> : dans ce salon, on envoie ses clips vidéo avec le bouton <b>🎬 Clip</b>. Pas de photos, pas de musique ici (refus côté serveur).","<b>Seuil diamant</b> : au moins le 3e diamant de la chaîne. Roland et l'équipe ne sont pas limités.","<b>Maximum 3 clips par jour</b> pour un membre ordinaire.", R_RESPECT, R_ECRIT, R_HUMAIN]},
   {id:"photo", kind:"chat", accent:"#38bdf8", name:"Salon Photo", type:"public",
    desc:"Le salon des photos : envoie tes photos de vacances et tes belles images, et regarde celles des autres. Ici, on n'envoie que des photos.",
    people:[],
@@ -3074,12 +3079,13 @@ var ROOMS = [
    people:[],
    rules:["<b>🛡 Réservé à l'équipe de modération</b> : uniquement l'<b>admin rdassh authentifié</b> (empreinte / visage de son téléphone, ou mot de passe secret + code), les <b>modérateurs</b> (diamant bleu) et les <b>modérateurs de confiance</b> (saphir jaune).",
      "<b>Personne d'autre n'entre</b> : ni les membres ordinaires, ni les Premium, ni quelqu'un qui tape simplement le pseudo <b>rdassh</b> — le pseudo ne donne aucun pouvoir, seul le vrai rôle connecté compte.",
-     "<b>🎤📷 Micro et caméra de l'équipe</b> : dans ce salon, l'équipe a les boutons micro et caméra (les mêmes que dans les salons micro + caméra). Le son et l'image restent sur l'appareil de chacun pour le moment : la voix ne voyage pas encore entre les téléphones.",
+     "<b>🎤📷 Micro et caméra de l'équipe</b> : dans ce salon, l'équipe a les boutons micro et caméra (les mêmes que dans les salons micro + caméra). Micro et caméra entre l'équipe par WebRTC (jusqu'à 4 caméras, pair à pair, signalisation par le serveur) : la voix et l'image voyagent entre les téléphones de l'équipecore entre les téléphones.",
      "<b>🤝 Réunions de l'équipe</b> : on se parle des salons, des alertes harcèlement, des bans, des amendes et des mises à jour du site. rdassh décide en dernier.",
      "<b>Confidentialité</b> : ce qui se dit dans les réunions reste dans les réunions. On ne recopie rien dans les salons publics.",
      R_RESPECT, R_HUMAIN]}
 ];
 var currentRoom = null, micOn = false, camOn = false;
+function isClipsRoom(r){ return !!r && (r.id==='clips' || r.id==='salon-clips'); }
 var KIND_LABELS = {chat:"Tchat", quiz:"Quiz", dessin:"Dessin", clash:"Clash", karaoke:"Karaoké", miccam:"Micro + caméra", quizmusical:"Quiz Musical"};
 function roomTagsHTML(r){
   var tags = r.adult ? '<span class="tag adult">🔞 18+ adultes seulement</span>'
@@ -4149,6 +4155,7 @@ $("camBtn").addEventListener("click", function(){
   if(!micAllowed(currentRoom)){ toast("Pas de caméra dans ce salon : on écrit. La caméra, c'est dans les salons micro + caméra des Premium."); return; }
   if(!isAdult()){ toast("Caméra réservée aux 18 ans et plus."); return; }
   camOn = !camOn; updateAvButtons(); renderTiles();
+  if(currentRoom && currentRoom.id==="reunions-equipe"){ if(camOn && typeof dlStartReunionCameras==="function") dlStartReunionCameras(); if(!camOn && typeof dlStopReunionCameras==="function") dlStopReunionCameras(); }
   toast(camOn ? "Ta caméra est ouverte." : "Ta caméra est coupée.");
 });
 $("backRooms").addEventListener("click", function(){ exitSalonTo("salons"); });
@@ -4509,6 +4516,7 @@ function isStaffRole(){
 }
 function canSendSalonMedia(kind){
   if(!me) return false;
+  if(currentRoom && currentRoom.id === "clips"){ return kind === "clip"; }
   if(kind === "clip") return true; /* 🎬 Clip YouTube : tout le monde */
   /* 💎 Salon de membre sans mediaOk (créateur pas encore au deuxième
      diamant rouge, dit par le serveur) : photos et musique verrouillées. */
@@ -4623,6 +4631,7 @@ function mediaButtonsHTML(scope){
          de fichier), toujours débloqué. */
     var inMusique = currentRoom && currentRoom.id === "musique";
     var inPhoto = currentRoom && currentRoom.id === "photo";
+    var inClips = currentRoom && currentRoom.id === "clips";
     var defs = [
       {kind:"photo", icon:"📷", label:"Photo", title: inPhoto ? "Envoyer une photo dans le Salon Photo (pour tout membre connecté)" : "Envoyer une photo (dès le diamant blanc)"},
       {kind:"musique", icon:"🎵", label:"Musique", title: inMusique ? "Envoyer ta musique dans ce salon (pour tout membre connecté, aucun diamant requis)" : "Envoyer de la musique (dès le diamant blanc)"},
@@ -4630,6 +4639,7 @@ function mediaButtonsHTML(scope){
     ];
     if(inMusique) defs = defs.filter(function(d){ return d.kind === "musique"; });
     if(inPhoto) defs = defs.filter(function(d){ return d.kind === "photo"; });
+    if(inClips) defs = defs.filter(function(d){ return d.kind === "clip"; });
     var html = defs.map(function(d){
       var ok = canSendSalonMedia(d.kind);
       return '<button class="media-btn' + (ok ? "" : " locked") + '" type="button" aria-label="' + d.title + '" title="' + d.title
@@ -4637,7 +4647,9 @@ function mediaButtonsHTML(scope){
         + '<span class="mb-ico">' + (ok ? "" : "🔒") + d.icon + '</span><span class="mb-txt">' + d.label
         + '</span></button>';
     }).join("");
-    if(!inMusique && !inPhoto){
+    if(inClips){
+      html += '<input id="salonClipFileInput" type="file" accept="video/*" hidden aria-label="Choisir un clip vidéo de ton téléphone" onchange="handleMediaFile(this,\'clip\',\'salon\')">';
+    } else if(!inMusique && !inPhoto){
       html += '<input id="salonPhotoInput" type="file" accept="image/*" hidden aria-label="Choisir une photo à envoyer" onchange="handleMediaFile(this,\'photo\',\'salon\')">'
         + '<input id="salonMusicInput" type="file" accept="audio/*" hidden aria-label="Choisir une musique à envoyer" onchange="handleMediaFile(this,\'musique\',\'salon\')">'
         + '<input id="salonClipFileInput" type="file" accept="video/*" hidden aria-label="Choisir un clip vidéo de ton téléphone" onchange="handleMediaFile(this,\'clip\',\'salon\')">';
@@ -5197,6 +5209,7 @@ function reportSheet(targetId){
   $("sendReport").addEventListener("click", function(){
     var reason = $("reportReason").value;
     var detail = $("reportText").value.trim();
+    if(typeof dlApi==="function") dlApi("POST","/api/reports",{targetPseudo:p?p.pseudo:"", roomId:(typeof currentRoom!=="undefined"&&currentRoom)?currentRoom.id:"", motif:reason, message:detail});
     alerts.unshift({from:me.pseudo, target:p ? p.pseudo : "quelqu'un dans un salon",
       reason:reason, detail:detail, when:new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})});
     modLog.unshift({txt:"<b>Alerte harcèlement</b> de <b>" + esc(me.pseudo) + "</b> contre <b>"
@@ -5387,31 +5400,10 @@ function giftSheet(targetId, giftId){
 }
 function donateSheet(targetId){
   var p = targetId ? memberById(targetId) : null;
-  if(!p){
-    var mods = directoryPeople().filter(function(m){ return m.role !== "membre" && !m.isMe; });
-    if(!mods.length){
-      openSheet('<h2>Don à un modérateur</h2>'
-        + '<p>Il n\'y a aucun modérateur à remercier pour le moment. Quand rdassh aura nommé des modérateurs, '
-        + 'le bouton Don apparaîtra sur leur fiche.</p>'
-        + '<p>Les dons se feront par <b style="color:var(--txt)">PayPal sur le compte de l\'admin rdassh</b> ; '
-        + 'le paiement depuis le site n\'est pas encore branché.</p>'
-        + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord</button></div>');
-      return;
-    }
-    openSheet('<h2>Don à un modérateur</h2><p>Choisis à qui tu veux faire un don. Il apparaîtra sur sa fiche. '
-      + 'Le don se fera par PayPal sur le compte de l\'admin rdassh ; le paiement depuis le site n\'est pas encore branché.</p>'
-      + mods.map(function(m){
-          return '<p><button class="btn ghost" type="button" style="width:100%;justify-content:flex-start" onclick="donateSheet(\'' + m.id + '\')">'
-            + avatarHTML(m) + ' ' + esc(m.pseudo) + ' ' + pseudoGem(m,20) + ' — ' + esc(roleLabel(m.role)) + '</button></p>';
-        }).join(""));
-    return;
-  }
-  openSheet('<h2>Don pour ' + esc(p.pseudo) + ' ' + pseudoGem(p,24) + '</h2>'
-    + '<p>Merci pour ' + esc(p.pseudo) + ' (' + esc(roleLabel(p.role)) + '). Le bouton Don est sur sa fiche, visible par tout le monde ; '
-    + '<b style="color:var(--txt)">les montants reçus, eux, ne sont visibles que par l\'équipe</b> (rdassh et les modérateurs).</p>'
-    + '<p>Le don se fera par <b style="color:var(--txt)">PayPal sur le compte de l\'admin rdassh</b> (adresse non affichée ici). '
-    + '<b style="color:var(--txt)">Le paiement depuis le site n\'est pas encore branché :</b> aucun argent ne part d\'ici pour le moment.</p>'
-    + '<div class="actions"><button class="btn" type="button" onclick="closeSheet()">D\'accord</button></div>');
+  if(!p){ toast("Choisis un modérateur sur sa fiche pour lui faire un don."); return; }
+  if(!(p.role==="moderateur"||p.role==="confiance"||p.serverRole==="moderateur"||p.serverRole==="moderateur_confiance"||p.serverRole==="admin")){ toast("Le bouton Don est réservé aux fiches des modérateurs."); return; }
+  openSheet('<h2>Don pour '+esc(p.pseudo)+' '+pseudoGem(p,24)+'</h2><p>Montant libre (1 à 500 €), payé par PayPal via le serveur. Les montants reçus ne sont visibles que par l\'équipe.</p><div class="field"><label for="donAmount">Montant en €</label><input id="donAmount" type="number" min="1" max="500" step="0.01" value="10"></div><div class="actions"><button class="btn gold" type="button" id="sendDon">Donner avec PayPal</button><button class="btn ghost" type="button" onclick="closeSheet()">Annuler</button></div>');
+  $("sendDon").addEventListener("click", function(){ var amt=Number($("donAmount").value); dlApi("POST","/api/dons/create-order",{targetId:p.id, amount:amt}).then(function(r){ if(r.ok&&r.data.approveUrl){ try{ sessionStorage.setItem("dl_don_order", r.data.orderId); }catch(e){} location.href=r.data.approveUrl; } else toast((r.data&&r.data.erreur)||"Don refusé."); }); });
 }
 $("donateBtn").addEventListener("click", function(){ donateSheet(null); });
 
@@ -6211,144 +6203,22 @@ $("finishDrawBtn").addEventListener("click", function(){
 /* Environ 100 chansons, françaises et américaines, chansons traditionnelles
    et du domaine public, avec leurs paroles. Chaque semaine (le dimanche
    à partir de midi), une nouvelle sélection tourne dans le salon. */
-var KARAOKE_SONGS = [
-  {id:"clair-lune", t:"Au clair de la lune", g:"FR", bpm:84, mel:"C4:1 D4:1 E4:1 D4:1 C4:1 E4:1 D4:2 D4:1 D4:1 D4:1 D4:1 A3:1 B3:1 C4:2", ch:["C","G","C","G"], lines:["Au clair de la lune, mon ami Pierrot,","Prête-moi ta plume, pour écrire un mot.","Ma chandelle est morte, je n'ai plus de feu,","Ouvre-moi ta porte, pour l'amour de Dieu."]},
-  {id:"frere-jacques", t:"Frère Jacques", g:"FR", bpm:104, mel:"C4:1 D4:1 E4:1 C4:1 C4:1 D4:1 E4:1 C4:1 E4:1 F4:1 G4:2 E4:1 F4:1 G4:2", ch:["C","C","C","G"], lines:["Frère Jacques, frère Jacques,","Dormez-vous ? Dormez-vous ?","Sonnez les matines, sonnez les matines,","Ding, ding, dong ! Ding, ding, dong !"]},
-  {id:"pont-avignon", t:"Sur le pont d'Avignon", g:"FR", bpm:108, mel:"C4:1 C4:1 D4:1 E4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 C4:2", ch:["C","G","C","G"], lines:["Sur le pont d'Avignon, on y danse, on y danse,","Sur le pont d'Avignon, on y danse tous en rond.","Les beaux messieurs font comme ça,","Et puis encore comme ça."]},
-  {id:"diamantland", t:"DiamantLand (refrain de rdassh)", g:"FR", bpm:100, mel:"C4:1 E4:1 G4:1 E4:1 A4:1 G4:1 E4:1 D4:1 C4:2", ch:["C","F","C","G"], lines:["Bienvenue à DiamantLand, où les diamants brillent,","On écrit, on chante, et les couleurs défilent.","Trois diamants de la même couleur,","Et ton diamant change de couleur !"]},
-  {id:"alouette", t:"Alouette", g:"FR", bpm:112, mel:"C4:1 E4:1 G4:1 G4:1 A4:1 G4:1 E4:1 G4:1 C4:1 E4:1 G4:1 C5:2", ch:["C","G","C","G"], lines:["Alouette, gentille alouette,","Alouette, je te plumerai.","Je te plumerai la tête, je te plumerai la tête,","Et la tête, et la tête… Alouette !"]},
-  {id:"claire-fontaine", t:"À la claire fontaine", g:"FR", bpm:84, mel:"C4:1 E4:1 G4:1 A4:1 G4:1 E4:1 D4:1 C4:2", ch:["C","F","G","C"], lines:["À la claire fontaine, m'en allant promener,","J'ai trouvé l'eau si belle que je m'y suis baigné.","Il y a longtemps que je t'aime,","Jamais je ne t'oublierai."]},
-  {id:"petit-navire", t:"Il était un petit navire", g:"FR", bpm:100, mel:"C4:1 C4:1 D4:1 E4:1 G4:1 E4:1 D4:1 C4:2", ch:["C","G","C","G"], lines:["Il était un petit navire,","Il était un petit navire,","Qui n'avait ja, ja, jamais navigué,","Qui n'avait ja, ja, jamais navigué. Ohé, ohé !"]},
-  {id:"nous-nirons-plus", t:"Nous n'irons plus au bois", g:"FR", lines:["Nous n'irons plus au bois, les lauriers sont coupés,","La belle que voilà, la lairons-nous danser ?","Entrez dans la danse, voyez comme on danse,","Sautez, dansez, embrassez qui vous voudrez !"]},
-  {id:"pompiers", t:"Au feu, les pompiers", g:"FR", lines:["Au feu, les pompiers, la maison qui brûle !","Au feu, les pompiers, la maison brûlée !","Au feu, les pompiers, la maison qui brûle !","Au feu, les pompiers, la maison brûlée !"]},
-  {id:"planter-choux", t:"Savez-vous planter les choux", g:"FR", bpm:104, mel:"C4:1 D4:1 E4:1 G4:1 E4:1 D4:1 C4:2", ch:["C","G","C","G"], lines:["Savez-vous planter les choux,","À la mode, à la mode ?","Savez-vous planter les choux,","À la mode de chez nous ?"]},
-  {id:"promenons-nous", t:"Promenons-nous dans les bois", g:"FR", lines:["Promenons-nous dans les bois,","Pendant que le loup n'y est pas.","Si le loup y était, il nous mangerait,","Mais comme il n'y est pas, il nous mangera pas !"]},
-  {id:"bergere", t:"Il pleut, il pleut, bergère", g:"FR", lines:["Il pleut, il pleut, bergère,","Rentre tes blancs moutons ;","Allons sous ma chaumière,","Bergère, vite, allons !"]},
-  {id:"cadet-rousselle", t:"Cadet Rousselle", g:"FR", lines:["Cadet Rousselle a trois maisons,","Qui n'ont ni poutres ni chevrons ;","C'est pour loger les hirondelles :","Que direz-vous d'Cadet Rousselle ?"]},
-  {id:"malbrough", t:"Malbrough s'en va-t-en guerre", g:"FR", lines:["Malbrough s'en va-t-en guerre,","Mironton, mironton, mirontaine ;","Malbrough s'en va-t-en guerre,","Ne sait quand reviendra."]},
-  {id:"dagobert", t:"Le bon roi Dagobert", g:"FR", lines:["Le bon roi Dagobert","A mis sa culotte à l'envers ;","Le grand saint Éloi lui dit : ô mon roi !","Votre Majesté est mal culottée."]},
-  {id:"bon-tabac", t:"J'ai du bon tabac", g:"FR", lines:["J'ai du bon tabac dans ma tabatière,","J'ai du bon tabac, tu n'en auras pas.","J'en ai du fin, j'en ai du râpé,","Ce n'est pas pour ton nez mal démouché !"]},
-  {id:"volette", t:"À la volette", g:"FR", lines:["Mon petit oiseau a pris sa volée,","A pris sa, à la volette, a pris sa volée.","Il s'est appuyé sur un oranger,","La branche a cassé, l'oiseau est tombé."]},
-  {id:"joli-tambour", t:"Joli tambour", g:"FR", lines:["Trois jeunes tambours revenaient de guerre,","Trois jeunes tambours revenaient de guerre,","Et ri et ran, ran pa ta plan,","Revenaient de guerre."]},
-  {id:"marseillaise", t:"La Marseillaise", g:"FR", bpm:92, mel:"C4:0.75 F4:1 F4:1 F4:0.75 A4:1.5 G4:0.5 F4:1 E4:1 D4:1 C4:1 E4:1 G4:2", ch:["F","Bb","C","F"], lines:["Allons, enfants de la patrie,","Le jour de gloire est arrivé !","Contre nous de la tyrannie,","L'étendard sanglant est levé !"]},
-  {id:"temps-des-cerises", t:"Le temps des cerises", g:"FR", lines:["Quand nous chanterons le temps des cerises,","Et gai rossignol et merle moqueur","Seront tous en fête !","Les belles auront la folie en tête…"]},
-  {id:"carmagnole", t:"La Carmagnole", g:"FR", lines:["Madame Veto avait promis,","Madame Veto avait promis,","De faire égorger tout Paris,","De faire égorger tout Paris."]},
-  {id:"ca-ira", t:"Ah ! ça ira", g:"FR", lines:["Ah ! ça ira, ça ira, ça ira,","Les aristocrates à la lanterne !","Ah ! ça ira, ça ira, ça ira,","Les aristocrates, on les pendra !"]},
-  {id:"coquelicot", t:"Gentil coquelicot", g:"FR", lines:["J'ai descendu dans mon jardin,","J'ai descendu dans mon jardin,","Pour y cueillir du romarin :","Gentil coquelicot, mesdames, gentil coquelicot nouveau !"]},
-  {id:"meunier", t:"Meunier, tu dors", g:"FR", lines:["Meunier, tu dors, ton moulin va trop vite,","Meunier, tu dors, ton moulin va trop fort !","Ton moulin, ton moulin va trop vite,","Ton moulin, ton moulin va trop fort !"]},
-  {id:"fais-dodo", t:"Fais dodo, Colas", g:"FR", lines:["Fais dodo, Colas, mon p'tit frère,","Fais dodo, t'auras du lolo.","Maman est en haut, qui fait du gâteau,","Papa est en bas, qui fait du chocolat."]},
-  {id:"souris-verte", t:"Une souris verte", g:"FR", lines:["Une souris verte, qui courait dans l'herbe,","Je l'attrape par la queue, je la montre à ces messieurs.","Ces messieurs me disent : trempez-la dans l'huile,","Trempez-la dans l'eau, ça fera un escargot tout chaud !"]},
-  {id:"beau-sapin", t:"Mon beau sapin", g:"FR", bpm:88, mel:"C4:1 F4:1.5 F4:0.5 F4:1 A4:1 G4:1.5 E4:0.5 F4:2", ch:["F","C","F","C"], lines:["Mon beau sapin, roi des forêts,","Que j'aime ta verdure !","Quand, par l'hiver, bois et guérets","Sont dépouillés de leurs attraits…"]},
-  {id:"divin-enfant", t:"Il est né, le divin enfant", g:"FR", bpm:100, mel:"G4:1 G4:1 A4:1 B4:1 C5:1 B4:1 A4:1 G4:1 D4:1 G4:2", ch:["G","D","G","D"], lines:["Il est né, le divin enfant,","Jouez, hautbois, résonnez, musettes !","Il est né, le divin enfant,","Chantons tous son avènement !"]},
-  {id:"vive-le-vent", t:"Vive le vent", g:"FR", bpm:116, mel:"E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:0.5 E4:4", ch:["C","G","C","G"], lines:["Vive le vent, vive le vent, vive le vent d'hiver !","Qui s'en va, sifflant, soufflant, dans les grands sapins verts…","Vive le vent, vive le vent, vive le vent d'hiver !","Boule de neige et jour de l'an, et bonne année grand-mère !"]},
-  {id:"douce-nuit", t:"Douce nuit", g:"FR", bpm:72, mel:"G4:1.5 A4:0.5 G4:1 E4:3 G4:1.5 A4:0.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:0.5 B4:1 C5:3", ch:["G","C","G","D"], lines:["Douce nuit, sainte nuit,","Tout s'endort, plus de bruit.","Veille seul le couple sacré,","Tendre et doux, l'enfant sommeille…"]},
-  {id:"minuit-chretiens", t:"Minuit, chrétiens", g:"FR", lines:["Minuit, chrétiens, c'est l'heure solennelle","Où l'homme-Dieu descendit jusqu'à nous,","Pour effacer la tache originelle","Et de son Père arrêter le courroux."]},
-  {id:"anges-campagnes", t:"Les anges dans nos campagnes", g:"FR", lines:["Les anges dans nos campagnes","Ont entonné l'hymne des cieux,","Et l'écho de nos montagnes","Redit ce chant mélodieux : Gloria in excelsis Deo !"]},
-  {id:"mere-michel", t:"La mère Michel", g:"FR", lines:["C'est la mère Michel qui a perdu son chat,","Qui crie par la fenêtre à qui le lui rendra.","C'est le père Lustucru qui lui a répondu :","Ton chat, ton chat, mère Michel, il est ici !"]},
-  {id:"furet", t:"Il court, il court, le furet", g:"FR", lines:["Il court, il court, le furet,","Le furet du bois, mesdames ;","Il court, il court, le furet,","Le furet du bois joli."]},
-  {id:"pirouette", t:"Pirouette, cacahuète", g:"FR", lines:["Pirouette, cacahuète,","Pirouette, cacahuète !","Il était un petit homme,","Pirouette, cacahuète, il était un petit homme…"]},
-  {id:"foret-lointaine", t:"Dans la forêt lointaine", g:"FR", lines:["Dans la forêt lointaine, on entend le coucou.","Du haut de son grand chêne, il répond au hibou :","Coucou, coucou, on entend le coucou ;","Coucou, coucou, on entend le coucou."]},
-  {id:"petits-bateaux", t:"Maman, les petits bateaux", g:"FR", lines:["Maman, les petits bateaux","Qui vont sur l'eau, ont-ils des jambes ?","Mais non, mon gros bêta,","S'ils en avaient, ils marcheraient !"]},
-  {id:"bateau-sur-leau", t:"Bateau sur l'eau", g:"FR", lines:["Bateau sur l'eau, la rivière, la rivière,","Bateau sur l'eau, la rivière au bord de l'eau.","Le bateau a chaviré, tous les enfants sont tombés","Dans la rivière, la rivière au bord de l'eau."]},
-  {id:"ah-vous-dirai-je", t:"Ah ! vous dirai-je, maman", g:"FR", bpm:96, mel:"C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2", ch:["C","F","C","G"], lines:["Ah ! vous dirai-je, maman,","Ce qui cause mon tourment ?","Papa veut que je raisonne","Comme une grande personne."]},
-  {id:"jean-petit", t:"Jean Petit qui danse", g:"FR", lines:["Jean Petit qui danse, Jean Petit qui danse,","De son doigt il danse, de son doigt il danse,","De son doigt, doigt, doigt,","Ainsi danse Jean Petit !"]},
-  {id:"vent-frais", t:"Vent frais, vent du matin", g:"FR", lines:["Vent frais, vent du matin,","Vent qui souffle au sommet des grands pins,","Joie du vent qui souffle,","Allons dans le grand vent !"]},
-  {id:"saint-nicolas", t:"La légende de Saint Nicolas", g:"FR", lines:["Ils étaient trois petits enfants","Qui s'en allaient glaner aux champs.","Ils sont entrés chez le boucher :","Boucher, voudrais-tu nous loger ?"]},
-  {id:"marjolaine", t:"Compagnons de la Marjolaine", g:"FR", lines:["Compagnons de la Marjolaine,","Compagnons de la Marjolaine,","Y a-t-il un compagnon pour moi ?","Y a-t-il un compagnon pour moi ?"]},
-  {id:"lorraine", t:"En passant par la Lorraine", g:"FR", lines:["En passant par la Lorraine,","Avec mes sabots,","En passant par la Lorraine,","Avec mes sabots, don daine, oh ! avec mes sabots !"]},
-  {id:"battre-tambour", t:"Le roi a fait battre tambour", g:"FR", lines:["Le roi a fait battre tambour,","Le roi a fait battre tambour,","Pour voir toutes ses dames,","Et la première qu'il a vue…"]},
-  {id:"apprenti", t:"Quand j'étais chez mon père", g:"FR", lines:["Quand j'étais chez mon père,","Apprenti pastouriau,","Il m'a mis dans la lande,","Pour garder les troupeaux."]},
-  {id:"brave-marin", t:"Brave marin revient de guerre", g:"FR", lines:["Brave marin revient de guerre,","Tout doux !","Brave marin revient de guerre,","Tout doux !"]},
-  {id:"trois-poules", t:"Quand trois poules vont aux champs", g:"FR", lines:["Quand trois poules vont aux champs,","La première va devant,","La deuxième suit la première,","La troisième vient la dernière."]},
-  {id:"mon-ane", t:"Mon âne", g:"FR", lines:["Mon âne, mon âne a bien mal à la tête,","Madame lui fait faire un bonnet pour sa fête,","Un bonnet pour sa fête, et des souliers lilas, la, la,","Et des souliers lilas !"]},
-  {id:"petit-moulin", t:"Tourne, tourne, petit moulin", g:"FR", lines:["Tourne, tourne, petit moulin !","Frappent, frappent, petites mains !","Vole, vole, petit oiseau !","Nage, nage, poisson dans l'eau !"]},
-  {id:"chevaliers", t:"Chevaliers de la Table ronde", g:"FR", lines:["Chevaliers de la Table ronde,","Goûtons voir si le vin est bon !","Chevaliers de la Table ronde,","Goûtons voir si le vin est bon !"]},
-  {id:"peche-moules", t:"À la pêche aux moules", g:"FR", lines:["À la pêche aux moules, moules, moules,","Je ne veux plus aller, maman ;","Les gens de la ville, ville, ville,","M'ont pris mon panier, maman !"]},
-  {id:"route-louviers", t:"Sur la route de Louviers", g:"FR", lines:["Sur la route de Louviers,","Il y avait un cantonnier,","Et qui cassait des tas de cailloux,","Et qui cassait des tas de cailloux."]},
-  {id:"derriere-chez-moi", t:"Derrière chez moi", g:"FR", lines:["Derrière chez moi, y a-t-un étang,","Trois beaux canards s'en vont baignant :","Trois beaux canards s'en vont baignant,","Le fils du roi s'en va chassant."]},
-  {id:"rossignolet", t:"Rossignolet du bois", g:"FR", lines:["Rossignolet du bois,","Rossignolet sauvage,","Apprends-moi ton langage,","Apprends-moi à parler."]},
-  {id:"amazing-grace", t:"Amazing Grace", g:"US", bpm:76, mel:"C4:0.5 F4:1.5 A4:0.5 F4:1 A4:1 G4:1 F4:1.5 D4:0.5 C4:1 A3:1.5 G3:0.5 C4:2", ch:["C","F","C","G"], lines:["Amazing grace, how sweet the sound","That saved a wretch like me!","I once was lost, but now am found,","Was blind, but now I see."]},
-  {id:"oh-susanna", t:"Oh! Susanna", g:"US", bpm:112, mel:"C4:0.5 D4:0.5 E4:1 G4:1 G4:1 A4:1 G4:1 E4:1 C4:1 D4:1 E4:1 E4:1 D4:1 C4:1 D4:2", ch:["C","G","C","G"], lines:["I came from Alabama with my banjo on my knee,","I'm going to Louisiana, my true love for to see.","Oh! Susanna, oh don't you cry for me,","For I come from Alabama with my banjo on my knee."]},
-  {id:"yankee-doodle", t:"Yankee Doodle", g:"US", bpm:116, mel:"C4:1 C4:1 D4:1 E4:1 C4:1 E4:1 D4:2 G3:1 C4:1 C4:1 D4:1 E4:1 C4:2 B3:2", ch:["C","G","C","G"], lines:["Yankee Doodle went to town","A-riding on a pony,","Stuck a feather in his cap","And called it macaroni."]},
-  {id:"home-range", t:"Home on the Range", g:"US", lines:["Oh, give me a home where the buffalo roam,","Where the deer and the antelope play;","Where seldom is heard a discouraging word,","And the skies are not cloudy all day."]},
-  {id:"my-bonnie", t:"My Bonnie Lies over the Ocean", g:"US", lines:["My Bonnie lies over the ocean,","My Bonnie lies over the sea,","My Bonnie lies over the ocean,","Oh, bring back my Bonnie to me!"]},
-  {id:"auld-lang", t:"Auld Lang Syne", g:"US", bpm:92, mel:"C4:1 F4:1.5 F4:0.5 F4:1 A4:1 G4:1.5 F4:0.5 G4:1 A4:1 F4:1 F4:1 A4:1 C5:2", ch:["F","C","F","Bb"], lines:["Should auld acquaintance be forgot,","And never brought to mind?","Should auld acquaintance be forgot,","And auld lang syne!"]},
-  {id:"danny-boy", t:"Danny Boy", g:"US", lines:["Oh Danny boy, the pipes, the pipes are calling","From glen to glen, and down the mountain side;","The summer's gone, and all the roses falling,","It's you, it's you must go and I must bide."]},
-  {id:"saints", t:"When the Saints Go Marching In", g:"US", bpm:112, mel:"C4:1 E4:1 F4:1 G4:2 C4:1 E4:1 F4:1 G4:2 C4:1 E4:1 F4:1 G4:1 C5:1 B4:1 A4:1 G4:2", ch:["C","F","G","C"], lines:["Oh, when the saints go marching in,","Oh, when the saints go marching in,","Lord, I want to be in that number,","When the saints go marching in."]},
-  {id:"scarborough", t:"Scarborough Fair", g:"US", bpm:84, mel:"D4:2 A4:2 A4:1.5 E4:0.5 F4:1 E4:1 D4:2 A4:1.5 G4:0.5 F4:1 E4:1 D4:2", ch:["Dm","C","Dm","Dm"], lines:["Are you going to Scarborough Fair?","Parsley, sage, rosemary and thyme;","Remember me to one who lives there,","For once she was a true love of mine."]},
-  {id:"greensleeves", t:"Greensleeves", g:"US", bpm:92, mel:"A4:2 C5:1.5 D5:0.5 E5:0.75 F5:0.25 E5:1 D5:1 B4:1.5 G4:0.5 A4:0.75 B4:0.25 C5:1 A4:2", ch:["Am","G","Am","E"], lines:["Alas, my love, you do me wrong","To cast me off discourteously;","For I have loved you so long,","Delighting in your company."]},
-  {id:"clementine", t:"Oh My Darling, Clementine", g:"US", bpm:96, mel:"C4:1 C4:1 E4:1 G4:1 G4:1 E4:1 D4:1 D4:1 C4:2", ch:["C","G","C","G"], lines:["In a cavern, in a canyon,","Excavating for a mine,","Dwelt a miner, forty-niner,","And his daughter Clementine."]},
-  {id:"railroad", t:"I've Been Working on the Railroad", g:"US", lines:["I've been working on the railroad","All the livelong day;","I've been working on the railroad","Just to pass the time away."]},
-  {id:"coming-round", t:"She'll Be Coming 'Round the Mountain", g:"US", lines:["She'll be coming 'round the mountain when she comes,","She'll be coming 'round the mountain when she comes;","She'll be coming 'round the mountain, she'll be coming 'round the mountain,","She'll be coming 'round the mountain when she comes."]},
-  {id:"old-smoky", t:"On Top of Old Smoky", g:"US", lines:["On top of Old Smoky, all covered with snow,","I lost my true lover, for courting too slow.","For courting's a pleasure, and parting is grief,","And a false-hearted lover is worse than a thief."]},
-  {id:"red-river", t:"Red River Valley", g:"US", lines:["From this valley they say you are going;","We will miss your bright eyes and sweet smile,","For they say you are taking the sunshine","That has brightened our pathways awhile."]},
-  {id:"down-valley", t:"Down in the Valley", g:"US", lines:["Down in the valley, valley so low,","Hang your head over, hear the wind blow;","Hear the wind blow, dear, hear the wind blow;","Hang your head over, hear the wind blow."]},
-  {id:"swing-low", t:"Swing Low, Sweet Chariot", g:"US", lines:["Swing low, sweet chariot,","Coming for to carry me home;","Swing low, sweet chariot,","Coming for to carry me home."]},
-  {id:"whole-world", t:"He's Got the Whole World in His Hands", g:"US", lines:["He's got the whole world in His hands,","He's got the whole world in His hands,","He's got the whole world in His hands,","He's got the whole world in His hands."]},
-  {id:"kumbaya", t:"Kumbaya", g:"US", lines:["Kumbaya, my Lord, kumbaya;","Kumbaya, my Lord, kumbaya;","Kumbaya, my Lord, kumbaya;","Oh Lord, kumbaya."]},
-  {id:"michael-row", t:"Michael, Row the Boat Ashore", g:"US", lines:["Michael, row the boat ashore, hallelujah!","Michael, row the boat ashore, hallelujah!","Sister, help to trim the sail, hallelujah!","Sister, help to trim the sail, hallelujah!"]},
-  {id:"this-old-man", t:"This Old Man", g:"US", lines:["This old man, he played one,","He played knick-knack on my thumb;","With a knick-knack paddywhack, give the dog a bone,","This old man came rolling home."]},
-  {id:"row-boat", t:"Row, Row, Row Your Boat", g:"US", bpm:96, mel:"C4:3 C4:1.5 D4:0.5 E4:3 E4:1.5 D4:0.5 E4:1 F4:1 G4:4", ch:["C","F","G","C"], lines:["Row, row, row your boat,","Gently down the stream;","Merrily, merrily, merrily, merrily,","Life is but a dream."]},
-  {id:"twinkle", t:"Twinkle, Twinkle, Little Star", g:"US", bpm:96, mel:"C4:1 C4:1 G4:1 G4:1 A4:1 A4:1 G4:2 F4:1 F4:1 E4:1 E4:1 D4:1 D4:1 C4:2", ch:["C","F","C","G"], lines:["Twinkle, twinkle, little star,","How I wonder what you are!","Up above the world so high,","Like a diamond in the sky."]},
-  {id:"baa-baa", t:"Baa, Baa, Black Sheep", g:"US", lines:["Baa, baa, black sheep, have you any wool?","Yes sir, yes sir, three bags full;","One for the master, and one for the dame,","And one for the little boy who lives down the lane."]},
-  {id:"mary-lamb", t:"Mary Had a Little Lamb", g:"US", bpm:104, mel:"E4:1 D4:1 C4:1 D4:1 E4:1 E4:1 E4:2 D4:1 D4:1 D4:2 E4:1 G4:1 G4:2", ch:["C","G","C","G"], lines:["Mary had a little lamb,","Its fleece was white as snow;","And everywhere that Mary went,","The lamb was sure to go."]},
-  {id:"old-macdonald", t:"Old MacDonald Had a Farm", g:"US", bpm:112, mel:"C4:1 C4:1 C4:1 G3:1 A3:1 A3:1 G3:2 E4:1 E4:1 D4:1 D4:1 C4:2", ch:["C","G","C","G"], lines:["Old MacDonald had a farm, E-I-E-I-O!","And on that farm he had a cow, E-I-E-I-O!","With a moo-moo here and a moo-moo there,","Here a moo, there a moo, everywhere a moo-moo!"]},
-  {id:"farmer-dell", t:"The Farmer in the Dell", g:"US", lines:["The farmer in the dell, the farmer in the dell,","Hi-ho, the derry-o, the farmer in the dell.","The farmer takes a wife, the farmer takes a wife,","Hi-ho, the derry-o, the farmer takes a wife."]},
-  {id:"bingo", t:"Bingo", g:"US", lines:["There was a farmer had a dog, and Bingo was his name-o:","B-I-N-G-O, B-I-N-G-O, B-I-N-G-O,","And Bingo was his name-o,","And Bingo was his name-o."]},
-  {id:"happy", t:"If You're Happy and You Know It", g:"US", lines:["If you're happy and you know it, clap your hands!","If you're happy and you know it, clap your hands!","If you're happy and you know it, and you really want to show it,","If you're happy and you know it, clap your hands!"]},
-  {id:"head-shoulders", t:"Head, Shoulders, Knees and Toes", g:"US", lines:["Head, shoulders, knees and toes, knees and toes;","Head, shoulders, knees and toes, knees and toes;","And eyes and ears and mouth and nose;","Head, shoulders, knees and toes, knees and toes."]},
-  {id:"jingle-bells", t:"Jingle Bells", g:"US", bpm:116, mel:"E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:0.5 E4:4", ch:["C","G","C","G"], lines:["Jingle bells, jingle bells, jingle all the way!","Oh, what fun it is to ride in a one-horse open sleigh!","Jingle bells, jingle bells, jingle all the way!","Oh, what fun it is to ride in a one-horse open sleigh!"]},
-  {id:"deck-halls", t:"Deck the Halls", g:"US", lines:["Deck the halls with boughs of holly, fa la la la la, la la la la;","'Tis the season to be jolly, fa la la la la, la la la la;","Don we now our gay apparel, fa la la, la la la, la la la;","Troll the ancient Yuletide carol, fa la la la la, la la la la."]},
-  {id:"we-wish", t:"We Wish You a Merry Christmas", g:"US", lines:["We wish you a Merry Christmas, we wish you a Merry Christmas,","We wish you a Merry Christmas and a Happy New Year!","Good tidings we bring to you and your kin;","We wish you a Merry Christmas and a Happy New Year!"]},
-  {id:"joy-world", t:"Joy to the World", g:"US", lines:["Joy to the world, the Lord is come!","Let earth receive her King;","Let every heart prepare Him room,","And heaven and nature sing."]},
-  {id:"hark-herald", t:"Hark! The Herald Angels Sing", g:"US", lines:["Hark! the herald angels sing:","Glory to the newborn King!","Peace on earth, and mercy mild,","God and sinners reconciled!"]},
-  {id:"ball-game", t:"Take Me Out to the Ball Game", g:"US", lines:["Take me out to the ball game,","Take me out with the crowd;","Buy me some peanuts and Cracker Jack,","I don't care if I never get back."]},
-  {id:"daisy-bell", t:"Daisy Bell (Bicycle Built for Two)", g:"US", lines:["Daisy, Daisy, give me your answer, do!","I'm half crazy, all for the love of you!","It won't be a stylish marriage, I can't afford a carriage,","But you'll look sweet upon the seat of a bicycle built for two."]},
-  {id:"star-spangled", t:"The Star-Spangled Banner", g:"US", lines:["O say, can you see, by the dawn's early light,","What so proudly we hailed at the twilight's last gleaming?","Whose broad stripes and bright stars, through the perilous fight,","O'er the ramparts we watched were so gallantly streaming?"]},
-  {id:"america-beautiful", t:"America the Beautiful", g:"US", lines:["O beautiful for spacious skies,","For amber waves of grain,","For purple mountain majesties","Above the fruited plain!"]},
-  {id:"battle-hymn", t:"Battle Hymn of the Republic", g:"US", lines:["Mine eyes have seen the glory of the coming of the Lord;","He is trampling out the vintage where the grapes of wrath are stored;","He hath loosed the fateful lightning of His terrible swift sword;","His truth is marching on."]},
-  {id:"camptown", t:"Camptown Races", g:"US", lines:["The Camptown ladies sing this song: doo-dah, doo-dah!","The Camptown racetrack's five miles long: oh, doo-dah day!","I come down there with my hat caved in: doo-dah, doo-dah!","I go back home with a pocket full of tin: oh, doo-dah day!"]},
-  {id:"swanee", t:"Old Folks at Home (Swanee River)", g:"US", lines:["Way down upon the Swanee River, far, far away,","There's where my heart is turning ever, there's where the old folks stay.","All up and down the whole creation, sadly I roam,","Still longing for my old plantation, and for the old folks at home."]},
-  {id:"beautiful-dreamer", t:"Beautiful Dreamer", g:"US", lines:["Beautiful dreamer, wake unto me,","Starlight and dewdrops are waiting for thee;","Sounds of the rude world, heard in the day,","Lulled by the moonlight, have all passed away."]},
-  {id:"buffalo-gals", t:"Buffalo Gals", g:"US", lines:["Buffalo gals, won't you come out tonight,","Come out tonight, come out tonight?","Buffalo gals, won't you come out tonight,","And dance by the light of the moon?"]},
-  {id:"skip-lou", t:"Skip to My Lou", g:"US", lines:["Skip, skip, skip to my Lou,","Skip, skip, skip to my Lou,","Skip, skip, skip to my Lou,","Skip to my Lou, my darling."]},
-  {id:"frog-courtin", t:"Frog Went A-Courtin'", g:"US", lines:["Frog went a-courtin' and he did ride, uh-huh;","Frog went a-courtin' and he did ride, uh-huh;","Frog went a-courtin' and he did ride,","With a sword and a pistol by his side, uh-huh."]},
-  {id:"polly-wolly", t:"Polly Wolly Doodle", g:"US", lines:["Oh, I went down South for to see my Sal,","Sing Polly Wolly Doodle all the day;","My Sal, she is a spunky gal,","Sing Polly Wolly Doodle all the day."]},
-  {id:"turkey-straw", t:"Turkey in the Straw", g:"US", lines:["As I was a-goin' on down the road","With a tired team and a heavy load,","I cracked my whip and the leader sprung,","And I says day-day to the wagon tongue."]},
-  {id:"my-country", t:"My Country, 'Tis of Thee", g:"US", lines:["My country, 'tis of thee, sweet land of liberty,","Of thee I sing;","Land where my fathers died, land of the pilgrims' pride,","From every mountainside, let freedom ring!"]},
-  {id:"summer-time", t:"In the Good Old Summer Time", g:"US", lines:["In the good old summer time, in the good old summer time,","Strolling through the shady lanes with your baby mine;","You hold her hand and she holds yours, and that's a very good sign,","That she's your tootsey-wootsey in the good old summer time."]},
-  {id:"give-regards", t:"Give My Regards to Broadway", g:"US", lines:["Give my regards to Broadway, remember me to Herald Square,","Tell all the gang at Forty-second Street that I will soon be there;","Whisper of how I'm yearning to mingle with the old time throng;","Give my regards to old Broadway, and say that I'll be there ere long."]},
-  {id:"plaisir-amour", t:"Plaisir d'amour", g:"FR", bpm:76, ch:["C","G","C","G"], lines:["Plaisir d'amour ne dure qu'un moment,","Chagrin d'amour dure toute la vie.","J'ai tout quitté pour l'ingrate Sylvie,","Elle me quitte et prend un autre amant."]},
-  {id:"bon-vent", t:"V'là l'bon vent", g:"FR", bpm:100, ch:["C","G","C","G"], lines:["V'là l'bon vent, v'là l'joli vent,","V'là l'bon vent, m'amie m'appelle ;","V'là l'bon vent, v'là l'joli vent,","V'là l'bon vent, m'amie m'attend."]},
-  {id:"canadien-errant", t:"Un Canadien errant", g:"FR", bpm:84, ch:["C","F","C","G"], lines:["Un Canadien errant, banni de ses foyers,","Parcourait en pleurant des pays étrangers.","Un jour, triste et pensif, assis au bord des flots,","Au courant fugitif, il adressa ces mots."]},
-  {id:"partant-syrie", t:"Partant pour la Syrie", g:"FR", bpm:92, ch:["C","G","C","G"], lines:["Partant pour la Syrie, le jeune et beau Dunois","Venait prier Marie de bénir ses exploits :","Faites, reine immortelle, lui dit-il en partant,","Que j'aime la plus belle et sois le plus vaillant."]}
-];
+var KARAOKE_SONGS = []; // Catalogue vide au départ (2026-12-22) : les membres ajoutent LEUR musique via GET /api/karaoke
+var dlKaraokeSongs = [];
 var karaokeState = {song:0, singing:false, line:-1, timer:null, rewarded:{}};
 /* 🔄 Renouvellement du dimanche midi : chaque semaine, une nouvelle
    sélection de chansons tourne dans le salon (même rythme que les
    nouvelles questions des quiz, dimanche 12h00, heure de Paris). */
-var KARAOKE_PER_WEEK = 24;
+var KARAOKE_PER_WEEK = 24; // conservé pour compat, plus de rotation de catalogue synthétisé
 /* ⭐ « Pour elle », la chanson de Roland (rd assh) : épinglée, toujours
    en premier dans la liste, hors rotation hebdomadaire. Sa musique est
    le vrai fichier MP3 servi par le serveur DiamantLand, pas
    l'accompagnement synthétisé. */
-var KARAOKE_PINNED_SONG = {id:"pour-elle", t:"Pour elle", artiste:"rd assh", g:"FR", audio:true};
-function karaokeVisible(){
-  var sch = quizSchedule(new Date());
-  var total = KARAOKE_SONGS.length;
-  var off = ((sch.weekIndex * KARAOKE_PER_WEEK) % total + total) % total;
-  var out = [KARAOKE_PINNED_SONG];
-  for(var i = 0; i < Math.min(KARAOKE_PER_WEEK, total); i++) out.push(KARAOKE_SONGS[(off + i) % total]);
-  return out;
-}
-function karaokeSong(){
-  var v = karaokeVisible();
-  return v[karaokeState.song % v.length];
-}
-function songIndexOf(song){
-  for(var i = 0; i < KARAOKE_SONGS.length; i++) if(KARAOKE_SONGS[i] === song) return i;
-  return 0;
-}
+function karaokeVisible(){ return dlKaraokeSongs; }
+function karaokeSong(){ var v=karaokeVisible(); return v.length ? v[karaokeState.song % v.length] : null; }
+function songIndexOf(song){ for(var i=0;i<dlKaraokeSongs.length;i++) if(dlKaraokeSongs[i]===song) return i; return 0; }
+function dlLoadKaraoke(){ if(typeof dlApi!=="function"||!dlTokenValue()) return; dlApi("GET","/api/karaoke").then(function(r){ if(r.ok&&r.data&&r.data.songs){ dlKaraokeSongs=r.data.songs.map(function(s){ return {id:s.id,t:s.titre,artiste:s.artiste,paroles:s.paroles||'',lines:(s.paroles||'').split(/\n+/).filter(Boolean),url:s.url,ownerId:s.ownerId,ownerPseudo:s.ownerPseudo,audio:true}; }); if($("karaokeSongs")) renderKaraoke(); } }); }
+function dlKaraokeLyricsHTML(song){ if(!song) return '<p>Le catalogue karaoké est vide : ajoute ta propre chanson avec le formulaire ci-dessous.</p>'; var lines=song.lines&&song.lines.length?song.lines:[]; var cur=0; try{ var a=getKAudio(); if(a&&a.duration&&lines.length) cur=Math.min(lines.length-1, Math.floor((a.currentTime/a.duration)*lines.length)); }catch(e){} return '<h4>🎤 '+esc(song.t)+' — '+esc(song.artiste||'')+'</h4>' + (lines.length? lines.map(function(line,i){ return '<p'+(i===cur?' class="current"':'')+'>'+esc(line)+'</p>'; }).join('') : '<p>Paroles non fournies par le membre.</p>') + '<div id="karaokeLyricsSub" class="karaoke-subtitle">'+esc(lines[cur]||'')+'</div>'; }
 /* ===== 🎵 LA MUSIQUE DU KARAOKE : elle JOUE vraiment =====
    Roland : « oublie pas le karaoké, avec de la musique dedans ».
    Quand quelqu'un prend le micro, le site joue l'accompagnement de la
@@ -6365,7 +6235,7 @@ function getKAudio(){
   if(!kAudio){
     kAudio = new Audio();
     kAudio.preload = "auto";
-    kAudio.src = DL_API + "/karaoke/pour-elle.mp3";
+    // src posé par startKaraokeAudio selon la chanson membre choisie
   }
   return kAudio;
 }
@@ -6401,7 +6271,8 @@ function kTone(freq, t0, dur, type, vol, dest){
 }
 function startKaraokeMusic(song){
   stopKaraokeMusic();
-  if(song && song.audio){ startKaraokeAudio(song); return; }
+  if(!song){ return; }
+  if(song.audio || song.url){ startKaraokeAudio(song); return; }
   var bpm = song.bpm || 94, beat = 60 / bpm;
   var totalBeats = song.lines.length * 4;
   var wallStart = Date.now(), startAt = 0, master = null;
@@ -6471,6 +6342,7 @@ function startKaraokeMusic(song){
    réel du fichier ; à la fin, même fin de chanson que les autres. */
 function startKaraokeAudio(song){
   var a = getKAudio();
+  if(song && song.url){ var src = song.url.startsWith('http') ? song.url : DL_API + song.url; if(a.src !== src) a.src = src; }
   try{ a.pause(); a.currentTime = 0; }catch(e){}
   kPlay = {nodes:[], timer:null, audio:a, startAt:0, wallStart:Date.now(), beat:1, totalBeats:0, master:null};
   var p = null;
@@ -6502,38 +6374,18 @@ function stopKaraokeMusic(){
   kPlay = null;
 }
 function renderKaraoke(){
-  var song = karaokeSong();
-  var vis = karaokeVisible();
-  var sch = quizSchedule(new Date());
+  var vis = karaokeVisible(); var song = karaokeSong();
   var weekInfo = $("karaokeWeekInfo");
-  if(weekInfo) weekInfo.textContent = "🎵 " + (KARAOKE_SONGS.length + 1) + " chansons en tout, françaises et américaines, avec la musique et les paroles. "
-    + "Cette semaine, " + vis.length + " chansons au programme — nouvelles chansons chaque dimanche à partir de midi "
-    + "(prochain changement : " + frDate(sch.next) + ").";
-  $("karaokeSongs").innerHTML = vis.map(function(sg, i){
-    return '<button class="karaoke-song" type="button" aria-pressed="' + (i === karaokeState.song % vis.length)
-      + '" onclick="selectKaraokeSong(' + i + ')">🎵 ' + esc(sg.t)
-      + '<span class="ks-lang">' + (sg.g === "US" ? "🇺🇸 US" : "🇫🇷 FR") + '</span>'
-      + (karaokeState.rewarded[sg.id] ? ' · ✓ chantée' : '') + '</button>';
-  }).join("");
-  if(song.audio){
-    $("karaokeLyrics").innerHTML = '<h4>🎤 ' + esc(song.t) + ' — ' + esc(song.artiste || "") + '</h4>'
-      + '<p' + (karaokeState.line === 0 ? ' class="current"' : '') + '>🎶 C\'est ta chanson, Roland : chante dessus !</p>';
-  } else {
-    $("karaokeLyrics").innerHTML = '<h4>🎤 Paroles : ' + esc(song.t) + '</h4>'
-      + song.lines.map(function(line, i){
-          return '<p' + (i === karaokeState.line ? ' class="current"' : '') + '>' + esc(line) + '</p>';
-        }).join("");
-  }
-  var singBtn = $("karaokeSingBtn"), doneBtn = $("karaokeDoneBtn");
-  singBtn.textContent = karaokeState.singing
-    ? "🎙🎵 Tu chantes, la musique joue… appuie pour tout arrêter"
-    : "🎤 Prendre le micro : la musique se lance !";
-  singBtn.setAttribute("aria-pressed", karaokeState.singing ? "true" : "false");
-  doneBtn.disabled = !(karaokeState.singing || karaokeState.line >= 0) || !!karaokeState.rewarded[song.id];
-  doneBtn.textContent = karaokeState.rewarded[song.id]
-    ? "✓ Chanson déjà chantée (+20 points reçus)"
-    : "J'ai fini de chanter (+20 points)";
+  if(weekInfo) weekInfo.textContent = vis.length ? ("🎵 " + vis.length + " chanson(s) ajoutée(s) par les membres. Ajoute la tienne avec ton fichier, son titre, son interprète et ses paroles.") : "🎵 Le catalogue karaoké est vide pour le moment : les membres ajoutent leur propre musique.";
+  var list=$("karaokeSongs"); if(list) list.innerHTML = vis.length ? vis.map(function(sg,i){ return '<button class="karaoke-song" type="button" onclick="selectKaraokeSong('+i+')">🎵 '+esc(sg.t)+' — '+esc(sg.artiste||'')+'</button>' + ((sg.ownerId && dlUser && sg.ownerId===dlUser.id) || (typeof canModerateFromServer==="function" && canModerateFromServer()) ? ' <button class="btn ghost small" type="button" onclick="dlDeleteKaraokeSong(\''+sg.id+'\')">Retirer</button>' : ''); }).join("") + karaokeAddFormHTML() : '<div class="card empty">Aucune chanson pour le moment.</div>' + karaokeAddFormHTML();
+  var lyr=$("karaokeLyrics"); if(lyr) lyr.innerHTML = dlKaraokeLyricsHTML(song);
+  var singBtn=$("karaokeSingBtn"), doneBtn=$("karaokeDoneBtn");
+  if(singBtn){ singBtn.disabled=!song; singBtn.textContent = karaokeState.singing ? "🎙🎵 Tu chantes, la musique joue… appuie pour tout arrêter" : "🎤 Prendre le micro : la musique se lance !"; }
+  if(doneBtn){ doneBtn.disabled=!song || !(karaokeState.singing||karaokeState.line>=0) || !!(song && karaokeState.rewarded[song.id]); doneBtn.textContent = (song && karaokeState.rewarded[song.id]) ? "✓ Chanson déjà chantée (+20 points reçus)" : "J'ai fini de chanter (+20 points)"; }
 }
+function karaokeAddFormHTML(){ return '<div class="karaoke-add"><h4>Ajouter ma chanson</h4><input id="kTitre" placeholder="Titre"><input id="kArtiste" placeholder="Interprète"><textarea id="kParoles" placeholder="Paroles de TA chanson (affichées en dessous du lecteur)"></textarea><input id="kFile" type="file" accept="audio/*"><button class="btn gold" type="button" onclick="dlAddKaraokeSong()">Ajouter ma chanson au karaoké</button></div>'; }
+function dlDeleteKaraokeSong(id){ dlApi("DELETE","/api/karaoke/"+id).then(function(r){ if(r.ok){ toast("Chanson retirée du karaoké."); dlLoadKaraoke(); } else toast((r.data&&r.data.erreur)||"Retrait refusé."); }); }
+function dlAddKaraokeSong(){ var f=$("kFile")&&$("kFile").files&&$("kFile").files[0]; if(!f){ toast("Choisis d'abord ton fichier de musique."); return; } var rd=new FileReader(); rd.onload=function(){ dlApi("POST","/api/karaoke",{titre:$("kTitre").value,artiste:$("kArtiste").value,paroles:$("kParoles").value,mime:f.type,data:String(rd.result)}).then(function(r){ if(r.ok){ toast("Ta chanson est ajoutée au karaoké."); dlLoadKaraoke(); } else toast((r.data&&r.data.erreur)||"Ajout refusé."); }); }; rd.readAsDataURL(f); }
 function selectKaraokeSong(i){
   stopKaraokeSinging();
   karaokeState.song = i;
@@ -6541,6 +6393,7 @@ function selectKaraokeSong(i){
   /* 🎵 Le clic sur une chanson lance sa musique tout de suite,
      comme le bouton micro. */
   var song = karaokeSong();
+  if(!song){ toast('Le catalogue karaoké est vide : ajoute ta chanson.'); return; }
   karaokeState.singing = true;
   karaokeState.line = 0;
   micOn = true;
@@ -6562,6 +6415,7 @@ $("karaokeSingBtn").addEventListener("click", function(){
   if(!micAllowed(currentRoom)){ toast("Micro uniquement dans le Salon Clash et le Salon Karaoké."); return; }
   if(me && !isAdult()){ toast("Micro réservé aux 18 ans et plus, même pour chanter. Écris dans le tchat pour encourager !"); return; }
   var song = karaokeSong();
+  if(!song){ toast('Le catalogue karaoké est vide : ajoute ta chanson.'); return; }
   if(karaokeState.singing){
     stopKaraokeSinging();
     micOn = false;
@@ -6579,6 +6433,7 @@ $("karaokeSingBtn").addEventListener("click", function(){
 });
 $("karaokeDoneBtn").addEventListener("click", function(){
   var song = karaokeSong();
+  if(!song) return;
   if(karaokeState.rewarded[song.id]){ toast("Tu as déjà reçu les points pour « " + song.t + " ». Choisis une autre chanson !"); return; }
   stopKaraokeSinging();
   micOn = false;
@@ -6698,6 +6553,7 @@ function renderModeration(){
   + '</p></div></div></div>' : '');
 
   renderRegionMods();
+  if(typeof dlLoadStaffOverview==='function') dlLoadStaffOverview();
   renderFloodPanel();
   renderFineChoice();
   renderSiteUpdates();
@@ -6885,7 +6741,7 @@ var dlServerUp = false;
    Les salons créés par les membres y sont ajoutés au vol par
    dlLoadMemberRooms() : ROOM_SERVER_IDS["srv-<id serveur>"] = <id serveur>. */
 var ROOM_SERVER_IDS = {
-  "grand":"grand-salon", "villes":"cafe-des-villes", "musique":"musique-souvenirs", "photo":"salon-photo",
+  "grand":"grand-salon", "villes":"cafe-des-villes", "musique":"musique-souvenirs", "photo":"salon-photo", "clips":"salon-clips",
   "quiz-cinema":"quiz-cinema", "quiz-musique":"quiz-musique", "quiz-culture":"quiz-culture",
   "quiz-musical-room":"quiz-musical",
   "quiz-dessin":"quiz-dessin-anime", "dessin-room":"salon-dessin", "clash-room":"salon-clash",
@@ -7264,10 +7120,14 @@ function personFromServerMember(m){
     formerPseudos:(m.previousPseudos || []).slice()};
   /* Drapeau « banni » renvoyé par le serveur, pour l'équipe seulement. */
   if(m.banni === true) p.banniServeur = true;
+  if(m.dons) p.dons = m.dons;
+  if(m.badgeConfiance) p.badgeConfiance = true;
+  p.floodStage = m.floodStage || null; p.floodSanctions = m.floodSanctions || [];
   return p;
 }
 function dlLoadMembers(){
   if(!dlTokenValue()) return;
+  if(typeof dlLoadKaraoke==="function") dlLoadKaraoke();
   dlApi("GET", "/api/members").then(function(res){
     if(!res.ok || !res.data || !res.data.members) return;
     MEMBERS = res.data.members.filter(function(m){
@@ -7931,6 +7791,7 @@ function dlConnectWs(sid){
     /* Jeux pilotés par le serveur (mise à jour du 2026-12-19). */
     else if(data.type.indexOf("quiz-") === 0) dlQuizEvent(data);
     else if(data.type.indexOf("clash-") === 0) dlClashEvent(data);
+    else if(data.type.indexOf("rtc-") === 0) dlRtcHandle(data);
   };
   ws.onclose = function(){
     if(dlWs === ws) dlWs = null;
@@ -7970,6 +7831,7 @@ function dlLeaveRoom(){
   pendingQueue = [];
   dlHideConnBanner();
   /* Jeux : on coupe les sons en quittant le salon. */
+  if(typeof dlStopReunionCameras === "function") dlStopReunionCameras();
   if(typeof quizmStopAudio === "function") quizmStopAudio();
   if(typeof clashStopMusic === "function") clashStopMusic();
 }
@@ -8235,6 +8097,16 @@ function dlShowPremiumMsg(text){
 }
 
 /* Bouton « Acheter avec PayPal » d'une formule (5 / 10 / 25 €). */
+function dlLoadStaffOverview(){ var box=$("staffOverview"); if(!box){ var v=$("view-moderation"); if(!v) return; box=document.createElement("div"); box.id="staffOverview"; v.appendChild(box); } if(typeof canModerateFromServer!=="function"||!canModerateFromServer()){ box.innerHTML=""; return; } dlApi("GET","/api/staff/overview").then(function(r){ if(!r.ok){ box.innerHTML=""; return; } var d=r.data; box.innerHTML='<div class="card"><h3>Coin de l\'équipe — surveillance</h3><p>Total connectés : '+d.totalConnectes+'</p>'+d.salons.map(function(s){ return '<p><b>'+esc(s.roomId)+'</b> : '+s.presents.map(function(x){return esc(x.pseudo);}).join(", ")+'</p>'; }).join("")+'<h4>Signalements</h4>'+(d.reports.length?d.reports.map(function(x){return '<p>⚠ '+esc(x.fromPseudo)+' → '+esc(x.targetPseudo||"")+' : '+esc(x.motif)+' '+esc(x.message||"")+'</p>';}).join(""):'<p>Aucun signalement.</p>')+'<h4>Alertes flood possible</h4>'+(d.floodAlerts.length?d.floodAlerts.map(function(x){return '<p>🌊 '+esc(x.pseudo)+' ('+esc(x.roomId)+')</p>';}).join(""):'<p>Aucune alerte flood.</p>')+'</div>'; }); }
+function dlFloodSanction(userId, action){ dlApi("POST","/api/staff/flood-sanction",{userId:userId, action:action}).then(function(r){ toast(r.ok?("Sanction flood appliquée : "+action):((r.data&&r.data.erreur)||"Sanction refusée.")); if(r.ok) dlLoadStaffOverview(); }); }
+/* WebRTC Salon des Réunions : grille jusqu'à 4 caméras, signalisation par le WebSocket du salon (dlWs) */
+var dlRtcPeers={}, dlRtcStream=null;
+function dlRtcSend(obj){ try{ if(window.dlWs && dlWs.readyState===1) dlWs.send(JSON.stringify(obj)); else if(window.dlSocket && dlSocket.readyState===1) dlSocket.send(JSON.stringify(obj)); }catch(e){} }
+async function dlStartReunionCameras(){ if(!currentRoom || currentRoom.id!=="reunions-equipe") return; try{ dlRtcStream=await navigator.mediaDevices.getUserMedia({audio:true, video:true}); }catch(e){ toast("Micro/caméra refusés par l'appareil."); return; } var grid=$("rtcGrid"); if(!grid){ grid=document.createElement("div"); grid.id="rtcGrid"; grid.style.display="grid"; grid.style.gridTemplateColumns="1fr 1fr"; var host=$("view-salon")||document.body; host.appendChild(grid); } grid.innerHTML=""; var lv=document.createElement("video"); lv.autoplay=true; lv.muted=true; lv.srcObject=dlRtcStream; grid.appendChild(lv); dlRtcSend({type:"rtc-join"}); }
+function dlStopReunionCameras(){ dlRtcSend({type:"rtc-leave"}); Object.keys(dlRtcPeers).forEach(function(k){ try{dlRtcPeers[k].close();}catch(e){} }); dlRtcPeers={}; if(dlRtcStream){ dlRtcStream.getTracks().forEach(function(tr){tr.stop();}); dlRtcStream=null; } var g=$("rtcGrid"); if(g) g.innerHTML=""; }
+function dlRtcHandle(msg){ if(msg.type==="rtc-peers"){ (msg.peers||[]).slice(0,3).forEach(function(id){ dlRtcCall(id,true); }); } else if(msg.type==="rtc-arrive" && msg.from && dlUser && msg.from!==dlUser.id){ dlRtcCall(msg.from,false); } else if(msg.type==="rtc-signal" && msg.from){ dlRtcSignal(msg.from, msg.data); } else if(msg.type==="rtc-part"){ var pc=dlRtcPeers[msg.from]; if(pc){ try{pc.close();}catch(e){} delete dlRtcPeers[msg.from]; } var v=$("rtc-"+msg.from); if(v) v.remove(); } }
+async function dlRtcCall(peerId, initiator){ if(dlRtcPeers[peerId] || Object.keys(dlRtcPeers).length>=3) return; var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]}); dlRtcPeers[peerId]=pc; if(dlRtcStream) dlRtcStream.getTracks().forEach(function(tr){ pc.addTrack(tr, dlRtcStream); }); pc.onicecandidate=function(e){ if(e.candidate) dlRtcSend({type:"rtc-signal", to:peerId, data:{candidate:e.candidate}}); }; pc.ontrack=function(e){ var grid=$("rtcGrid"); if(!grid) return; var v=$("rtc-"+peerId); if(!v){ v=document.createElement("video"); v.id="rtc-"+peerId; v.autoplay=true; grid.appendChild(v); } v.srcObject=e.streams[0]; }; if(initiator){ var off=await pc.createOffer(); await pc.setLocalDescription(off); dlRtcSend({type:"rtc-signal", to:peerId, data:{sdp:pc.localDescription}}); } }
+async function dlRtcSignal(from, data){ if(!data) return; var pc=dlRtcPeers[from]; if(!pc){ await dlRtcCall(from,false); pc=dlRtcPeers[from]; } if(!pc) return; if(data.sdp){ await pc.setRemoteDescription(data.sdp); if(data.sdp.type==="offer"){ var ans=await pc.createAnswer(); await pc.setLocalDescription(ans); dlRtcSend({type:"rtc-signal", to:from, data:{sdp:pc.localDescription}}); } } else if(data.candidate){ try{ await pc.addIceCandidate(data.candidate); }catch(e){} } }
 function dlStartPremiumPurchase(tier){
   var key = DL_TIER_KEYS[tier];
   if(!key) return;
@@ -8263,7 +8135,7 @@ function dlStartPremiumPurchase(tier){
 function dlCleanPaypalUrl(){
   try{
     var url = new URL(window.location.href);
-    url.searchParams.delete("paypal");
+    url.searchParams.delete("paypal"); url.searchParams.delete("don");
     url.searchParams.delete("token");
     window.history.replaceState(null, document.title,
       url.pathname + url.search + url.hash);
@@ -8286,8 +8158,9 @@ function dlHandlePaypalReturn(){
   var mode = null, orderId = null;
   try{
     var q = new URLSearchParams(window.location.search);
-    mode = q.get("paypal");
+    mode = q.get("paypal") || q.get("don");
     orderId = q.get("token");
+    var isDon = !!q.get("don");
   }catch(e){ return false; }
   if(!mode) return false;
   dlCleanPaypalUrl(); /* dans tous les cas, on retire paypal et token */
@@ -8296,6 +8169,10 @@ function dlHandlePaypalReturn(){
     return false;
   }
   if(mode !== "retour" || !orderId) return false;
+  if(isDon){
+    dlApi("POST", "/api/dons/capture-order", {orderId:orderId}).then(function(res){ dlPendingPremiumMsg = res.ok ? "✅ Merci ! Ton don a été confirmé par PayPal." : dlServerErrorText(res); dlAutoLogin(); });
+    return true;
+  }
   if(!dlTokenValue()){
     /* Pas de jeton utilisable : rien n'est capturé ni activé. */
     dlPendingPremiumMsg = "Reconnecte-toi pour que le serveur confirme ton paiement PayPal. Rien n'est activé tant que le serveur n'a pas confirmé.";
