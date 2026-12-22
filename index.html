@@ -1002,6 +1002,17 @@
   #entry.login-mode .avatar-box{display:none}
   .live-conn{background:#7f1d1d; color:#fecdd3; border:1px solid rgba(251,113,133,.6); border-radius:12px;
     padding:10px 14px; font-weight:700; text-align:center; margin:0 0 10px; line-height:1.45}
+  /* Bandeau de présence en bas de la vue salon (demande de Roland,
+     2026-12-22) : qui est dans CE salon, juste au-dessus de la case
+     pour écrire — visible sur téléphone sans chercher la liste. */
+  .salon-presence-banner{background:rgba(34,211,238,.12); color:var(--txt); border:1px solid rgba(34,211,238,.45);
+    border-radius:12px; padding:8px 12px; font-weight:700; margin:10px 0 0; line-height:1.45; font-size:.95rem;
+    display:block; width:100%; text-align:left; cursor:pointer; font-family:inherit}
+  .salon-presence-banner .spb-count{color:var(--cyan)}
+  .salon-presence-list{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; margin:8px 0 0}
+  .salon-presence-list .spb-person{display:flex; align-items:center; gap:8px; padding:6px 2px; border-bottom:1px solid var(--line)}
+  .salon-presence-list .spb-person:last-child{border-bottom:none}
+  .salon-presence-list .spb-name{font-weight:800; color:var(--txt); word-break:break-word}
   .msg .msg-time{color:var(--muted); font-weight:600; font-size:.74rem; margin-left:auto}
   .msg-del{display:inline-block; margin-top:7px; padding:3px 9px; font-size:.74rem; font-weight:700;
     color:var(--muted); background:none; border:1px solid var(--line); border-radius:999px; cursor:pointer}
@@ -1309,7 +1320,7 @@
             <div class="foot"><span class="inside">PayPal → admin rdassh</span>
             <button class="btn small gold" type="button" onclick="switchView('premium')">Voir la boutique</button></div></article>
           <article class="card room-card"><h3>👑 Premium &amp; identification</h3>
-            <p><b style="color:var(--txt)">Premium payant : 5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes. Tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh.</b> Créer ton propre salon tout de suite et garder tes diamants.</p>
+            <p><b style="color:var(--txt)">Premium payant : 5 € = 2 micros (pas de caméra), 10 € = 3 micros + 2 caméras, 25 € = 4 micros + 3 caméras. Avec le Premium, le Diamant Gardien : mute écriture et bannir de son salon. Tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh.</b> Créer ton propre salon tout de suite et garder tes diamants.</p>
             <div class="foot"><span class="inside">PayPal → admin rdassh</span>
             <button class="btn small gold" type="button" onclick="switchView('premium')">Voir le Premium</button></div></article>
           <article class="card room-card"><h3>🎁 Dons &amp; cadeaux animés</h3>
@@ -1336,7 +1347,7 @@
 
         <h3 class="section-title">Créer ton propre salon <span class="tag priv">💎 Beaucoup de diamants ou Premium</span></h3>
         <div class="card">
-          <p style="margin-top:0;color:var(--muted);line-height:1.55">Après, quand tu auras <b style="color:var(--txt)">gagné beaucoup de diamants</b>, tu pourras faire <b style="color:var(--txt)">ton propre salon</b>, avec sa page simple (messages en haut, connectés à côté, Envoyer en bas) : débloqué au <b style="color:var(--txt)">diamant violet</b> ou à <b style="color:var(--txt)">500 points diamants</b>, ou tout de suite avec le <b style="color:var(--txt)">Premium payant dès 5 €</b> (5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra et mute 30 secondes / 3 minutes ; tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh ; il te fait aussi garder tes diamants d'une visite à l'autre). Ton salon apparaît dans la page « Salons des membres » et s'ouvre sur sa page simple, avec ses messages en haut et son tchat d'écriture en bas. <b style="color:var(--txt)">Pas de micro dans ton salon, sauf si tu crées un salon clash.</b> <b style="color:var(--txt)">Le salon micro + caméra est réservé aux Premium.</b> Le karaoké, c'est uniquement dans le Salon Karaoké. <b style="color:var(--txt)">Avec le diamant gris, tu peux déjà ouvrir un salon public sans micro ni caméra</b> ; et quand tu tiens ton salon, tu portes le <b style="color:var(--txt)">diamant jaune du propriétaire</b> : tu peux <b style="color:var(--txt)">bannir et mettre en mute</b> les gens dans ton salon.</p>
+          <p style="margin-top:0;color:var(--muted);line-height:1.55">Après, quand tu auras <b style="color:var(--txt)">gagné beaucoup de diamants</b>, tu pourras faire <b style="color:var(--txt)">ton propre salon</b>, avec sa page simple (messages en haut, connectés à côté, Envoyer en bas) : débloqué au <b style="color:var(--txt)">diamant violet</b> ou à <b style="color:var(--txt)">500 points diamants</b>, ou tout de suite avec le <b style="color:var(--txt)">Premium payant dès 5 €</b> (5 € = 2 micros et pas de caméra, 10 € = 3 micros et 2 caméras, 25 € = 4 micros et 3 caméras ; tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh ; il te fait aussi garder tes diamants d'une visite à l'autre). Ton salon apparaît dans la page « Salons des membres » et s'ouvre sur sa page simple, avec ses messages en haut et son tchat d'écriture en bas. <b style="color:var(--txt)">Pas de micro dans ton salon, sauf si tu crées un salon clash.</b> <b style="color:var(--txt)">Le salon micro + caméra est réservé aux Premium.</b> Le karaoké, c'est uniquement dans le Salon Karaoké. <b style="color:var(--txt)">Avec le diamant gris, tu peux déjà ouvrir un salon public sans micro ni caméra</b> ; et avec le <b style="color:var(--txt)">Premium</b>, quand tu tiens ton salon, tu portes le <b style="color:var(--txt)">Diamant Gardien</b> (ambre, avec une petite étoile) : tu peux <b style="color:var(--txt)">bannir de ton salon et mettre en mute l'écriture</b> des gens dans ton salon — dans ton salon seulement, et jamais contre l'équipe. <b style="color:var(--txt)">Sans Premium (salon public au diamant gris), pas de Diamant Gardien</b> : tu gardes le bouton « 🚨 Alerter l'équipe » dans ton salon pour prévenir les modérateurs.</p>
           <div id="createProgress" style="margin-bottom:16px"></div>
           <div class="filters" style="margin-bottom:12px">
             <input id="newRoomName" maxlength="40" placeholder="Nom de ton salon (ex. : Le salon de rdassh)" aria-label="Nom du salon">
@@ -1396,6 +1407,8 @@
           <div class="salon-alerts" id="entryRequestsPanel"></div>
           <div class="live-conn" id="liveConnBanner" role="alert" hidden>Connexion au salon perdue, reconnexion en cours…</div>
           <div class="chat-log" id="chatLog" aria-live="polite" aria-label="Messages du salon"></div>
+          <button class="salon-presence-banner" id="salonPresenceBanner" type="button" aria-expanded="false" onclick="togglePresenceList()">👥 Dans le salon : connexion…</button>
+          <div class="salon-presence-list" id="salonPresenceList" hidden></div>
           <div class="salon-composer">
             <div class="salon-toolbar" id="salonToolbar">
               <button class="btn ghost" id="micBtn" type="button" aria-pressed="false">🎙 Mon micro : coupé</button>
@@ -1577,14 +1590,19 @@
       <p id="premiumTierState" role="status" style="color:var(--muted);line-height:1.6;margin:0 0 14px"></p>
       <p id="premiumGuestNote" role="note" style="display:none;border:1px solid rgba(250,204,21,.65);border-radius:14px;padding:13px 16px;background:rgba(113,63,18,.35);color:#fef3c7;font-weight:700;line-height:1.55;margin:0 0 14px">🚪 Tu es entré sans e-mail : les invités ne peuvent pas acheter Premium. Rattache d'abord un e-mail à ton compte dans ta fiche (« Garde ton diamant »).</p>
       <p id="premiumPayMsg" role="status" style="display:none;color:var(--yellow);font-weight:700;line-height:1.6;margin:0 0 14px"></p>
+      <div class="card" style="border:1px solid rgba(245,158,11,.65);background:rgba(120,53,15,.25);margin:0 0 16px">
+        <h3>⭐ Le Diamant Gardien est dans le Premium</h3>
+        <p style="line-height:1.6;color:var(--muted);margin:0">Avec le Premium (5 €, 10 € ou 25 €), tu crées <b style="color:var(--txt)">ton salon — privé possible</b>, même un <b style="color:var(--txt)">salon micro + caméra</b>, avec <b style="color:var(--txt)">ton image de salon</b> (ta photo ou une image de la boutique). Dans ton salon, tu portes le <b style="color:var(--txt)">Diamant Gardien</b> — ambre avec une petite étoile, comme un diamant de shérif : tu peux <b style="color:var(--txt)">mettre en mute l’écriture</b> (la personne lit mais n’écrit plus chez toi) et <b style="color:var(--txt)">bannir de ton salon</b> les gens qui se comportent mal — <b style="color:var(--txt)">dans ton salon seulement</b>, jamais sur tout DiamantLand, et <b style="color:var(--txt)">jamais contre l’équipe</b> (les modérateurs, les modérateurs de confiance et rdassh sont protégés). Chaque mute et chaque ban envoie une alerte à l’équipe. Sans Premium (salon public au diamant gris), pas de Diamant Gardien : tu gardes le bouton « 🚨 Alerter l’équipe » dans ton salon pour prévenir les modérateurs.</p>
+      </div>
       <div class="grid plans" id="premiumPlans">
         <div class="card plan" data-tier-card="5">
           <h3><span data-gem="cyan" data-size="26"></span> 👑 Premium 5 €</h3>
           <p class="big-price">5 € <small>payant · PayPal → rdassh</small></p>
-          <div class="mic-slots" aria-label="2 micros"><span class="mic-slot">🎙 Micro 1</span><span class="mic-slot">🎙 Micro 2</span></div>
+          <div class="mic-slots" aria-label="2 micros, pas de caméra"><span class="mic-slot">🎙 Micro 1</span><span class="mic-slot">🎙 Micro 2</span><span class="mic-slot">🚫📷 Pas de caméra</span></div>
           <ul>
             <li><b style="color:var(--txt)">Donner le micro à 2 personnes</b> dans le Salon Clash et le Salon Karaoké</li>
-            <li><b style="color:var(--txt)">Bannir de ton salon</b> les gens qui se comportent mal — sauf les modérateurs, les modérateurs de confiance et l'admin rdassh, que les Premium ne peuvent pas bannir</li>
+            <li><b style="color:var(--txt)">Micros seulement : pas de caméra</b> dans ton salon (les caméras arrivent avec le Premium 10 € : 2 caméras, et 25 € : 3 caméras)</li>
+            <li><b style="color:var(--txt)">⭐ Diamant Gardien dans ton salon</b> (ambre, petite étoile) : mets en <b style="color:var(--txt)">mute l’écriture</b> et <b style="color:var(--txt)">bannis de ton salon</b> les gens qui se comportent mal — sauf l’équipe (modérateurs, modérateurs de confiance et admin rdassh), protégée</li>
             <li><b style="color:var(--txt)">Envoyer des photos et de la musique</b> dans les salons et en conversation privée</li>
             <li><b style="color:var(--txt)">🔞 Salons spéciaux adultes Premium (18+)</b> : photos un peu osées entre adultes consentants, seulement là-bas — interdites dans les salons normaux</li>
             <li><b style="color:var(--txt)">Tchatter en privé</b> : appuie sur un pseudo, arrive sur sa fiche, puis « Tchatter en privé » — fichiers, photos, musique, et <b style="color:var(--txt)">appel caméra ou micro seul</b> si la personne accepte</li>
@@ -1598,10 +1616,10 @@
         <div class="card plan" data-tier-card="10">
           <h3><span data-gem="violet" data-size="26"></span> 👑 Premium 10 €</h3>
           <p class="big-price">10 € <small>payant · PayPal → rdassh</small></p>
-          <div class="mic-slots" aria-label="3 micros"><span class="mic-slot">🎙 Micro 1</span><span class="mic-slot">🎙 Micro 2</span><span class="mic-slot">🎙 Micro 3</span></div>
+          <div class="mic-slots" aria-label="3 micros, 2 caméras"><span class="mic-slot">🎙 Micro 1</span><span class="mic-slot">🎙 Micro 2</span><span class="mic-slot">🎙 Micro 3</span><span class="mic-slot">📷 2 caméras</span></div>
           <ul>
-            <li><b style="color:var(--txt)">Donner le micro à 3 personnes</b> dans le Salon Clash et le Salon Karaoké</li>
-            <li><b style="color:var(--txt)">Bannir de ton salon</b> les gens qui se comportent mal — sauf les modérateurs, les modérateurs de confiance et l'admin rdassh, que les Premium ne peuvent pas bannir</li>
+            <li><b style="color:var(--txt)">Donner le micro à 3 personnes</b> dans le Salon Clash et le Salon Karaoké, et <b style="color:var(--txt)">2 caméras en même temps</b> dans ton salon micro + caméra</li>
+            <li><b style="color:var(--txt)">⭐ Diamant Gardien dans ton salon</b> (ambre, petite étoile) : mets en <b style="color:var(--txt)">mute l’écriture</b> et <b style="color:var(--txt)">bannis de ton salon</b> les gens qui se comportent mal — sauf l’équipe (modérateurs, modérateurs de confiance et admin rdassh), protégée</li>
             <li><b style="color:var(--txt)">Envoyer des photos et de la musique</b> dans les salons et en conversation privée</li>
             <li><b style="color:var(--txt)">🔞 Salons spéciaux adultes Premium (18+)</b> : photos un peu osées entre adultes consentants, seulement là-bas — interdites dans les salons normaux</li>
             <li><b style="color:var(--txt)">Tchatter en privé</b> : appuie sur un pseudo, arrive sur sa fiche, puis « Tchatter en privé » — fichiers, photos, musique, et <b style="color:var(--txt)">appel caméra ou micro seul</b> si la personne accepte</li>
@@ -1615,21 +1633,21 @@
         <div class="card plan featured" data-tier-card="25">
           <h3><span data-gem="saphir" data-size="26"></span> 👑 Premium 25 €</h3>
           <p class="big-price">25 € <small>payant · PayPal → rdassh</small></p>
-          <div class="mic-slots" aria-label="4 micros plus caméra"><span class="mic-slot">🎙 Micro 1</span><span class="mic-slot">🎙 Micro 2</span><span class="mic-slot">🎙 Micro 3</span><span class="mic-slot">🎙 Micro 4</span><span class="mic-slot">📷 Caméra</span></div>
+          <div class="mic-slots" aria-label="4 micros, 3 caméras"><span class="mic-slot">🎙 Micro 1</span><span class="mic-slot">🎙 Micro 2</span><span class="mic-slot">🎙 Micro 3</span><span class="mic-slot">🎙 Micro 4</span><span class="mic-slot">📷 3 caméras</span></div>
           <ul>
-            <li><b style="color:var(--txt)">Donner le micro à 4 personnes, plus la caméra</b> pour elles, dans le Salon Clash et le Salon Karaoké</li>
-            <li><b style="color:var(--txt)">Bannir de ton salon</b> les gens qui se comportent mal — sauf les modérateurs, les modérateurs de confiance et l'admin rdassh, que les Premium ne peuvent pas bannir</li>
+            <li><b style="color:var(--txt)">Donner le micro à 4 personnes</b> dans le Salon Clash et le Salon Karaoké, et <b style="color:var(--txt)">3 caméras en même temps</b> dans ton salon micro + caméra</li>
+            <li><b style="color:var(--txt)">⭐ Diamant Gardien dans ton salon</b> (ambre, petite étoile) : mets en <b style="color:var(--txt)">mute l’écriture</b> et <b style="color:var(--txt)">bannis de ton salon</b> les gens qui se comportent mal — sauf l’équipe (modérateurs, modérateurs de confiance et admin rdassh), protégée</li>
             <li><b style="color:var(--txt)">Envoyer des photos et de la musique</b> dans les salons et en conversation privée</li>
             <li><b style="color:var(--txt)">🔞 Salons spéciaux adultes Premium (18+)</b> : photos un peu osées entre adultes consentants, seulement là-bas — interdites dans les salons normaux</li>
             <li><b style="color:var(--txt)">Tchatter en privé</b> : appuie sur un pseudo, arrive sur sa fiche, puis « Tchatter en privé » — fichiers, photos, musique, et <b style="color:var(--txt)">appel caméra ou micro seul</b> si la personne accepte</li>
-            <li><b style="color:var(--txt)">Pouvoir de mettre en mute 30 secondes ou 3 minutes</b> dans ton salon</li>
+            <li><b style="color:var(--txt)">⭐ Diamant Gardien</b> : mute écriture (jusqu’à ce que tu le lèves) et ban de ton salon, dans ton salon seulement</li>
             <li>Crée ton propre salon tout de suite, privé ou public, garde tes diamants, badge Premium 25 €</li>
           </ul>
           <p class="price">Premium payant : 25 € — paiement PayPal sur le compte de l'admin rdassh</p>
           <button class="btn gold" type="button" data-premium-tier="25">Acheter avec PayPal</button>
         </div>
       </div>
-      <p class="lede"><b style="color:var(--txt)">Ban de ton salon :</b> tous les Premium (5 €, 10 €, 25 €) peuvent <b style="color:var(--txt)">bannir de leur salon les gens qui se comportent mal</b>, depuis la page de leur salon. <b style="color:var(--txt)">Exception : les modérateurs, les modérateurs de confiance et l'admin rdassh ne peuvent pas être bannis par un Premium.</b> Le mute 30 secondes / 3 minutes du Premium 25 € s'utilise aussi dans ton salon. Chaque action est écrite dans le journal de modération, et les modérateurs et l'admin peuvent lever ces sanctions. Micro et caméra : 18 ans et plus ; dans les salons, uniquement dans le Salon Clash et le Salon Karaoké — plus l'appel privé Premium (caméra ou micro seul) depuis la fiche d'une personne, seulement si elle accepte.</p>
+      <p class="lede"><b style="color:var(--txt)">Ban de ton salon :</b> tous les Premium (5 €, 10 €, 25 €) peuvent <b style="color:var(--txt)">bannir de leur salon les gens qui se comportent mal</b>, depuis la page de leur salon. <b style="color:var(--txt)">Exception : les modérateurs, les modérateurs de confiance et l'admin rdassh ne peuvent pas être bannis par un Premium.</b> Le Diamant Gardien (mute écriture + ban de ton salon) est inclus dans tous les Premium, 5 €, 10 € et 25 €. Chaque mute et chaque ban envoie une alerte à l'équipe, et les modérateurs et l'admin peuvent lever ces sanctions. Micro et caméra : 18 ans et plus ; dans les salons, uniquement dans le Salon Clash et le Salon Karaoké — plus l'appel privé Premium (caméra ou micro seul) depuis la fiche d'une personne, seulement si elle accepte.</p>
       <div class="grid plans">
         <div class="card plan">
           <h3><span data-gem="bleu" data-size="26"></span> Identification 1 mois</h3>
@@ -1881,8 +1899,9 @@ function gemSVG(color, size, label){
   var id = "g" + gemUid;
   var isAdmin = (color === "admin");
   var isRainbow = (color === "rainbow");
+  var isGardien = (color === "gardien");
   var isClear = (color === "#dbeafe");
-  var base = isClear ? "#7dd3fc" : (color === "#ffffff" ? "#e8eef7" : color);
+  var base = isGardien ? "#f59e0b" : (isClear ? "#7dd3fc" : (color === "#ffffff" ? "#e8eef7" : color));
   var pal = isAdmin ? (ADMIN_GEM_COLORS[ADMIN_GEM.color] || ADMIN_GEM_COLORS["arc-en-ciel"]) : null;
   var top = isAdmin && ADMIN_GEM.shape !== "classique" ? 25 : 11;
   var gir = isAdmin && ADMIN_GEM.shape !== "classique" ? 39 : 26;
@@ -1940,6 +1959,12 @@ function gemSVG(color, size, label){
   if(isAdmin && ADMIN_GEM.shape === "etoile"){
     star = '<path d="M32 0.5 L35.8 8.6 L44.6 9.6 L38.2 15.6 L40 24.2 L32 19.8 L24 24.2 L25.8 15.6 L19.4 9.6 L28.2 8.6 Z" fill="url(#'+id+'c)" stroke="#92400e" stroke-width="1.2" stroke-linejoin="round"/>';
   }
+  /* ⭐ Diamant Gardien : diamant ambre / orange doré avec une petite
+     étoile de shérif bien visible au centre — la marque du créateur
+     qui tient SON salon (mute écriture et ban de son salon seulement). */
+  var gardienStar = isGardien
+    ? '<path d="M32 30.5 L35.1 37.4 L42.6 38 L36.9 43 L38.6 50.3 L32 46.4 L25.4 50.3 L27.1 43 L21.4 38 L28.9 37.4 Z" fill="#fde68a" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/>'
+    : '';
   var sparkles = "";
   if(isAdmin){
     sparkles = gemSparkle(55,16,6.5,0,"#fef9c3") + gemSparkle(8,34,4.6,.9) + gemSparkle(52,50,4,1.7,"#fde68a");
@@ -1964,6 +1989,7 @@ function gemSVG(color, size, label){
     + '<polygon points="18,'+top+' 46,'+top+' 60,'+gir+' 32,'+cul+' 4,'+gir+'" fill="none" stroke="'+outlineCol+'" stroke-width="'+(isAdmin?2.1:1.7)+'" stroke-linejoin="round"/>'
     + '<polyline points="4,'+gir+' 60,'+gir+'" stroke="#ffffff" stroke-width="1.3" opacity=".75"/>'
     + '<polyline points="18,'+top+' 46,'+top+'" stroke="#ffffff" stroke-width="2.2" opacity=".95" stroke-linecap="round"/>'
+    + gardienStar
     + sparkles
     + '</svg>';
 }
@@ -2278,13 +2304,13 @@ var SITE_UPDATES = [
    desc:"Demande de Roland : dans chaque salon, le bouton 🎬 s'appelle maintenant « YouTube ». Toi et les gens du salon, vous appuyez dessus, vous collez le lien d'un clip YouTube (Partager → Copier le lien sur YouTube), et le clip se joue directement dans les messages du salon, pour tout le monde — plus besoin du Premium pour les clips, et plus de fichier vidéo à envoyer. On peut aussi coller le lien YouTube directement dans la case des messages et appuyer sur ENVOYER : le lecteur du clip s'affiche tout seul. Photos et musique restent dès le diamant blanc.",
    done:true},
   {id:"grande-maj-14-decembre", title:"Grande mise à jour du 14 décembre au soir (règles de Roland)",
-   desc:"Salons épurés comme le dessin de Roland (grande feuille, RDASSH couronne + diamant en haut, ENVOYER + photo/musique/clip en bas, aucun envoi de dossiers) ; photos et musique dès le diamant blanc, clips Premium ; cadeaux animés dans les salons ; karaoké uniquement au Salon Karaoké, environ 100 chansons françaises et américaines avec la musique qui joue et les paroles qui défilent, renouvelées chaque dimanche à partir de midi ; salons créés par les gens (public/privé, micro + caméra en Premium) ; diamant gris (salon public sans micro ni caméra) et diamant jaune du propriétaire (bannir et mute dans son salon) ; fiches avec département + ville en listes défilantes ; identification par téléphone ou par mail (diamant gardé 1 mois) ; petit point rouge des déjà-bannis, équipe seulement ; bouton Don automatique sur les fiches des modérateurs, montants pour l'équipe seulement ; boutique des ornements de diamant (petit dessin au-dessus du diamant).",
+   desc:"Salons épurés comme le dessin de Roland (grande feuille, RDASSH couronne + diamant en haut, ENVOYER + photo/musique/clip en bas, aucun envoi de dossiers) ; photos et musique dès le diamant blanc, clips Premium ; cadeaux animés dans les salons ; karaoké uniquement au Salon Karaoké, environ 100 chansons françaises et américaines avec la musique qui joue et les paroles qui défilent, renouvelées chaque dimanche à partir de midi ; salons créés par les gens (public/privé, micro + caméra en Premium) ; diamant gris (salon public sans micro ni caméra) et Diamant Gardien du propriétaire Premium (ambre à étoile : mute écriture et bannir dans son salon ; caméras selon la formule : 5 € = 0, 10 € = 2, 25 € = 3) ; fiches avec département + ville en listes défilantes ; identification par téléphone ou par mail (diamant gardé 1 mois) ; petit point rouge des déjà-bannis, équipe seulement ; bouton Don automatique sur les fiches des modérateurs, montants pour l'équipe seulement ; boutique des ornements de diamant (petit dessin au-dessus du diamant).",
    done:true},
   {id:"salons-10-10", title:"10 salons publics et 10 salons privés (1 heure avant les privés)",
    desc:"10 salons publics ouverts tout de suite et 10 salons privés nommés : pour rentrer dans un privé, rester d'abord 1 heure sur le site, puis demande au propriétaire. Modérateurs, confiance et rdassh entrent partout sans attendre.",
    done:true},
   {id:"premium-payants", title:"Premium payants 5 € / 10 € / 25 €",
-   desc:"5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes ; ban de son salon sauf modérateurs, confiance et rdassh.",
+   desc:"5 € = 2 micros (pas de caméra), 10 € = 3 micros + 2 caméras, 25 € = 4 micros + 3 caméras ; Diamant Gardien Premium : mute écriture et ban de son salon sauf modérateurs, confiance et rdassh.",
    done:true},
   {id:"paypal-rdassh", title:"Brancher le PayPal de rdassh",
    desc:"Quand Cannelle te le dira : connecter ton compte PayPal pour recevoir les Premium payants, la boutique, les dons, les cadeaux et les amendes.",
@@ -2483,9 +2509,9 @@ var myRolePreview = "membre";/* rôle affiché dans le panneau : membre par déf
    rdassh : eux, les Premium ne peuvent pas les bannir. */
 var premium = false, premiumTier = 0, identified = false;
 var PREMIUM_TIERS = {
-  5:{price:5, mics:2, cam:false, powers:false},
-  10:{price:10, mics:3, cam:false, powers:false},
-  25:{price:25, mics:4, cam:true, powers:true}
+  5:{price:5, mics:2, cam:false, cams:0, powers:false},
+  10:{price:10, mics:3, cam:true, cams:2, powers:false},
+  25:{price:25, mics:4, cam:true, cams:3, powers:true}
 };
 var premiumMicIds = {}, premiumCamIds = {};
 function premiumLabel(){ return premiumTier ? "Premium " + premiumTier + " €" : "Premium"; }
@@ -2880,8 +2906,8 @@ function renderScale(){
     + '<h4>Saphir jaune</h4><p>Modérateurs de confiance : invisible, bouton à code, bannir à vie</p></div>'
     + '<div class="card scale-item">' + gemSVG("#9ca3af", 56, "Diamant gris")
     + '<h4>Diamant gris</h4><p>Il permet d\'ouvrir ton salon public, sans micro ni caméra</p></div>'
-    + '<div class="card scale-item">' + gemSVG("#facc15", 56, "Diamant jaune du propriétaire de salon")
-    + '<h4>Diamant jaune</h4><p>Pour celui qui tient son salon : il peut bannir et mettre en mute dans son salon</p></div>'
+    + '<div class="card scale-item">' + gardienGemHTML(56)
+    + '<h4>Diamant Gardien</h4><p>Ambre, avec une petite étoile : pour le propriétaire PREMIUM qui tient son salon — il peut mettre en mute l’écriture et bannir de son salon, dans son salon seulement. Sans Premium : pas de Gardien, mais le bouton « 🚨 Alerter l’équipe » dans son salon</p></div>'
     + '<div class="card scale-item admin-gem-card">' + gemSVG("admin", 72, "Diamant spécial de rdassh")
     + '<h4>rdassh ' + gemSVG("admin", 22) + '</h4><p>Le diamant spécial unique du fondateur et admin de DiamantLand, au-dessus de toutes les couleurs</p></div>'
     + '</div>';
@@ -3221,6 +3247,7 @@ function memberRoomCardHTML(r){
     + (r.type === "public" ? '<span class="tag pub">Salon public</span>' : '<span class="tag priv">Salon privé</span>')
     + ' <span class="tag">' + kindLabel + '</span>' + accesTag
     + ' <span class="tag">Créé par ' + esc(r.ownerPseudo || r.owner || "un membre") + '</span>'
+    + (r.ownerId && r.ownerPower !== false ? ' <span class="tag">' + gardienGemHTML(16) + '</span>' : '')
     + (mine ? ' <span class="tag">💎 Ton salon</span>' : '')
     + '</div>'
     + '<h3>' + memberRoomImageHTML(r, 44) + ' ' + esc(r.name) + '</h3>'
@@ -3404,13 +3431,13 @@ function renderCreateRoom(){
   $("premiumState").innerHTML = unlocked
     ? '<b style="color:var(--green)">Création de salon débloquée !</b> '
       + (premium ? esc(premiumLabel()) + ' actif (payant par PayPal sur le compte de l\'admin rdassh) : ' : 'Tu as gagné assez de diamants : ')
-      + 'crée ton propre salon, il apparaîtra dans la liste et ouvrira sa page simple. Pas de micro dedans, sauf si tu choisis un salon clash — ou un salon micro + caméra si tu es Premium. Dans ton salon, tu portes le <b style="color:var(--txt)">diamant jaune du propriétaire</b> : tu peux bannir et mettre en mute chez toi.'
+      + 'crée ton propre salon, il apparaîtra dans la liste et ouvrira sa page simple. Pas de micro dedans, sauf si tu choisis un salon clash — ou un salon micro + caméra si tu es Premium. Dans ton salon, avec le <b style="color:var(--txt)">Premium</b>, tu portes le <b style="color:var(--txt)">Diamant Gardien</b> (ambre, avec une petite étoile) : tu peux bannir de ton salon et mettre en mute l’écriture chez toi. Sans Premium (salon public au diamant gris), pas de Gardien : tu gardes le bouton « 🚨 Alerter l’équipe ».'
     : hasGreyDiamond()
     ? '<b style="color:var(--green)">🩶 Ton diamant gris te permet déjà d\'ouvrir un salon public, sans micro ni caméra !</b> '
       + 'Choisis « Salon public » et « Tchat écrit », puis « Créer mon salon ». Pour un salon privé, un salon clash ou un salon micro + caméra, il faudra le diamant violet, 500 points, ou un Premium payant.'
     : 'Pas encore débloqué : gagne des diamants en restant des heures et des points dans les jeux. '
       + '<b style="color:var(--txt)">Dès le diamant gris, tu pourras ouvrir un salon public sans micro ni caméra.</b> '
-      + 'Ou passe <b style="color:var(--txt)">Premium payant</b> pour créer ton salon tout de suite : <b style="color:var(--txt)">5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes ; tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh</b> (PayPal sur le compte de l\'admin rdassh ; le paiement depuis le site n\'est pas encore branché).';
+      + 'Ou passe <b style="color:var(--txt)">Premium payant</b> pour créer ton salon tout de suite : <b style="color:var(--txt)">5 € = 2 micros (pas de caméra), 10 € = 3 micros + 2 caméras, 25 € = 4 micros + 3 caméras ; avec le Premium, le Diamant Gardien : mute écriture et bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh</b> (PayPal sur le compte de l\'admin rdassh ; le paiement depuis le site n\'est pas encore branché).';
   $("createRoomBtn").textContent = unlocked ? "Créer mon salon" : "Créer mon salon (à débloquer)";
   renderNewRoomImageField();
 }
@@ -3789,12 +3816,19 @@ function roomPeople(){
   return [{pseudo:me.pseudo, ville:me.ville, age:me.age, sexe:me.sexe, role:(me.role||"membre"),
            level:me.level, count:me.count, hue:me.hue, avatar:me.avatar, ornament:me.ornament, isMe:true}].concat(list);
 }
-/* 💛 Le diamant JAUNE de celui qui tient son salon : dans son propre
-   salon, le propriétaire porte le diamant jaune et peut bannir et
-   mettre en mute les gens, dans son salon uniquement. */
+/* ⭐ Le Diamant Gardien de celui qui tient son salon : diamant ambre /
+   orange doré avec une petite étoile au milieu. Dans SON salon, le
+   propriétaire le porte et peut mettre en mute l'écriture et bannir
+   de son salon — jamais sur tout le site, jamais contre l'équipe.
+   Affiché UNIQUEMENT dans son salon (connectés + ses messages) et sur
+   la carte de son salon dans « Salons des membres » — nulle part
+   ailleurs (pas sur sa fiche générale, pas dans les autres salons). */
+function gardienGemHTML(size){
+  return gemSVG("gardien", size || 18, "Diamant Gardien — propriétaire du salon")
+    + ' <span class="gem-count" title="Diamant Gardien : le propriétaire de ce salon — il peut mettre en mute l\u2019écriture et bannir de son salon">Gardien</span>';
+}
 function ownerGemHTML(size){
-  return gemSVG("#facc15", size || 18, "Diamant jaune du propriétaire du salon")
-    + ' <span class="gem-count" title="Diamant jaune : tu tiens ce salon — tu peux bannir et mettre en mute ici">propriétaire</span>';
+  return gardienGemHTML(size);
 }
 function renderTiles(){
   if(!currentRoom || !me) return;
@@ -3820,7 +3854,7 @@ function renderTiles(){
            : "");
     var inner = avatarHTML(p, 40)
       + '<span class="cp-main"><span class="cp-name">' + esc(p.pseudo) + (p.isMe ? " (toi)" : "")
-      + ' ' + (p.isMe && mine ? ownerGemHTML(18) : pseudoGem(p, 18)) + statusBadge(p) + '</span>'
+      + ' ' + (p.isMe && mine && !(currentRoom.memberRoom && currentRoom.ownerPower === false) ? ownerGemHTML(18) : pseudoGem(p, 18)) + statusBadge(p) + '</span>'
       + '<span class="cp-sub">' + note + '</span></span>';
     /* Appuyer sur le pseudo ouvre la fiche : rdassh y met la personne
        en modérateur ; le badge rouge BANNI n'apparaît que pour l'équipe. */
@@ -3830,6 +3864,7 @@ function renderTiles(){
         + esc(p.pseudo) + '" onclick="openProfileById(\'' + p.id + '\')">' + inner
         + '<span class="cp-go" aria-hidden="true">›</span></button>';
   }).join("");
+  if(typeof renderPresenceBanner === "function") renderPresenceBanner();
 }
 function isAdult(){ return !!me && (me.role === "admin" || me.age >= 18); }
 function updateAvButtons(){
@@ -3958,9 +3993,107 @@ function refuseEntryRequest(id){
   renderEntryRequests();
   toast("⛔ Demande de " + person.pseudo + " refusée : il n'entre pas dans ton salon privé.");
 }
+/* ===== ⭐ Diamant Gardien : panneau du propriétaire (serveur) =====
+   Dans un salon de membre, le créateur (et l'équipe) modère via le
+   SERVEUR : POST /api/member-rooms/<id>/moderate (mute écriture /
+   lever le mute / bannir du salon / lever le ban). Le serveur refuse
+   toujours une cible de l'équipe. Chaque mute et chaque ban du
+   propriétaire crée une alerte pour l'équipe (vue Modération).
+   Le bouton « 🚨 Alerter l'équipe » envoie une alerte manuelle
+   (POST /api/member-rooms/<id>/owner-alert, 1 par minute et par salon). */
+function gardienCanAct(){
+  if(!currentRoom || !currentRoom.memberRoom || !me) return false;
+  if(typeof canModerateFromServer === "function" && canModerateFromServer()) return true;
+  return isMySalon(currentRoom) && currentRoom.ownerPower !== false;
+}
+function gardienModerate(targetId, action){
+  if(!currentRoom || !currentRoom.serverId) return;
+  dlApi("POST", "/api/member-rooms/" + encodeURIComponent(currentRoom.serverId) + "/moderate", {targetId:targetId, action:action})
+    .then(function(res){
+      if(res.ok && res.data && res.data.ok){
+        toast(action === "mute" ? "🔇 Mute écriture appliqué dans ton salon."
+          : action === "unmute" ? "Mute écriture levé."
+          : action === "ban" ? "⛔ Membre banni de ton salon."
+          : "Ban du salon levé.");
+        dlLoadMemberRooms().then(function(){ renderPremiumPowers(); if(typeof renderLiveTiles === "function") renderLiveTiles(); });
+      } else {
+        toast("⛔ " + ((res.data && res.data.erreur) || "Le serveur refuse cette action."));
+      }
+    });
+}
+function gardienAlertTeam(){
+  if(!currentRoom || !currentRoom.serverId) return;
+  openSheet('<h2>🚨 Alerter l\u2019équipe</h2>'
+    + '<p>Tu préviens les modérateurs, le modérateur de confiance et rdassh qu\u2019il se passe quelque chose de grave dans ton salon « <b style="color:var(--txt)">' + esc(currentRoom.name) + '</b> ». L\u2019alerte part tout de suite dans leur coin équipe.</p>'
+    + '<div class="field"><label for="gardienAlertRaison">Raison (facultatif, court)</label>'
+    + '<input id="gardienAlertRaison" type="text" maxlength="200" placeholder="Ex : insultes répétées dans mon salon"></div>'
+    + '<div class="actions"><button class="btn danger" type="button" id="gardienAlertSend">🚨 Envoyer l\u2019alerte à l\u2019équipe</button>'
+    + '<button class="btn ghost" type="button" onclick="closeSheet()">Annuler</button></div>');
+  $("gardienAlertSend").addEventListener("click", function(){
+    var raison = ($("gardienAlertRaison") && $("gardienAlertRaison").value || "").trim();
+    dlApi("POST", "/api/member-rooms/" + encodeURIComponent(currentRoom.serverId) + "/owner-alert", {raison:raison})
+      .then(function(res){
+        closeSheet();
+        if(res.ok && res.data && res.data.ok) toast("🚨 Alerte envoyée à l\u2019équipe.");
+        else toast("⛔ " + ((res.data && res.data.erreur) || "Alerte refusée par le serveur."));
+      });
+  });
+}
+function renderGardienPanel(box){
+  var canMod = gardienCanAct();
+  /* Propriétaire NON-Premium (ex. salon public au diamant gris) :
+     pas de Diamant Gardien, ni mute ni ban — seulement le bouton
+     « 🚨 Alerter l'équipe » (le serveur refuse le reste de toute façon). */
+  if(!canMod){
+    box.innerHTML = '<div class="premium-panel"><h4>Ton salon — pas de Diamant Gardien (Premium)</h4>'
+      + '<p>Le <b style="color:#fff">Diamant Gardien</b> (mute écriture et ban de ton salon) est réservé aux propriétaires <b style="color:#fff">Premium</b>. '
+      + 'Avec ton salon actuel, tu ne peux ni mettre en mute ni bannir chez toi — mais si quelqu\u2019un t\u2019énerve, tu peux prévenir l\u2019équipe tout de suite :</p>'
+      + '<p><button class="btn danger" type="button" onclick="gardienAlertTeam()">🚨 Alerter l\u2019équipe</button></p></div>';
+    return;
+  }
+  var muted = currentRoom.gardienMuted || [];
+  var banned = currentRoom.gardienBanned || [];
+  var mutedIds = {}; muted.forEach(function(x){ mutedIds[x.userId] = true; });
+  var html = '<div class="premium-panel"><h4>⭐ ' + (isMySalon(currentRoom) ? 'Ton salon' : 'Salon de ' + esc(currentRoom.ownerPseudo || 'un membre')) + ' — Diamant Gardien ' + gardienGemHTML(20) + '</h4>'
+    + '<p>Le créateur de ce salon porte le <b style="color:#fff">Diamant Gardien</b> : il peut <b style="color:#fff">mettre en mute l\u2019écriture</b> (la personne lit mais n\u2019écrit plus ici, jusqu\u2019à ce que le mute soit levé) et <b style="color:#fff">bannir de ce salon</b> — <b style="color:#fff">dans ce salon uniquement</b>, jamais sur tout DiamantLand. '
+    + '<b style="color:#fff">Jamais contre l\u2019équipe : les modérateurs, les modérateurs de confiance et rdassh sont protégés.</b> '
+    + 'Chaque mute et chaque ban du propriétaire envoie une alerte à l\u2019équipe.</p>'
+    + '<p><button class="btn danger" type="button" onclick="gardienAlertTeam()">🚨 Alerter l\u2019équipe</button></p>';
+  var people = (typeof livePresents !== "undefined" && livePresents) ? livePresents : [];
+  people.forEach(function(u){
+    if(dlUser && u.id === dlUser.id) return;
+    var staff = ["moderateur", "moderateur_confiance", "admin"].indexOf(u.role) >= 0;
+    html += '<div class="premium-person"><span class="who"><span>' + esc(u.pseudo)
+      + '<small>' + (staff ? '🛡 Équipe — protégé' : (mutedIds[u.id] ? '🔇 En mute écriture dans ce salon' : 'Membre')) + '</small></span></span>';
+    if(!staff){
+      html += mutedIds[u.id]
+        ? '<button class="btn small" type="button" onclick="gardienModerate(\'' + u.id + '\',\'unmute\')">Lever le mute écriture</button>'
+        : '<button class="btn ghost small" type="button" onclick="gardienModerate(\'' + u.id + '\',\'mute\')">🔇 Mute écriture</button>';
+      html += '<button class="btn danger small" type="button" onclick="gardienModerate(\'' + u.id + '\',\'ban\')">⛔ Bannir de ce salon</button>';
+    }
+    html += '</div>';
+  });
+  if(banned.length){
+    html += '<p style="margin-top:14px"><b style="color:#fff">Bannis de ce salon :</b></p>';
+    banned.forEach(function(x){
+      html += '<div class="premium-person"><span class="who"><span>' + esc(x.pseudo) + '<small>Banni de ce salon</small></span></span>'
+        + '<button class="btn small" type="button" onclick="gardienModerate(\'' + x.userId + '\',\'unban\')">Lever le ban du salon</button></div>';
+    });
+  }
+  if(muted.length){
+    html += '<p style="margin-top:14px"><b style="color:#fff">En mute écriture dans ce salon :</b> '
+      + muted.map(function(x){ return esc(x.pseudo); }).join(', ') + '</p>';
+  }
+  html += '</div>';
+  box.innerHTML = html;
+}
 function renderPremiumPowers(){
   var box = $("premiumPowers");
   if(!box || !currentRoom || !me) return;
+  /* ⭐ Diamant Gardien : dans un salon de membre, le propriétaire (et
+     l'équipe) modère via le serveur — panneau dédié, le panneau
+     Premium local ne s'applique pas ici. */
+  if(currentRoom.memberRoom && (gardienCanAct() || isMySalon(currentRoom))){ renderGardienPanel(box); return; }
   var canMic = micAllowed(currentRoom);
   var mine = isMySalon(currentRoom);
   /* 💎 Salon de membre au diamant rouge (ownerPower === false, dit par
@@ -3968,10 +4101,10 @@ function renderPremiumPowers(){
      salon) ne s'affichent pas encore. */
   var ownerPowers = mine && !(currentRoom.memberRoom && currentRoom.ownerPower === false);
   if(!premium && ownerPowers){
-    /* 💛 Panneau du propriétaire (diamant jaune), même sans Premium :
+    /* 💛 Panneau du propriétaire (Diamant Gardien), même sans Premium :
        bannir et mettre en mute dans SON salon uniquement. */
-    var ohtml = '<div class="premium-panel"><h4>💛 Ton salon — diamant jaune du propriétaire</h4>'
-      + '<p>Tu tiens ce salon : ici, tu portes le <b style="color:#fff">diamant jaune</b>, et tu peux '
+    var ohtml = '<div class="premium-panel"><h4>⭐ Ton salon — Diamant Gardien</h4>'
+      + '<p>Tu tiens ce salon : ici, tu portes le <b style="color:#fff">Diamant Gardien</b>, et tu peux '
       + '<b style="color:#fff">bannir de ton salon</b> et <b style="color:#fff">mettre en mute 30 secondes ou 3 minutes</b> '
       + 'les gens qui se comportent mal — <b style="color:#fff">dans ton salon uniquement</b>. '
       + '<b style="color:#fff">Jamais les modérateurs, les modérateurs de confiance ni rdassh : eux sont protégés.</b></p>';
@@ -4018,7 +4151,7 @@ function renderPremiumPowers(){
   var slots = "";
   for(var i=1;i<=limit;i++)
     slots += '<span class="mic-slot' + (i<=count ? "" : " empty") + '">🎙 Micro ' + i + (i<=count ? " donné" : " libre") + '</span>';
-  if(premiumTier === 25) slots += '<span class="mic-slot">📷 Caméra</span>';
+  if(premiumTier === 25) slots += '<span class="mic-slot">📷 3 caméras</span>';
   var html = '<div class="premium-panel"><h4>👑 Ton ' + esc(premiumLabel()) + ' — tes pouvoirs Premium</h4>'
     + '<p>🎙 Micros donnés : <b style="color:#fff">' + count + ' / ' + limit + ' personnes</b>'
     + (premiumTier === 25 ? ' + 📷 caméra pour elles, et mute 30 secondes / 3 minutes dans ton salon' : '')
@@ -4051,7 +4184,7 @@ function renderPremiumPowers(){
       }
     }
     if(ownerPowers && !staff){
-      /* 💛 Le propriétaire (diamant jaune) peut toujours mute dans son salon. */
+      /* 💛 Le propriétaire (Diamant Gardien) peut toujours mute dans son salon. */
       if(person.status === "mute30" || person.status === "mute3min")
         html += '<button class="btn small" type="button" onclick="premiumClearMute(\'' + person.id + '\')">Lever le mute</button>';
       else
@@ -4091,7 +4224,7 @@ function togglePremiumMic(id){
   } else {
     if(person.status === "mute30" || person.status === "mute3min"){ toast(person.pseudo + " est en mute : lève d'abord le mute pour lui donner le micro."); return; }
     if(premiumMicCount() >= premiumMicLimit()){
-      toast("Ton " + premiumLabel() + " donne le micro à " + premiumMicLimit() + " personnes maximum : retire un micro, ou passe au Premium supérieur (10 € = 3 micros, 25 € = 4 micros + caméra).");
+      toast("Ton " + premiumLabel() + " donne le micro à " + premiumMicLimit() + " personnes maximum : retire un micro, ou passe au Premium supérieur (10 € = 3 micros + 2 caméras, 25 € = 4 micros + 3 caméras).");
       return;
     }
     premiumMicIds[id] = true;
@@ -4115,7 +4248,7 @@ function togglePremiumCam(id){
 }
 function premiumMute(id, seconds){
   var person = memberById(id);
-  /* 💛 Mute du propriétaire : dans SON salon (diamant jaune), avec ou sans Premium 25 €. */
+  /* 💛 Mute du propriétaire : dans SON salon (Diamant Gardien), avec ou sans Premium 25 €. */
   if(!person || !isMySalon(currentRoom)) return;
   if(person.role !== "membre"){ toast("Protégé : on ne peut pas mute les modérateurs, la confiance ni rdassh."); return; }
   person.status = seconds === 30 ? "mute30" : "mute3min";
@@ -4129,7 +4262,7 @@ function premiumMute(id, seconds){
       if(currentRoom){ renderTiles(); renderPremiumPowers(); }
     }
   }, seconds * 1000);
-  premiumLog("<b>" + esc(me.pseudo) + "</b> (" + (premium ? esc(premiumLabel()) : "propriétaire, diamant jaune") + ") a mis <b>" + esc(person.pseudo) + "</b> en mute "
+  premiumLog("<b>" + esc(me.pseudo) + "</b> (" + (premium ? esc(premiumLabel()) : "propriétaire, Diamant Gardien") + ") a mis <b>" + esc(person.pseudo) + "</b> en mute "
     + (seconds === 30 ? "30 secondes" : "3 minutes") + " dans son salon « " + esc(currentRoom.name) + " ».");
   renderMembers(); renderTiles(); renderPremiumPowers();
   toast("🔇 " + person.pseudo + " est en mute " + (seconds === 30 ? "30 secondes" : "3 minutes") + " dans ton salon.");
@@ -4139,13 +4272,13 @@ function premiumClearMute(id){
   if(!person || !isMySalon(currentRoom)) return;
   clearTimeout(person._premiumMuteTimer);
   if(person.status === "mute30" || person.status === "mute3min") person.status = "";
-  premiumLog("<b>" + esc(me.pseudo) + "</b> (" + (premium ? esc(premiumLabel()) : "propriétaire, diamant jaune") + ") a levé le mute de <b>" + esc(person.pseudo) + "</b>.");
+  premiumLog("<b>" + esc(me.pseudo) + "</b> (" + (premium ? esc(premiumLabel()) : "propriétaire, Diamant Gardien") + ") a levé le mute de <b>" + esc(person.pseudo) + "</b>.");
   renderMembers(); renderTiles(); renderPremiumPowers();
   toast("Mute levé pour " + person.pseudo + ".");
 }
 function premiumBanFromSalon(id){
   var person = memberById(id);
-  /* 💛 Ban du propriétaire : dans SON salon (diamant jaune), avec ou sans Premium. */
+  /* 💛 Ban du propriétaire : dans SON salon (Diamant Gardien), avec ou sans Premium. */
   if(!person || !isMySalon(currentRoom)) return;
   if(person.role !== "membre"){
     toast("🛡 Protégé : on ne peut pas bannir les modérateurs, les modérateurs de confiance ni l'admin rdassh.");
@@ -4164,7 +4297,7 @@ function premiumBanFromSalon(id){
     if(room.banned.indexOf(id) < 0) room.banned.push(id);
     delete premiumMicIds[id]; delete premiumCamIds[id];
     closeSheet();
-    premiumLog("<b>" + esc(me.pseudo) + "</b> (" + (premium ? esc(premiumLabel()) : "propriétaire, diamant jaune") + ") a banni <b>" + esc(person.pseudo)
+    premiumLog("<b>" + esc(me.pseudo) + "</b> (" + (premium ? esc(premiumLabel()) : "propriétaire, Diamant Gardien") + ") a banni <b>" + esc(person.pseudo)
       + "</b> de son salon « " + esc(room.name) + " » (comportement).");
     $("roomMembersTitle").textContent = "👥 Connectés dans le salon (" + (room.people.length + 1) + ")";
     renderTiles(); renderPremiumPowers();
@@ -4176,7 +4309,7 @@ function premiumUnbanFromSalon(id){
   if(!person || !isMySalon(currentRoom)) return;
   currentRoom.banned = (currentRoom.banned || []).filter(function(x){ return x !== id; });
   if(currentRoom.people.indexOf(id) < 0) currentRoom.people.push(id);
-  premiumLog("<b>" + esc(me.pseudo) + "</b> (" + (premium ? esc(premiumLabel()) : "propriétaire, diamant jaune") + ") a levé le ban de <b>" + esc(person.pseudo)
+  premiumLog("<b>" + esc(me.pseudo) + "</b> (" + (premium ? esc(premiumLabel()) : "propriétaire, Diamant Gardien") + ") a levé le ban de <b>" + esc(person.pseudo)
     + "</b> dans son salon « " + esc(currentRoom.name) + " ».");
   $("roomMembersTitle").textContent = "👥 Connectés dans le salon (" + (currentRoom.people.length + 1) + ")";
   renderTiles(); renderPremiumPowers();
@@ -4191,8 +4324,20 @@ $("micBtn").addEventListener("click", function(){
 $("camBtn").addEventListener("click", function(){
   if(!micAllowed(currentRoom)){ toast("Pas de caméra dans ce salon : on écrit. La caméra, c'est dans les salons micro + caméra des Premium."); return; }
   if(!isAdult()){ toast("Caméra réservée aux 18 ans et plus."); return; }
+  /* Salons micro + caméra des membres : le SERVEUR décide (formule du
+     propriétaire : 5 € = pas de caméra, 10 € = 2 caméras, 25 € = 3).
+     On déclare la caméra au serveur (rtc-join) ; s'il refuse, il
+     renvoie « camera-refusee » et le bouton se recoupe tout seul. */
+  if(currentRoom && currentRoom.memberRoom && currentRoom.kind === "miccam" && !camOn
+     && currentRoom.cameraLimit === 0 && !(typeof isStaff === "function" && isStaff())){
+    toast("Pas de caméra dans ce salon : le propriétaire est Premium 5 € (micros seulement). Caméras avec le Premium 10 € (2) et 25 € (3).");
+    return;
+  }
   camOn = !camOn; updateAvButtons(); renderTiles();
   if(currentRoom && currentRoom.id==="reunions-equipe"){ if(camOn && typeof dlStartReunionCameras==="function") dlStartReunionCameras(); if(!camOn && typeof dlStopReunionCameras==="function") dlStopReunionCameras(); }
+  else if(currentRoom && currentRoom.memberRoom && currentRoom.kind === "miccam" && typeof dlRtcSend === "function"){
+    dlRtcSend({type: camOn ? "rtc-join" : "rtc-leave"});
+  }
   toast(camOn ? "Ta caméra est ouverte." : "Ta caméra est coupée.");
 });
 $("backRooms").addEventListener("click", function(){ exitSalonTo("salons"); });
@@ -5532,8 +5677,8 @@ function premiumTierDetailHTML(tier){
   var info = PREMIUM_TIERS[tier];
   return '<p>👑 <b style="color:var(--txt)">Premium payant : ' + tier + ' €</b> — '
     + 'donner le micro à <b style="color:var(--txt)">' + info.mics + ' personnes</b>'
-    + (info.cam ? ', <b style="color:var(--txt)">plus la caméra</b> pour elles' : '')
-    + (info.powers ? ', et <b style="color:var(--txt)">mute 30 secondes ou 3 minutes</b> dans ton salon' : '')
+    + (info.cams ? ', <b style="color:var(--txt)">plus ' + info.cams + ' caméras</b> en même temps dans ton salon' : ', <b style="color:var(--txt)">pas de caméra</b>')
+    + ', et le <b style="color:var(--txt)">⭐ Diamant Gardien</b> : <b style="color:var(--txt)">mute écriture et ban de ton salon</b>'
     + '.<br>⛔ Tous les Premium peuvent <b style="color:var(--txt)">bannir de leur salon</b> les gens qui se comportent mal, '
     + '<b style="color:var(--txt)">sauf les modérateurs, les modérateurs de confiance et l\'admin rdassh</b> : eux, les Premium ne peuvent pas les bannir.'
     + '.<br>📁📷🎵 <b style="color:var(--txt)">Envoyer des fichiers, des photos et de la musique</b> dans les salons et en privé, '
@@ -5575,7 +5720,7 @@ function choosePremiumSheet(after){
         var info = PREMIUM_TIERS[tier];
         return '<p><button class="btn gold" type="button" style="width:100%;justify-content:flex-start" '
           + 'onclick="buyPremiumTierFromSheet(' + tier + ')">👑 Premium ' + tier + ' € — 🎙 ' + info.mics + ' micros'
-          + (info.cam ? ' + 📷 caméra, mute 30 s / 3 min' : '')
+          + ' + 📷 ' + (info.cams || 0) + ' caméras · ⭐ Diamant Gardien'
           + ' · ban de ton salon (sauf modérateurs, confiance, rdassh)</button></p>';
       }).join("")
     + '<div class="actions"><button class="btn ghost" type="button" onclick="closeSheet()">Plus tard</button></div>');
@@ -5600,10 +5745,10 @@ function renderPremiumPlans(){
       ? '👑 <b style="color:var(--yellow)">Premium actif' + (untilTxt ? ' jusqu\'au ' + esc(untilTxt) : '') + '</b>'
         + ' — ton ' + esc(premiumLabel()) + ' (payé ' + premiumTier
         + ' € par PayPal sur le compte de l\'admin rdassh) : 🎙 micro à ' + premiumMicLimit() + ' personnes'
-        + (premiumTier === 25 ? ' + 📷 caméra, mute 30 secondes / 3 minutes dans ton salon' : '')
+        + ' + 📷 ' + (PREMIUM_TIERS[premiumTier] ? PREMIUM_TIERS[premiumTier].cams : 0) + ' caméras dans ton salon, ⭐ Diamant Gardien (mute écriture)'
         + ', ban de ton salon sauf modérateurs, confiance et rdassh. Tu peux prolonger avec les boutons ci-dessous.'
       : '👑 <b style="color:var(--txt)">Les Premium sont payants</b> (PayPal vers rdassh) : '
-        + '<b style="color:var(--txt)">5 € = 2 micros · 10 € = 3 micros · 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes</b>. '
+        + '<b style="color:var(--txt)">5 € = 2 micros (pas de caméra) · 10 € = 3 micros + 2 caméras · 25 € = 4 micros + 3 caméras</b>. '
         + 'Tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh.';
   }
   document.querySelectorAll("[data-tier-card]").forEach(function(card){
@@ -6624,7 +6769,7 @@ function renderModeration(){
     {t:"Recevoir les alertes harcèlement", d:"Les alertes arrivent tout de suite chez les modérateurs et chez rdassh.", ok:(typeof isStaff === "function" && isStaff())},
     {t:"🌊 Ban automatique anti-flood", d:"Le flood est détecté dans chaque salon : avertissement, mute, puis ban automatique par les modérateurs, signalé à rdassh. Ban à vie si récidive (confiance / admin).", ok:(typeof isStaff === "function" && isStaff())},
     {t:"💶 Amendes de retour", d:"Choisir petit ou grand délit pour une personne bannie : ban 3 h = 5 € pour revenir tout de suite, petit délit = 25 €, grand délit = 50 €, PayPal vers Roland.", ok:(typeof isStaff === "function" && isStaff())},
-    {t:"👑 Premium payant : ban de son salon", d:"Tous les Premium (5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes) peuvent bannir de LEUR salon les gens qui se comportent mal — sauf les modérateurs, les modérateurs de confiance et l'admin rdassh, que les Premium ne peuvent pas bannir.", ok:premium || (typeof isStaff === "function" && isStaff())},
+    {t:"👑 Premium payant : ban de son salon", d:"Tous les Premium (5 € = 2 micros sans caméra, 10 € = 3 micros + 2 caméras, 25 € = 4 micros + 3 caméras ; Diamant Gardien : mute écriture) peuvent bannir de LEUR salon les gens qui se comportent mal — sauf les modérateurs, les modérateurs de confiance et l'admin rdassh, que les Premium ne peuvent pas bannir.", ok:premium || (typeof isStaff === "function" && isStaff())},
     {t:"🔒 Sécurité DiamantLand", d:"Double sécurité, anti-robot, journal des actions, sauvegardes, mises à jour, HTTPS, PayPal officiel uniquement. On ne promet pas zéro piratage à 100 %, on met toutes les protections.", ok:(typeof isStaff === "function" && isStaff())}
   ];
   $("powersGrid").innerHTML = powers.map(function(p){
@@ -7073,13 +7218,21 @@ function dlLoadMemberRooms(){
         kind: room.kind || "chat",
         acces: room.acces || "tous",
         owner: mine ? "moi" : (room.ownerPseudo || ""),
+        ownerId: room.ownerId || null,
         ownerPseudo: room.ownerPseudo || "",
+        /* ⭐ Diamant Gardien : listes de modération du salon renvoyées
+           par le serveur au propriétaire et à l'équipe seulement. */
+        gardienMuted: (room.moderation && room.moderation.muted) || null,
+        gardienBanned: (room.moderation && room.moderation.banned) || null,
+        viewerMuted: room.viewerMuted === true,
+        cameraLimit: (room.cameraLimit === undefined ? null : room.cameraLimit),
         accent: room.kind === "clash" ? "#fb7185" : room.kind === "miccam" ? "#a78bfa" : "#22d3ee",
         name: room.nom || "Salon de membre",
         type: room.type === "prive" ? "prive" : "public",
         theme: room.theme || "",
         desc: (room.theme ? "Thème : " + room.theme + " · " : "")
-          + "Salon créé par " + (room.ownerPseudo || "un membre") + " sur DiamantLand.",
+          + "Salon créé par " + (room.ownerPseudo || "un membre") + " sur DiamantLand."
+          + (room.kind === "miccam" ? (room.cameraLimit === 0 ? " Propriétaire Premium 5 € : micros seulement, pas de caméra dans ce salon." : (typeof room.cameraLimit === "number" ? " Caméras : " + room.cameraLimit + " en même temps dans ce salon (formule du propriétaire)." : "")) : ""),
         imageUrl: room.imageUrl ? DL_API + room.imageUrl : null,
         imageBoutique: room.imageBoutique || null,
         ownerPower: room.ownerPower !== false,
@@ -7773,7 +7926,10 @@ function dlMsgHTML(m){
   return '<div class="msg' + (mine ? ' mine' : '') + '"'
     + (m.id != null ? ' data-msgid="' + m.id + '"' : '')
     + '><span class="who">'
-    + esc(m.pseudo) + ' ' + dlGemHTML(m.diamant, m.role, 16) + heure + '</span>'
+    + esc(m.pseudo) + ' ' + dlGemHTML(m.diamant, m.role, 16)
+    /* ⭐ Diamant Gardien à côté des messages du créateur, dans SON salon seulement. */
+    + ((typeof currentRoom !== "undefined" && currentRoom && currentRoom.memberRoom && currentRoom.ownerId && currentRoom.ownerPower !== false && m.userId === currentRoom.ownerId) ? ' ' + gardienGemHTML(16) : '')
+    + heure + '</span>'
     + body + delBtn + '</div>';
 }
 function dlRemoveMessage(id){
@@ -7826,6 +7982,67 @@ function dlAppendSys(text, cls){
   log.innerHTML += '<div class="msg ' + (cls || "sys") + '">' + esc(text) + '</div>';
   log.scrollTop = log.scrollHeight;
 }
+/* 👥 Bandeau de présence en bas de la vue salon (demande de Roland,
+   2026-12-22) : juste au-dessus de la case pour écrire, il dit qui est
+   dans CE salon (pseudos + nombre), et au toucher il déplie la liste
+   complète des présents, pseudos en entier. Il suit la même présence
+   que la liste des connectés (serveur, avec la minute d'affichage
+   après déconnexion portée par le serveur). */
+function presenceBannerPeople(){
+  if(!currentRoom || !me) return null;
+  var live = (typeof liveRoomId !== "undefined" && liveRoomId
+    && typeof ROOM_SERVER_IDS !== "undefined" && ROOM_SERVER_IDS[currentRoom.id] === liveRoomId);
+  if(live){
+    if(!livePresents) return null; /* connexion en cours */
+    return livePresents.filter(function(u){
+      return !(typeof dlInvisible !== "undefined" && dlInvisible && dlUser && u.id === dlUser.id);
+    }).map(function(u){
+      return {pseudo:u.pseudo, gem:dlGemHTML(u.diamant, u.role, 16),
+        note:roleLabel(mapServerRole(u.role)) + (u.ville ? " · " + u.ville : "") + (u.age ? " · " + u.age + " ans" : "")};
+    });
+  }
+  if(typeof roomPeople === "function"){
+    return roomPeople().map(function(p){
+      return {pseudo:p.pseudo, gem:pseudoGem(p, 16), note:roleLabel(p.role || "membre") + (p.ville ? " · " + p.ville : "")};
+    });
+  }
+  return [];
+}
+function renderPresenceBanner(){
+  var b = $("salonPresenceBanner");
+  if(!b) return;
+  var people = presenceBannerPeople();
+  if(!people){
+    b.textContent = "👥 Dans le salon : connexion…";
+  } else if(!people.length){
+    b.textContent = "👥 Dans le salon : personne pour le moment (0)";
+  } else {
+    b.innerHTML = "👥 Dans le salon : " + people.map(function(p){ return esc(p.pseudo); }).join(", ")
+      + ' <span class="spb-count">(' + people.length + ")</span> · appuie pour la liste";
+  }
+  var list = $("salonPresenceList");
+  if(list && !list.hidden) fillPresenceList();
+}
+function fillPresenceList(){
+  var list = $("salonPresenceList");
+  if(!list) return;
+  var people = presenceBannerPeople();
+  if(!people){ list.innerHTML = '<p style="color:var(--muted);margin:4px 0">Connexion au salon en cours…</p>'; return; }
+  if(!people.length){ list.innerHTML = '<p style="color:var(--muted);margin:4px 0">Personne dans ce salon pour le moment.</p>'; return; }
+  list.innerHTML = '<p style="color:var(--muted);margin:4px 0 8px"><b style="color:var(--txt)">' + people.length + ' personne' + (people.length > 1 ? 's' : '') + ' dans ce salon :</b></p>'
+    + people.map(function(p){
+      return '<div class="spb-person"><span class="spb-name">' + esc(p.pseudo) + '</span> ' + p.gem
+        + '<span style="color:var(--muted)">' + esc(p.note) + '</span></div>';
+    }).join("");
+}
+function togglePresenceList(){
+  var list = $("salonPresenceList");
+  var b = $("salonPresenceBanner");
+  if(!list) return;
+  list.hidden = !list.hidden;
+  if(b) b.setAttribute("aria-expanded", list.hidden ? "false" : "true");
+  if(!list.hidden) fillPresenceList();
+}
 /* La liste des connectés d'un salon en direct : UNIQUEMENT les vraies
    personnes renvoyées par le serveur (presents). Aucun profil inventé. */
 function renderLiveTiles(){
@@ -7835,6 +8052,7 @@ function renderLiveTiles(){
   if(!box) return;
   if(!livePresents){
     if(title) title.textContent = "👥 Connectés dans le salon (connexion…)";
+    renderPresenceBanner();
     return;
   }
   /* 🫥 Mode invisible de l'admin activé : on ne ré-affiche pas rdassh
@@ -7845,6 +8063,7 @@ function renderLiveTiles(){
   if(title) title.textContent = "👥 Connectés dans le salon (" + shownPresents.length + ")";
   if(!shownPresents.length){
     box.innerHTML = '<p style="color:var(--muted);padding:6px 2px">Personne d\'autre pour le moment dans ce salon.</p>';
+    renderPresenceBanner();
     return;
   }
   box.innerHTML = shownPresents.map(function(u){
@@ -7854,11 +8073,16 @@ function renderLiveTiles(){
       level:diamantLevel(u.diamant), count:1, hue:190, avatar:null};
     var note = (mine ? "toi · " : "") + esc(u.ville || "")
       + (u.age ? " · " + u.age + " ans" : "") + " · " + esc(roleLabel(person.role));
+    /* ⭐ Diamant Gardien : dans CE salon de membre, son créateur porte
+       le badge à côté de son pseudo (connectés). Nulle part ailleurs. */
+    var gardienBadge = (currentRoom.memberRoom && currentRoom.ownerId && currentRoom.ownerPower !== false && u.id === currentRoom.ownerId)
+      ? ' ' + gardienGemHTML(18) : '';
     return '<span class="connected-person">' + avatarHTML(person, 40)
       + '<span class="cp-main"><span class="cp-name">' + esc(u.pseudo) + (mine ? " (toi)" : "")
-      + ' ' + dlGemHTML(u.diamant, u.role, 18) + '</span>'
+      + ' ' + dlGemHTML(u.diamant, u.role, 18) + gardienBadge + '</span>'
       + '<span class="cp-sub">' + note + '</span></span></span>';
   }).join("");
+  renderPresenceBanner();
 }
 function dlEnterLiveRoom(r){
   var sid = ROOM_SERVER_IDS[r.id];
@@ -7891,6 +8115,7 @@ function dlEnterLiveRoom(r){
     msgs.forEach(function(m){ if(m && m.id != null) liveMsgIds[m.id] = true; });
     livePresents = res.data.presents || [];
     renderLiveTiles();
+    if(typeof renderPremiumPowers === "function") renderPremiumPowers();
     dlConnectWs(sid);
   });
 }
@@ -7923,9 +8148,10 @@ function dlConnectWs(sid){
     if(!data) return;
     if(data.type === "message" && data.message) dlAppendLiveMessage(data.message);
     else if(data.type === "message-supprime" && data.id) dlRemoveMessage(data.id);
-    else if(data.type === "presents"){ livePresents = data.presents || []; renderLiveTiles(); }
+    else if(data.type === "presents"){ livePresents = data.presents || []; renderLiveTiles(); if(typeof renderPremiumPowers === "function") renderPremiumPowers(); }
     else if(data.type === "bienvenue"){ dlHideConnBanner(); }
     else if(data.type === "erreur"){ dlAppendSys("⚠️ " + (data.erreur || "Message refusé par le serveur."), "flood"); }
+    else if(data.type === "camera-refusee"){ camOn = false; if(typeof updateAvButtons === "function") updateAvButtons(); dlAppendSys("📷 " + (data.erreur || "Caméra refusée par le serveur."), "flood"); toast("📷 " + (data.erreur || "Caméra refusée par le serveur.")); }
     /* Jeux pilotés par le serveur (mise à jour du 2026-12-19). */
     else if(data.type.indexOf("quiz-") === 0) dlQuizEvent(data);
     else if(data.type.indexOf("clash-") === 0) dlClashEvent(data);
@@ -8235,7 +8461,9 @@ function dlShowPremiumMsg(text){
 }
 
 /* Bouton « Acheter avec PayPal » d'une formule (5 / 10 / 25 €). */
-function dlLoadStaffOverview(){ var box=$("staffOverview"); if(!box){ var v=$("view-moderation"); if(!v) return; box=document.createElement("div"); box.id="staffOverview"; v.appendChild(box); } if(typeof canModerateFromServer!=="function"||!canModerateFromServer()){ box.innerHTML=""; return; } dlApi("GET","/api/staff/overview").then(function(r){ if(!r.ok){ box.innerHTML=""; return; } var d=r.data; box.innerHTML='<div class="card"><h3>Coin de l\'équipe — surveillance</h3><p>Total connectés : '+d.totalConnectes+'</p>'+d.salons.map(function(s){ return '<p><b>'+esc(s.roomId)+'</b> : '+s.presents.map(function(x){return esc(x.pseudo);}).join(", ")+'</p>'; }).join("")+'<h4>Signalements</h4>'+(d.reports.length?d.reports.map(function(x){return '<p>⚠ '+esc(x.fromPseudo)+' → '+esc(x.targetPseudo||"")+' : '+esc(x.motif)+' '+esc(x.message||"")+'</p>';}).join(""):'<p>Aucun signalement.</p>')+'<h4>Alertes flood possible</h4>'+(d.floodAlerts.length?d.floodAlerts.map(function(x){return '<p>🌊 '+esc(x.pseudo)+' ('+esc(x.roomId)+')</p>';}).join(""):'<p>Aucune alerte flood.</p>')+'</div>'; }); }
+function dlLoadStaffOverview(){ var box=$("staffOverview"); if(!box){ var v=$("view-moderation"); if(!v) return; box=document.createElement("div"); box.id="staffOverview"; v.appendChild(box); } if(typeof canModerateFromServer!=="function"||!canModerateFromServer()){ box.innerHTML=""; return; } dlApi("GET","/api/staff/overview").then(function(r){ if(!r.ok){ box.innerHTML=""; return; } var d=r.data; box.innerHTML='<div class="card"><h3>Coin de l\'équipe — surveillance</h3><p>Total connectés : '+d.totalConnectes+'</p>'+d.salons.map(function(s){ return '<p><b>'+esc(s.roomId)+'</b> : '+s.presents.map(function(x){return esc(x.pseudo);}).join(", ")+'</p>'; }).join("")+'<h4>Signalements</h4>'+(d.reports.length?d.reports.map(function(x){return '<p>⚠ '+esc(x.fromPseudo)+' → '+esc(x.targetPseudo||"")+' : '+esc(x.motif)+' '+esc(x.message||"")+'</p>';}).join(""):'<p>Aucun signalement.</p>')+'<h4>Alertes flood possible</h4>'+(d.floodAlerts.length?d.floodAlerts.map(function(x){return '<p>🌊 '+esc(x.pseudo)+' ('+esc(x.roomId)+')</p>';}).join(""):'<p>Aucune alerte flood.</p>')
++'<h4>⭐ Alertes des propriétaires (Diamant Gardien)</h4>'+((d.ownerAlerts&&d.ownerAlerts.length)?d.ownerAlerts.map(function(x){ var quand=x.at?new Date(x.at).toLocaleString('fr-FR'):''; var quoi=x.action==='mute'?'a mis en mute écriture':x.action==='ban'?'a banni de son salon':x.action==='alerte'?'🚨 ALERTE l\u2019équipe':'action'; var vise=x.targetPseudo?(' → <b>'+esc(x.targetPseudo)+'</b>'):''; var raison=x.raison?(' — « '+esc(x.raison)+' »'):''; return '<p>⭐ <b>'+esc(x.ownerPseudo||'')+'</b> '+quoi+vise+' dans le salon « '+esc(x.roomName||x.roomId||'')+' » <span style="color:var(--muted)">'+esc(quand)+'</span>'+raison+'</p>'; }).join(""):'<p>Aucune alerte de propriétaire.</p>')
++'</div>'; }); }
 function dlFloodSanction(userId, action){ dlApi("POST","/api/staff/flood-sanction",{userId:userId, action:action}).then(function(r){ toast(r.ok?("Sanction flood appliquée : "+action):((r.data&&r.data.erreur)||"Sanction refusée.")); if(r.ok) dlLoadStaffOverview(); }); }
 /* WebRTC Salon des Réunions : grille jusqu'à 4 caméras, signalisation par le WebSocket du salon (dlWs) */
 var dlRtcPeers={}, dlRtcStream=null;
