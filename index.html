@@ -278,6 +278,16 @@
   .member-card .avatar{width:50px; height:50px; font-size:1.15rem}
   .member-card h3{margin:0; font-size:1.12rem; display:flex; align-items:center; gap:7px; flex-wrap:wrap}
   .member-card .meta{color:var(--muted); font-size:.9rem; line-height:1.5}
+  .member-card-wrap{position:relative; display:flex}
+  .member-card-wrap .member-card{flex:1}
+  /* 🧹 Petite croix de l'admin déverrouillé : comptes invités seulement */
+  .guest-purge-x{position:absolute; top:8px; right:8px; z-index:2; width:30px; height:30px;
+    display:flex; align-items:center; justify-content:center; border-radius:999px;
+    border:1px solid rgba(248,113,113,.7); background:rgba(69,10,10,.92); color:#fecaca;
+    font-size:1.05rem; font-weight:900; line-height:1; cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .guest-purge-x:hover,.guest-purge-x:focus-visible{background:#7f1d1d; color:#fff;
+    outline:2px solid #fca5a5; outline-offset:2px}
   .status-badge{font-size:.74rem; font-weight:800; padding:3px 10px; border-radius:999px}
   /* 🔴 Petit point rouge des déjà-bannis : équipe seulement (rdassh + modérateurs) */
   .ban-dot{display:inline-block; width:10px; height:10px; border-radius:50%; flex:0 0 auto;
@@ -4451,14 +4461,25 @@ function renderMembers(){
         : "Ici, seule ta fiche est affichée : les autres membres connectés se voient dans les salons, à côté des messages.")
     : "";
   $("membersGrid").innerHTML = list.length ? list.map(function(p){
-    return '<button class="card member-card" type="button" onclick="'
+    /* 🧹 Petite croix ✕ de Roland (admin DÉVERROUILLÉ seulement, confirmé
+       par isSiteAdmin) : uniquement à côté d'un compte INVITÉ, jamais
+       pour un compte inscrit, jamais pour l'admin, jamais pour soi.
+       Un appui ouvre la confirmation qui affiche le pseudo ; la
+       suppression part ensuite au serveur (/api/admin/purge-guest). */
+    var purgeCross = (p.guest === true && !p.isMe && p.role !== "admin"
+        && typeof isSiteAdmin === "function" && isSiteAdmin())
+      ? '<button class="guest-purge-x" type="button" title="Supprimer ce compte invité" '
+        + 'aria-label="Supprimer ce compte invité" '
+        + 'onclick="openPurgeGuestSheet(\'' + p.id + '\')">✕</button>'
+      : '';
+    return '<div class="member-card-wrap"><button class="card member-card" type="button" onclick="'
       + (p.isMe ? "openProfile(me, true)" : "openProfileById('" + p.id + "')") + '">'
       + '<span class="head">' + avatarHTML(p)
       + '<span><h3>' + esc(p.pseudo) + (p.isMe ? ' (toi)' : '') + ' ' + pseudoGem(p,20) + statusBadge(p) + '</h3>'
       + '<span class="meta">' + esc(roleLabel(p.role)) + accessBadge(p) + '</span></span></span>'
       + '<span class="meta">📍 ' + esc(p.ville) + ' · ' + esc(p.dept || deptLabel(villeDept(p.ville)) || "") + ' · ' + esc(p.region)
       + (p.age ? '<br>' + p.age + ' ans · ' + (p.sexe==="F" ? "Femme" : "Homme") : '<br>Fondateur de DiamantLand')
-      + '<br>' + esc(levelLabel(p)) + '</span></button>';
+      + '<br>' + esc(levelLabel(p)) + '</span></button>' + purgeCross + '</div>';
   }).join("") : '<div class="card empty">Aucune fiche ne correspond à cette recherche.<br>Les personnes connectées dans les salons apparaissent à côté des messages, dans chaque salon.</div>';
 }
 function renderRanking(){
@@ -5019,6 +5040,51 @@ function promoteFromPseudo(id, role){
     if(p) openProfile(p, false); /* la fiche se rouvre avec le nouveau diamant */
   });
 }
+/* 🧹 Ménage des comptes invités d'essai (demandé par Roland le
+   2026-12-22) : sur la fiche d'un compte INVITÉ (sans e-mail), l'admin
+   déverrouillé — et lui seul — voit un bouton pour supprimer ce compte
+   invité et libérer son pseudo (ex. l'ancien invité « Cannelle » qui
+   bloquait l'inscription, ou un invité de test). Un compte inscrit ne
+   montre jamais ce bouton et le serveur refuserait de toute façon. */
+function adminPurgeGuestHTML(p){
+  if(!p || p.guest !== true || !isSiteAdmin()) return "";
+  return '<div class="admin-promote"><h3>🧹 Compte invité d\u2019essai</h3>'
+    + '<p><b style="color:#fff">' + esc(p.pseudo) + '</b> est un <b style="color:#fff">compte invité</b> '
+    + '(sans e-mail ni mot de passe) : tant qu\u2019il existe, son pseudo reste bloqué. '
+    + 'Tu peux le supprimer pour libérer le pseudo — compte d\u2019essai à nettoyer, '
+    + 'ou vrai compte à inscrire ensuite avec ce pseudo.</p>'
+    + '<div class="promote-btns">'
+    + '<button class="btn danger" type="button" onclick="openPurgeGuestSheet(\'' + p.id + '\')">🗑 Supprimer ce compte invité</button>'
+    + '</div></div>';
+}
+function openPurgeGuestSheet(id){
+  var p = memberById(id);
+  if(!p) return;
+  if(!isSiteAdmin()){ toast("🔒 Pouvoirs admin non confirmés par le serveur : seul rdassh supprime les comptes invités."); return; }
+  if(p.guest !== true || p.role === "admin"){ toast("🧹 Seul un compte invité peut être supprimé : ce compte ne l\u2019est pas."); return; }
+  openSheet('<h2>Supprimer le compte invité « ' + esc(p.pseudo) + ' » ?</h2>'
+    + '<p>Le compte invité <b style="color:var(--txt)">' + esc(p.pseudo) + '</b> sera '
+    + '<b style="color:var(--txt)">supprimé pour de bon</b>, lui et ses sessions, '
+    + 'et son pseudo redeviendra libre. C\u2019est définitif.</p>'
+    + '<p>Un compte inscrit (avec e-mail) ne peut jamais être supprimé par ce bouton.</p>'
+    + '<div class="actions">'
+    + '<button class="btn danger" type="button" onclick="confirmPurgeGuest(\'' + p.id + '\')">Oui, supprimer « ' + esc(p.pseudo) + ' »</button>'
+    + '<button class="btn ghost" type="button" onclick="openProfileById(\'' + p.id + '\')">Annuler</button></div>');
+}
+function confirmPurgeGuest(id){
+  var p = memberById(id);
+  if(!p) return;
+  if(!isSiteAdmin() || p.guest !== true || p.role === "admin") return;
+  closeSheet();
+  if(typeof dlAdminPurgeGuest !== "function") return;
+  dlAdminPurgeGuest(p, function(){
+    modLog.unshift({txt:"<b>rdassh</b> : compte invité <b>" + esc(p.pseudo) + "</b> supprimé, pseudo libéré."});
+    MEMBERS = MEMBERS.filter(function(m){ return m.id !== p.id; });
+    renderModeration(); renderMembers(); renderRanking();
+    if(typeof dlLoadMembers === "function") dlLoadMembers(); /* la liste repart du serveur */
+    toast("🧹 Compte invité « " + p.pseudo + " » supprimé : son pseudo est libre.");
+  });
+}
 /* 💎 Garde ton diamant — choix 1 : rattacher un e-mail (gratuit).
    POST /api/me/attach {email, password} (jeton requis) : le compte
    invité devient un vrai compte, avec le même pseudo et le même
@@ -5121,6 +5187,7 @@ function openProfile(p, isMe){
         + esc(p.pseudo) + ' <b style="color:var(--txt)">de ton salon</b> s\'il se comporte mal, depuis la page de ton salon'
         + (premiumTier === 25 ? ', et le mettre en mute 30 secondes ou 3 minutes' : '') + '.</p>';
     html += adminPromoteHTML(p);
+    html += adminPurgeGuestHTML(p);
     html += '<div class="actions">'
       + '<button class="btn gold" type="button" onclick="giftSheet(\'' + p.id + '\')">Cadeau animé</button>'
       + (p.role!=="membre" ? '<button class="btn ghost" type="button" onclick="donateSheet(\'' + p.id + '\')">💝 Faire un don</button>' : '')
@@ -7120,6 +7187,9 @@ function personFromServerMember(m){
     formerPseudos:(m.previousPseudos || []).slice()};
   /* Drapeau « banni » renvoyé par le serveur, pour l'équipe seulement. */
   if(m.banni === true) p.banniServeur = true;
+  /* Compte invité (sans e-mail) : sert au bouton admin « Supprimer ce
+     compte invité » (ménage des comptes d'essai, pseudo libéré). */
+  if(m.guest === true) p.guest = true;
   if(m.dons) p.dons = m.dons;
   if(m.badgeConfiance) p.badgeConfiance = true;
   p.floodStage = m.floodStage || null; p.floodSanctions = m.floodSanctions || [];
@@ -7540,6 +7610,8 @@ $("loginBtn").addEventListener("click", dlLogin);
    Les corps de requête sont EXACTEMENT ceux qu'attend le serveur :
    - POST /api/admin/set-role {userId, role} avec le rôle serveur
      (membre | moderateur | moderateur_confiance) ;
+   - POST /api/admin/purge-guest {userId} pour supprimer un compte
+     INVITÉ d'essai (admin déverrouillé seulement, pseudo libéré) ;
    - POST /api/staff/ban {userId, heures: 3|24, amende} ou
      {userId, permanent: true, amende} pour le ban à vie ;
    - POST /api/staff/unban {userId}.
@@ -7548,6 +7620,16 @@ $("loginBtn").addEventListener("click", dlLogin);
 function dlAdminSetRole(p, siteRole, applyFn){
   var serverRole = {membre:"membre", moderateur:"moderateur", confiance:"moderateur_confiance"}[siteRole] || "membre";
   dlApi("POST", "/api/admin/set-role", {userId:p.id, role:serverRole}).then(function(res){
+    if(res.ok && res.data && res.data.ok !== false) applyFn();
+    else toast("⛔ Le serveur refuse : " + ((res.data && res.data.erreur) || "pouvoirs admin non confirmés par le serveur."));
+  });
+}
+/* 🧹 Supprimer un compte INVITÉ d'essai (POST /api/admin/purge-guest,
+   admin déverrouillé seulement) : le serveur supprime l'invité et ses
+   sessions, le pseudo redevient libre. Un compte inscrit n'est jamais
+   supprimé par cette voie (le serveur refuse, son erreur s'affiche). */
+function dlAdminPurgeGuest(p, applyFn){
+  dlApi("POST", "/api/admin/purge-guest", {userId:p.id}).then(function(res){
     if(res.ok && res.data && res.data.ok !== false) applyFn();
     else toast("⛔ Le serveur refuse : " + ((res.data && res.data.erreur) || "pouvoirs admin non confirmés par le serveur."));
   });
