@@ -280,7 +280,7 @@
   .member-card .meta{color:var(--muted); font-size:.9rem; line-height:1.5}
   .member-card-wrap{position:relative; display:flex}
   .member-card-wrap .member-card{flex:1}
-  /* 🧹 Petite croix de l'admin déverrouillé : comptes invités seulement */
+  /* 🧹 Petite croix de l'admin déverrouillé : tous comptes sauf l'admin */
   .guest-purge-x{position:absolute; top:8px; right:8px; z-index:2; width:30px; height:30px;
     display:flex; align-items:center; justify-content:center; border-radius:999px;
     border:1px solid rgba(248,113,113,.7); background:rgba(69,10,10,.92); color:#fecaca;
@@ -4462,14 +4462,17 @@ function renderMembers(){
     : "";
   $("membersGrid").innerHTML = list.length ? list.map(function(p){
     /* 🧹 Petite croix ✕ de Roland (admin DÉVERROUILLÉ seulement, confirmé
-       par isSiteAdmin) : uniquement à côté d'un compte INVITÉ, jamais
-       pour un compte inscrit, jamais pour l'admin, jamais pour soi.
-       Un appui ouvre la confirmation qui affiche le pseudo ; la
-       suppression part ensuite au serveur (/api/admin/purge-guest). */
-    var purgeCross = (p.guest === true && !p.isMe && p.role !== "admin"
+       par isSiteAdmin) : à côté de TOUS les comptes sauf l'admin et
+       soi-même — invités ET inscrits (élargissement du 2026-12-22 au
+       soir pour enlever aussi les comptes d'essai inscrits, ex.
+       VerifC1512). Un appui ouvre la confirmation qui affiche le
+       pseudo ; la suppression part ensuite au serveur
+       (/api/admin/purge-guest, qui refuse seul le compte fondateur). */
+    var purgeLabel = p.guest === true ? "Supprimer ce compte invité" : "Supprimer ce compte";
+    var purgeCross = (!p.isMe && p.role !== "admin"
         && typeof isSiteAdmin === "function" && isSiteAdmin())
-      ? '<button class="guest-purge-x" type="button" title="Supprimer ce compte invité" '
-        + 'aria-label="Supprimer ce compte invité" '
+      ? '<button class="guest-purge-x" type="button" title="' + purgeLabel + '" '
+        + 'aria-label="' + purgeLabel + '" '
         + 'onclick="openPurgeGuestSheet(\'' + p.id + '\')">✕</button>'
       : '';
     return '<div class="member-card-wrap"><button class="card member-card" type="button" onclick="'
@@ -5040,33 +5043,55 @@ function promoteFromPseudo(id, role){
     if(p) openProfile(p, false); /* la fiche se rouvre avec le nouveau diamant */
   });
 }
-/* 🧹 Ménage des comptes invités d'essai (demandé par Roland le
-   2026-12-22) : sur la fiche d'un compte INVITÉ (sans e-mail), l'admin
-   déverrouillé — et lui seul — voit un bouton pour supprimer ce compte
-   invité et libérer son pseudo (ex. l'ancien invité « Cannelle » qui
-   bloquait l'inscription, ou un invité de test). Un compte inscrit ne
-   montre jamais ce bouton et le serveur refuserait de toute façon. */
+/* 🧹 Ménage des comptes d'essai (demandé par Roland le 2026-12-22) :
+   sur la fiche d'un compte — invité OU inscrit — l'admin déverrouillé,
+   et lui seul, voit un bouton pour supprimer ce compte et libérer son
+   pseudo (ex. l'ancien invité « Cannelle » qui bloquait l'inscription,
+   ou le compte d'essai inscrit « VerifC1512 »). Élargissement du
+   2026-12-22 au soir : les comptes inscrits ordinaires sont aussi
+   supprimables (Roland ne veut garder que rdassh et la vraie
+   Cannelle). Le compte de l'admin lui-même ne montre jamais ce
+   bouton, et le serveur refuse de toute façon de le supprimer. */
 function adminPurgeGuestHTML(p){
-  if(!p || p.guest !== true || !isSiteAdmin()) return "";
-  return '<div class="admin-promote"><h3>🧹 Compte invité d\u2019essai</h3>'
-    + '<p><b style="color:#fff">' + esc(p.pseudo) + '</b> est un <b style="color:#fff">compte invité</b> '
-    + '(sans e-mail ni mot de passe) : tant qu\u2019il existe, son pseudo reste bloqué. '
-    + 'Tu peux le supprimer pour libérer le pseudo — compte d\u2019essai à nettoyer, '
-    + 'ou vrai compte à inscrire ensuite avec ce pseudo.</p>'
+  if(!p || p.isMe || p.role === "admin" || !isSiteAdmin()) return "";
+  if(p.guest === true){
+    return '<div class="admin-promote"><h3>🧹 Compte invité d\u2019essai</h3>'
+      + '<p><b style="color:#fff">' + esc(p.pseudo) + '</b> est un <b style="color:#fff">compte invité</b> '
+      + '(sans e-mail ni mot de passe) : tant qu\u2019il existe, son pseudo reste bloqué. '
+      + 'Tu peux le supprimer pour libérer le pseudo — compte d\u2019essai à nettoyer, '
+      + 'ou vrai compte à inscrire ensuite avec ce pseudo.</p>'
+      + '<div class="promote-btns">'
+      + '<button class="btn danger" type="button" onclick="openPurgeGuestSheet(\'' + p.id + '\')">🗑 Supprimer ce compte invité</button>'
+      + '</div></div>';
+  }
+  return '<div class="admin-promote"><h3>🧹 Supprimer ce compte</h3>'
+    + '<p><b style="color:#fff">' + esc(p.pseudo) + '</b> est un <b style="color:#fff">vrai compte inscrit</b> '
+    + '(avec e-mail). Si c\u2019est un compte d\u2019essai à nettoyer, tu peux le supprimer '
+    + 'pour de bon : le compte et ses sessions disparaissent, et son pseudo redevient libre.</p>'
     + '<div class="promote-btns">'
-    + '<button class="btn danger" type="button" onclick="openPurgeGuestSheet(\'' + p.id + '\')">🗑 Supprimer ce compte invité</button>'
+    + '<button class="btn danger" type="button" onclick="openPurgeGuestSheet(\'' + p.id + '\')">🗑 Supprimer ce compte</button>'
     + '</div></div>';
 }
 function openPurgeGuestSheet(id){
   var p = memberById(id);
   if(!p) return;
-  if(!isSiteAdmin()){ toast("🔒 Pouvoirs admin non confirmés par le serveur : seul rdassh supprime les comptes invités."); return; }
-  if(p.guest !== true || p.role === "admin"){ toast("🧹 Seul un compte invité peut être supprimé : ce compte ne l\u2019est pas."); return; }
-  openSheet('<h2>Supprimer le compte invité « ' + esc(p.pseudo) + ' » ?</h2>'
-    + '<p>Le compte invité <b style="color:var(--txt)">' + esc(p.pseudo) + '</b> sera '
-    + '<b style="color:var(--txt)">supprimé pour de bon</b>, lui et ses sessions, '
+  if(!isSiteAdmin()){ toast("🔒 Pouvoirs admin non confirmés par le serveur : seul rdassh supprime les comptes."); return; }
+  if(p.isMe || p.role === "admin"){ toast("🧹 Le compte du fondateur ne peut pas être supprimé."); return; }
+  if(p.guest === true){
+    openSheet('<h2>Supprimer le compte invité « ' + esc(p.pseudo) + ' » ?</h2>'
+      + '<p>Le compte invité <b style="color:var(--txt)">' + esc(p.pseudo) + '</b> sera '
+      + '<b style="color:var(--txt)">supprimé pour de bon</b>, lui et ses sessions, '
+      + 'et son pseudo redeviendra libre. C\u2019est définitif.</p>'
+      + '<div class="actions">'
+      + '<button class="btn danger" type="button" onclick="confirmPurgeGuest(\'' + p.id + '\')">Oui, supprimer « ' + esc(p.pseudo) + ' »</button>'
+      + '<button class="btn ghost" type="button" onclick="openProfileById(\'' + p.id + '\')">Annuler</button></div>');
+    return;
+  }
+  openSheet('<h2>Supprimer le compte « ' + esc(p.pseudo) + ' » ?</h2>'
+    + '<p>C\u2019est un vrai compte inscrit : il sera supprimé pour de bon.</p>'
+    + '<p>Le compte <b style="color:var(--txt)">' + esc(p.pseudo) + '</b> et ses sessions '
+    + 'seront <b style="color:var(--txt)">supprimés définitivement</b>, '
     + 'et son pseudo redeviendra libre. C\u2019est définitif.</p>'
-    + '<p>Un compte inscrit (avec e-mail) ne peut jamais être supprimé par ce bouton.</p>'
     + '<div class="actions">'
     + '<button class="btn danger" type="button" onclick="confirmPurgeGuest(\'' + p.id + '\')">Oui, supprimer « ' + esc(p.pseudo) + ' »</button>'
     + '<button class="btn ghost" type="button" onclick="openProfileById(\'' + p.id + '\')">Annuler</button></div>');
@@ -5074,15 +5099,15 @@ function openPurgeGuestSheet(id){
 function confirmPurgeGuest(id){
   var p = memberById(id);
   if(!p) return;
-  if(!isSiteAdmin() || p.guest !== true || p.role === "admin") return;
+  if(!isSiteAdmin() || p.isMe || p.role === "admin") return;
   closeSheet();
   if(typeof dlAdminPurgeGuest !== "function") return;
   dlAdminPurgeGuest(p, function(){
-    modLog.unshift({txt:"<b>rdassh</b> : compte invité <b>" + esc(p.pseudo) + "</b> supprimé, pseudo libéré."});
+    modLog.unshift({txt:"<b>rdassh</b> : compte <b>" + esc(p.pseudo) + "</b> supprimé, pseudo libéré."});
     MEMBERS = MEMBERS.filter(function(m){ return m.id !== p.id; });
     renderModeration(); renderMembers(); renderRanking();
     if(typeof dlLoadMembers === "function") dlLoadMembers(); /* la liste repart du serveur */
-    toast("🧹 Compte invité « " + p.pseudo + " » supprimé : son pseudo est libre.");
+    toast("🧹 Compte « " + p.pseudo + " » supprimé : son pseudo est libre.");
   });
 }
 /* 💎 Garde ton diamant — choix 1 : rattacher un e-mail (gratuit).
@@ -7611,7 +7636,8 @@ $("loginBtn").addEventListener("click", dlLogin);
    - POST /api/admin/set-role {userId, role} avec le rôle serveur
      (membre | moderateur | moderateur_confiance) ;
    - POST /api/admin/purge-guest {userId} pour supprimer un compte
-     INVITÉ d'essai (admin déverrouillé seulement, pseudo libéré) ;
+     d'essai, invité ou inscrit (admin déverrouillé seulement, pseudo
+     libéré ; seul le compte du fondateur est refusé) ;
    - POST /api/staff/ban {userId, heures: 3|24, amende} ou
      {userId, permanent: true, amende} pour le ban à vie ;
    - POST /api/staff/unban {userId}.
@@ -7624,10 +7650,11 @@ function dlAdminSetRole(p, siteRole, applyFn){
     else toast("⛔ Le serveur refuse : " + ((res.data && res.data.erreur) || "pouvoirs admin non confirmés par le serveur."));
   });
 }
-/* 🧹 Supprimer un compte INVITÉ d'essai (POST /api/admin/purge-guest,
-   admin déverrouillé seulement) : le serveur supprime l'invité et ses
-   sessions, le pseudo redevient libre. Un compte inscrit n'est jamais
-   supprimé par cette voie (le serveur refuse, son erreur s'affiche). */
+/* 🧹 Supprimer un compte d'essai (POST /api/admin/purge-guest,
+   admin déverrouillé seulement) : le serveur supprime le compte —
+   invité ou inscrit ordinaire — et ses sessions, le pseudo
+   redevient libre. Seul le compte du fondateur (rdassh) est refusé
+   par le serveur ; son erreur s'affiche alors telle quelle. */
 function dlAdminPurgeGuest(p, applyFn){
   dlApi("POST", "/api/admin/purge-guest", {userId:p.id}).then(function(res){
     if(res.ok && res.data && res.data.ok !== false) applyFn();
