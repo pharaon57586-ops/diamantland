@@ -8031,7 +8031,7 @@ function fillPresenceList(){
   if(!people.length){ list.innerHTML = '<p style="color:var(--muted);margin:4px 0">Personne dans ce salon pour le moment.</p>'; return; }
   list.innerHTML = '<p style="color:var(--muted);margin:4px 0 8px"><b style="color:var(--txt)">' + people.length + ' personne' + (people.length > 1 ? 's' : '') + ' dans ce salon :</b></p>'
     + people.map(function(p){
-      return '<div class="spb-person"><button type="button" class="spb-name spb-link" onclick="openProfileById(\\'' + p.id + '\\')">' + esc(p.pseudo) + '</button></div>';
+      return '<div class="spb-person"><button type="button" class="spb-name spb-link" onclick="openProfileById(\'' + p.id + '\')">' + esc(p.pseudo) + '</button></div>';
     }).join("");
 }
 function togglePresenceList(){
