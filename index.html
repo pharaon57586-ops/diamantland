@@ -1290,6 +1290,36 @@
 
         <div class="rooms-names" id="roomsNames" aria-label="Les noms des 10 salons publics et des 10 salons privés"></div>
         <div id="privateWaitBanner"></div>
+        <h3 class="section-title" id="createRoomTitle">Créer ton propre salon <span class="tag priv">💎 Beaucoup de diamants ou Premium</span></h3>
+        <div class="card">
+          <p style="margin-top:0;color:var(--muted);line-height:1.55">Après, quand tu auras <b style="color:var(--txt)">gagné beaucoup de diamants</b>, tu pourras faire <b style="color:var(--txt)">ton propre salon</b>, avec sa page simple (messages en haut, connectés à côté, Envoyer en bas) : débloqué au <b style="color:var(--txt)">diamant violet</b> ou à <b style="color:var(--txt)">500 points diamants</b>, ou tout de suite avec le <b style="color:var(--txt)">Premium payant dès 5 €</b> (5 € = 2 micros et pas de caméra, 10 € = 3 micros et 2 caméras, 25 € = 4 micros et 3 caméras ; tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh ; il te fait aussi garder tes diamants d'une visite à l'autre). Ton salon apparaît dans la page « Salons des membres » et s'ouvre sur sa page simple, avec ses messages en haut et son tchat d'écriture en bas. <b style="color:var(--txt)">Pas de micro dans ton salon, sauf si tu crées un salon clash.</b> <b style="color:var(--txt)">Le salon micro + caméra est réservé aux Premium.</b> Le karaoké, c'est uniquement dans le Salon Karaoké. <b style="color:var(--txt)">Avec le diamant gris, tu peux déjà ouvrir un salon public sans micro ni caméra</b> ; et avec le <b style="color:var(--txt)">Premium</b>, quand tu tiens ton salon, tu portes le <b style="color:var(--txt)">Diamant Gardien</b> (ambre, avec une petite étoile) : tu peux <b style="color:var(--txt)">bannir de ton salon et mettre en mute l'écriture</b> des gens dans ton salon — dans ton salon seulement, et jamais contre l'équipe. <b style="color:var(--txt)">Sans Premium (salon public au diamant gris), pas de Diamant Gardien</b> : tu gardes le bouton « 🚨 Alerter l'équipe » dans ton salon pour prévenir les modérateurs.</p>
+          <div id="createProgress" style="margin-bottom:16px"></div>
+          <div class="filters" style="margin-bottom:12px">
+            <input id="newRoomName" maxlength="40" placeholder="Nom de ton salon (ex. : Le salon de rdassh)" aria-label="Nom du salon">
+            <input id="newRoomTheme" maxlength="60" placeholder="Thème de ton salon (ex. : cinéma, jardin, souvenirs…)" aria-label="Thème du salon">
+            <select id="newRoomType" aria-label="Salon public ou privé">
+              <option value="public">🌐 Salon public — tout le monde peut entrer</option>
+              <option value="prive">🚪 Salon privé — demandes d'entrée, j'accepte ou je refuse</option>
+            </select>
+            <select id="newRoomKind" aria-label="Type de salon créé">
+              <option value="chat">Tchat écrit (pas de micro)</option>
+              <option value="clash">Salon clash (micro autorisé)</option>
+              <option value="miccam">Salon micro + caméra (👑 Premium)</option>
+              <option value="quizmusical">🎵 Quiz Musical (blind test, sans micro)</option>
+            </select>
+            <select id="newRoomAcces" aria-label="Qui peut entrer dans ton salon">
+              <option value="tous">👥 Tout le monde peut entrer</option>
+              <option value="hommes">♂️ Hommes seulement</option>
+              <option value="femmes">♀️ Femmes seulement</option>
+            </select>
+            <select id="newRoomImage" aria-label="Image de ton salon (Premium seulement)" hidden>
+              <option value="">Aucune image</option>
+            </select>
+            <button class="btn gold" id="createRoomBtn" type="button">Créer mon salon</button>
+          </div>
+          <p style="margin:0 0 10px;color:var(--muted);line-height:1.55"><b style="color:var(--txt)">Public ou privé, c'est toi qui choisis :</b> en <b style="color:var(--txt)">public</b>, tout le monde peut entrer tout de suite dans ton salon. En <b style="color:var(--txt)">privé</b>, les gens doivent d'abord <b style="color:var(--txt)">rester 1 heure sur le site</b>, puis ils t'envoient une <b style="color:var(--txt)">demande d'entrée</b> et tu <b style="color:var(--txt)">acceptes ou refuses</b> qui tu veux, depuis la page de ton salon (toi, le propriétaire, tu entres dans ton salon sans attendre). <b style="color:var(--txt)">Les modérateurs, les modérateurs de confiance et l'admin rdassh peuvent toujours entrer partout, sans attendre</b>, même dans ton salon privé.</p>
+          <p id="premiumState" style="margin:0;color:var(--muted);line-height:1.55"></p>
+        </div>
         <div id="staffRoomSection"></div>
         <div class="card" style="margin:18px 0">
           <h3 style="margin-top:0">💎 Les salons des membres ont leur page</h3>
@@ -1344,38 +1374,13 @@
     <section class="view" id="view-salons-membres" aria-label="Salons des membres">
       <h2 class="page">💎 Les salons des membres</h2>
       <p class="lede">Ce sont les salons créés par les membres de DiamantLand : <b style="color:var(--txt)">tout le monde les voit ici</b>, et tout le monde peut entrer dans les publics. Les <b style="color:var(--txt)">privés sont réservés aux Premium</b>. Appuie sur un salon pour entrer : <b style="color:var(--txt)">messages en haut, connectés à côté, Envoyer en bas</b>.</p>
-        <h3 class="section-title">Créer ton propre salon <span class="tag priv">💎 Beaucoup de diamants ou Premium</span></h3>
-        <div class="card">
-          <p style="margin-top:0;color:var(--muted);line-height:1.55">Après, quand tu auras <b style="color:var(--txt)">gagné beaucoup de diamants</b>, tu pourras faire <b style="color:var(--txt)">ton propre salon</b>, avec sa page simple (messages en haut, connectés à côté, Envoyer en bas) : débloqué au <b style="color:var(--txt)">diamant violet</b> ou à <b style="color:var(--txt)">500 points diamants</b>, ou tout de suite avec le <b style="color:var(--txt)">Premium payant dès 5 €</b> (5 € = 2 micros et pas de caméra, 10 € = 3 micros et 2 caméras, 25 € = 4 micros et 3 caméras ; tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh ; il te fait aussi garder tes diamants d'une visite à l'autre). Ton salon apparaît dans la page « Salons des membres » et s'ouvre sur sa page simple, avec ses messages en haut et son tchat d'écriture en bas. <b style="color:var(--txt)">Pas de micro dans ton salon, sauf si tu crées un salon clash.</b> <b style="color:var(--txt)">Le salon micro + caméra est réservé aux Premium.</b> Le karaoké, c'est uniquement dans le Salon Karaoké. <b style="color:var(--txt)">Avec le diamant gris, tu peux déjà ouvrir un salon public sans micro ni caméra</b> ; et avec le <b style="color:var(--txt)">Premium</b>, quand tu tiens ton salon, tu portes le <b style="color:var(--txt)">Diamant Gardien</b> (ambre, avec une petite étoile) : tu peux <b style="color:var(--txt)">bannir de ton salon et mettre en mute l'écriture</b> des gens dans ton salon — dans ton salon seulement, et jamais contre l'équipe. <b style="color:var(--txt)">Sans Premium (salon public au diamant gris), pas de Diamant Gardien</b> : tu gardes le bouton « 🚨 Alerter l'équipe » dans ton salon pour prévenir les modérateurs.</p>
-          <div id="createProgress" style="margin-bottom:16px"></div>
-          <div class="filters" style="margin-bottom:12px">
-            <input id="newRoomName" maxlength="40" placeholder="Nom de ton salon (ex. : Le salon de rdassh)" aria-label="Nom du salon">
-            <input id="newRoomTheme" maxlength="60" placeholder="Thème de ton salon (ex. : cinéma, jardin, souvenirs…)" aria-label="Thème du salon">
-            <select id="newRoomType" aria-label="Salon public ou privé">
-              <option value="public">🌐 Salon public — tout le monde peut entrer</option>
-              <option value="prive">🚪 Salon privé — demandes d'entrée, j'accepte ou je refuse</option>
-            </select>
-            <select id="newRoomKind" aria-label="Type de salon créé">
-              <option value="chat">Tchat écrit (pas de micro)</option>
-              <option value="clash">Salon clash (micro autorisé)</option>
-              <option value="miccam">Salon micro + caméra (👑 Premium)</option>
-              <option value="quizmusical">🎵 Quiz Musical (blind test, sans micro)</option>
-            </select>
-            <select id="newRoomAcces" aria-label="Qui peut entrer dans ton salon">
-              <option value="tous">👥 Tout le monde peut entrer</option>
-              <option value="hommes">♂️ Hommes seulement</option>
-              <option value="femmes">♀️ Femmes seulement</option>
-            </select>
-            <select id="newRoomImage" aria-label="Image de ton salon (Premium seulement)" hidden>
-              <option value="">Aucune image</option>
-            </select>
-            <button class="btn gold" id="createRoomBtn" type="button">Créer mon salon</button>
-          </div>
-          <p style="margin:0 0 10px;color:var(--muted);line-height:1.55"><b style="color:var(--txt)">Public ou privé, c'est toi qui choisis :</b> en <b style="color:var(--txt)">public</b>, tout le monde peut entrer tout de suite dans ton salon. En <b style="color:var(--txt)">privé</b>, les gens doivent d'abord <b style="color:var(--txt)">rester 1 heure sur le site</b>, puis ils t'envoient une <b style="color:var(--txt)">demande d'entrée</b> et tu <b style="color:var(--txt)">acceptes ou refuses</b> qui tu veux, depuis la page de ton salon (toi, le propriétaire, tu entres dans ton salon sans attendre). <b style="color:var(--txt)">Les modérateurs, les modérateurs de confiance et l'admin rdassh peuvent toujours entrer partout, sans attendre</b>, même dans ton salon privé.</p>
-          <p id="premiumState" style="margin:0;color:var(--muted);line-height:1.55"></p>
-        </div>
-      <div id="memberRoomsSection"></div>
 
+      <div class="card" style="margin:14px 0">
+        <h3 style="margin-top:0">➕ Tu veux ouvrir ton salon ?</h3>
+        <p>C'est sur la page <b>Salons</b>, juste en dessous du bandeau vert, après la liste des salons.</p>
+        <button type="button" class="btn" onclick="goCreateRoom()">Créer mon salon</button>
+      </div>
+      <div id="memberRoomsSection"></div>
 
     </section>
 
@@ -2764,6 +2769,10 @@ document.querySelectorAll("nav.tabs button").forEach(function(btn){
   btn.addEventListener("click", function(){ switchView(btn.getAttribute("data-view")); });
 });
 var DEFAULT_TITLE = document.title;
+function goCreateRoom(){
+  switchView("salons");
+  setTimeout(function(){ var el = $("createRoomTitle"); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); }, 150);
+}
 function switchView(name){
   if(name !== "salon-page" && document.body.classList.contains("salon-open")){
     parkActivity();
