@@ -1254,6 +1254,8 @@
     <div class="tabs-in" role="tablist">
       <button type="button" role="tab" data-view="salons" aria-selected="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>Salons</button>
+      <button type="button" role="tab" data-view="salons-membres" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l2.4 4.9L20 8l-4 3.9.9 5.6L12 14.9 7.1 17.5 8 11.9 4 8l5.6-1.1z"/></svg>Salons des membres</button>
       <button type="button" role="tab" data-view="membres" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 15.2c2.8.2 4.8 1.7 5.5 4.8"/></svg>Membres</button>
       <button type="button" role="tab" data-view="quiz" aria-selected="false">
@@ -1277,7 +1279,11 @@
         <div class="rooms-names" id="roomsNames" aria-label="Les noms des 10 salons publics et des 10 salons privés"></div>
         <div id="privateWaitBanner"></div>
         <div id="staffRoomSection"></div>
-        <div id="myRoomsSection"></div>
+        <div class="card" style="margin:18px 0">
+          <h3 style="margin-top:0">💎 Les salons des membres ont leur page</h3>
+          <p style="color:var(--muted);line-height:1.55">Pour ne pas encombrer cette page, les salons créés par les membres sont sur leur propre page : <b style="color:var(--txt)">« Salons des membres »</b>. C'est là aussi que tu crées ton salon.</p>
+          <button class="btn gold" type="button" onclick="switchView('salons-membres')">💎 Voir les salons des membres →</button>
+        </div>
 
         <h3 class="rooms-group-title">🌐 Les salons publics <span class="tag pub">Entrée tout de suite, pour tout le monde</span></h3>
         <p class="rooms-group-sub">Pas d'attente dans les salons publics : tu cliques, tu entres, tu écris dans le tchat (micro uniquement dans le Salon Clash et le Salon Karaoké).</p>
@@ -1291,9 +1297,46 @@
         <p class="rooms-group-sub">En plus des 10 publics, des 10 privés et du salon des réunions : des <b style="color:var(--txt)">salons spéciaux adultes séparés, en Premium uniquement</b>, pour les <b style="color:var(--txt)">photos un peu osées entre adultes consentants</b>. <b style="color:var(--txt)">Avertissement 18+ avant d'entrer et entrée volontaire</b> : seulement des photos de soi avec accord, jamais de mineurs, jamais la photo de quelqu'un d'autre sans son accord. On peut signaler et bloquer ; les modérateurs et l'admin peuvent entrer et bannir. <b style="color:var(--txt)">Aucune photo osée n'est affichée ici</b>, et ces photos sont <b style="color:var(--txt)">interdites dans les salons normaux</b>. Même page simple : messages en haut, connectés à côté, écrire / Envoyer et boutons photo / musique en bas.</p>
         <div class="grid rooms adult-rooms" id="adultRoomsGrid"></div>
 
+        <h3 class="section-title">Ton diamant et ta progression</h3>
+        <div class="card my-gem" id="myGemCard"></div>
+        <div id="scaleSection"></div>
+
+        <h3 class="section-title">🛒 Acheter — tout en bas, après les salons</h3>
+        <p class="lede">D'abord les salons, pour discuter et jouer. Tout ce qui est <b style="color:var(--txt)">acheter</b> est ici, <b style="color:var(--txt)">tout en bas de la page, après les salons</b> : boutique de diamants, Premium, dons et cadeaux animés. Paiement PayPal sur le compte de l'admin rdassh ; le paiement depuis le site n'est pas encore branché.</p>
+        <div class="grid rooms">
+          <article class="card room-card"><h3>💎 Boutique de diamants</h3>
+            <p>Acheter des packs de diamants qui s'ajoutent à ta progression, transparent → blanc → couleurs suivantes.</p>
+            <div class="foot"><span class="inside">PayPal → admin rdassh</span>
+            <button class="btn small gold" type="button" onclick="switchView('premium')">Voir la boutique</button></div></article>
+          <article class="card room-card"><h3>👑 Premium &amp; identification</h3>
+            <p><b style="color:var(--txt)">Premium payant : 5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes. Tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh.</b> Créer ton propre salon tout de suite et garder tes diamants.</p>
+            <div class="foot"><span class="inside">PayPal → admin rdassh</span>
+            <button class="btn small gold" type="button" onclick="switchView('premium')">Voir le Premium</button></div></article>
+          <article class="card room-card"><h3>🎁 Dons &amp; cadeaux animés</h3>
+            <p>Remercier un modérateur ou envoyer un cadeau animé dans un salon.</p>
+            <div class="foot"><span class="inside">PayPal → admin rdassh</span>
+            <button class="btn small gold" type="button" onclick="switchView('premium')">Voir les cadeaux</button></div></article>
+          <article class="card room-card"><h3>✨ Ornements de diamant</h3>
+            <p>Un petit dessin acheté qui s'affiche <b style="color:var(--txt)">au-dessus de ton diamant</b> : rose, cœur, arc-en-ciel pour les filles ; petit trèfle, carreau et dessins marrants pour les garçons.</p>
+            <div class="foot"><span class="inside">PayPal → admin rdassh</span>
+            <button class="btn small gold" type="button" onclick="switchView('premium')">Voir la boutique</button></div></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SALONS DES MEMBRES =====
+         Page séparée (2026-12-22 au soir, demande de Roland) : les
+         salons créés par les membres ne sont plus dans la page Salons
+         pour ne pas l'encombrer. On y voit uniquement leurs salons
+         (cartes rendues par renderMemberRooms) et le bloc de création. -->
+    <section class="view" id="view-salons-membres" aria-label="Salons des membres">
+      <h2 class="page">💎 Les salons des membres</h2>
+      <p class="lede">Ce sont les salons créés par les membres de DiamantLand : <b style="color:var(--txt)">tout le monde les voit ici</b>, et tout le monde peut entrer dans les publics. Les <b style="color:var(--txt)">privés sont réservés aux Premium</b>. Appuie sur un salon pour entrer : <b style="color:var(--txt)">messages en haut, connectés à côté, Envoyer en bas</b>.</p>
+      <div id="memberRoomsSection"></div>
+
         <h3 class="section-title">Créer ton propre salon <span class="tag priv">💎 Beaucoup de diamants ou Premium</span></h3>
         <div class="card">
-          <p style="margin-top:0;color:var(--muted);line-height:1.55">Après, quand tu auras <b style="color:var(--txt)">gagné beaucoup de diamants</b>, tu pourras faire <b style="color:var(--txt)">ton propre salon</b>, avec sa page simple (messages en haut, connectés à côté, Envoyer en bas) : débloqué au <b style="color:var(--txt)">diamant violet</b> ou à <b style="color:var(--txt)">500 points diamants</b>, ou tout de suite avec le <b style="color:var(--txt)">Premium payant dès 5 €</b> (5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra et mute 30 secondes / 3 minutes ; tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh ; il te fait aussi garder tes diamants d'une visite à l'autre). Ton salon apparaît dans la liste des salons tout en haut et s'ouvre sur sa page simple, avec ses messages en haut et son tchat d'écriture en bas. <b style="color:var(--txt)">Pas de micro dans ton salon, sauf si tu crées un salon clash.</b> <b style="color:var(--txt)">Le salon micro + caméra est réservé aux Premium.</b> Le karaoké, c'est uniquement dans le Salon Karaoké. <b style="color:var(--txt)">Avec le diamant gris, tu peux déjà ouvrir un salon public sans micro ni caméra</b> ; et quand tu tiens ton salon, tu portes le <b style="color:var(--txt)">diamant jaune du propriétaire</b> : tu peux <b style="color:var(--txt)">bannir et mettre en mute</b> les gens dans ton salon.</p>
+          <p style="margin-top:0;color:var(--muted);line-height:1.55">Après, quand tu auras <b style="color:var(--txt)">gagné beaucoup de diamants</b>, tu pourras faire <b style="color:var(--txt)">ton propre salon</b>, avec sa page simple (messages en haut, connectés à côté, Envoyer en bas) : débloqué au <b style="color:var(--txt)">diamant violet</b> ou à <b style="color:var(--txt)">500 points diamants</b>, ou tout de suite avec le <b style="color:var(--txt)">Premium payant dès 5 €</b> (5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra et mute 30 secondes / 3 minutes ; tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh ; il te fait aussi garder tes diamants d'une visite à l'autre). Ton salon apparaît dans la page « Salons des membres » et s'ouvre sur sa page simple, avec ses messages en haut et son tchat d'écriture en bas. <b style="color:var(--txt)">Pas de micro dans ton salon, sauf si tu crées un salon clash.</b> <b style="color:var(--txt)">Le salon micro + caméra est réservé aux Premium.</b> Le karaoké, c'est uniquement dans le Salon Karaoké. <b style="color:var(--txt)">Avec le diamant gris, tu peux déjà ouvrir un salon public sans micro ni caméra</b> ; et quand tu tiens ton salon, tu portes le <b style="color:var(--txt)">diamant jaune du propriétaire</b> : tu peux <b style="color:var(--txt)">bannir et mettre en mute</b> les gens dans ton salon.</p>
           <div id="createProgress" style="margin-bottom:16px"></div>
           <div class="filters" style="margin-bottom:12px">
             <input id="newRoomName" maxlength="40" placeholder="Nom de ton salon (ex. : Le salon de rdassh)" aria-label="Nom du salon">
@@ -1322,31 +1365,6 @@
           <p id="premiumState" style="margin:0;color:var(--muted);line-height:1.55"></p>
         </div>
 
-        <h3 class="section-title">Ton diamant et ta progression</h3>
-        <div class="card my-gem" id="myGemCard"></div>
-        <div id="scaleSection"></div>
-
-        <h3 class="section-title">🛒 Acheter — tout en bas, après les salons</h3>
-        <p class="lede">D'abord les salons, pour discuter et jouer. Tout ce qui est <b style="color:var(--txt)">acheter</b> est ici, <b style="color:var(--txt)">tout en bas de la page, après les salons</b> : boutique de diamants, Premium, dons et cadeaux animés. Paiement PayPal sur le compte de l'admin rdassh ; le paiement depuis le site n'est pas encore branché.</p>
-        <div class="grid rooms">
-          <article class="card room-card"><h3>💎 Boutique de diamants</h3>
-            <p>Acheter des packs de diamants qui s'ajoutent à ta progression, transparent → blanc → couleurs suivantes.</p>
-            <div class="foot"><span class="inside">PayPal → admin rdassh</span>
-            <button class="btn small gold" type="button" onclick="switchView('premium')">Voir la boutique</button></div></article>
-          <article class="card room-card"><h3>👑 Premium &amp; identification</h3>
-            <p><b style="color:var(--txt)">Premium payant : 5 € = 2 micros, 10 € = 3 micros, 25 € = 4 micros + caméra, mute 30 secondes / 3 minutes. Tous les Premium peuvent bannir de leur salon les gens qui se comportent mal, sauf les modérateurs, la confiance et rdassh.</b> Créer ton propre salon tout de suite et garder tes diamants.</p>
-            <div class="foot"><span class="inside">PayPal → admin rdassh</span>
-            <button class="btn small gold" type="button" onclick="switchView('premium')">Voir le Premium</button></div></article>
-          <article class="card room-card"><h3>🎁 Dons &amp; cadeaux animés</h3>
-            <p>Remercier un modérateur ou envoyer un cadeau animé dans un salon.</p>
-            <div class="foot"><span class="inside">PayPal → admin rdassh</span>
-            <button class="btn small gold" type="button" onclick="switchView('premium')">Voir les cadeaux</button></div></article>
-          <article class="card room-card"><h3>✨ Ornements de diamant</h3>
-            <p>Un petit dessin acheté qui s'affiche <b style="color:var(--txt)">au-dessus de ton diamant</b> : rose, cœur, arc-en-ciel pour les filles ; petit trèfle, carreau et dessins marrants pour les garçons.</p>
-            <div class="foot"><span class="inside">PayPal → admin rdassh</span>
-            <button class="btn small gold" type="button" onclick="switchView('premium')">Voir la boutique</button></div></article>
-        </div>
-      </div>
     </section>
 
     <!-- ===== PAGE SIMPLE D'UN SALON =====
@@ -3218,6 +3236,28 @@ function memberRoomCardHTML(r){
   html += '</article>';
   return html;
 }
+/* 💎 Page séparée « Salons des membres » (2026-12-22 au soir) :
+   UNIQUEMENT les salons créés par les membres, rendus dans
+   #memberRoomsSection de la vue view-salons-membres. La vue Salons
+   principale ne les affiche plus, pour ne pas l'encombrer. Les
+   cartes sont les mêmes qu'avant (memberRoomCardHTML : nom,
+   créateur, présents, image du créateur) et s'ouvrent pareil. */
+function renderMemberRooms(){
+  var box = $("memberRoomsSection");
+  if(!box) return;
+  var memberPublics = ROOMS.filter(function(r){ return r.memberRoom && r.type === "public"; });
+  var memberPrives = ROOMS.filter(function(r){ return r.memberRoom && r.type === "prive"; });
+  var emptyMember = '<p class="rooms-group-sub">Aucun salon de membre pour le moment — crée le tien !</p>';
+  box.innerHTML =
+    '<h3 class="rooms-group-title">🌐 Publics</h3>'
+    + (memberPublics.length
+        ? '<div class="grid rooms" id="memberPublicGrid">' + memberPublics.map(memberRoomCardHTML).join("") + '</div>'
+        : '<div id="memberPublicGrid">' + emptyMember + '</div>')
+    + '<h3 class="rooms-group-title" style="margin-top:18px">🚪 Privés</h3>'
+    + (memberPrives.length
+        ? '<div class="grid rooms" id="memberPrivateGrid">' + memberPrives.map(memberRoomCardHTML).join("") + '</div>'
+        : '<div id="memberPrivateGrid">' + emptyMember + '</div>');
+}
 function renderRooms(){
   var publics = ROOMS.filter(function(r){ return r.type === "public" && !isMySalon(r) && !r.staff && !r.memberRoom; });
   var prives = ROOMS.filter(function(r){ return r.type === "prive" && !isMySalon(r) && !r.staff && !r.memberRoom; });
@@ -3262,20 +3302,7 @@ function renderRooms(){
         + '<div class="staff-room-grid">' + staffRooms.map(roomCardHTML).join("") + '</div>'
       : "";
   }
-  if($("myRoomsSection")){
-    var emptyMember = '<p class="rooms-group-sub">Aucun salon de membre pour le moment : le premier sera peut-être le tien !</p>';
-    $("myRoomsSection").innerHTML =
-      '<h3 class="rooms-group-title">💎 Les salons créés par les membres</h3>'
-      + '<p class="rooms-group-sub">Ce sont les salons créés par les membres de DiamantLand : <b style="color:var(--txt)">tout le monde les voit</b>, et tout le monde peut entrer dans les publics. Les <b style="color:var(--txt)">privés sont réservés aux Premium</b>.</p>'
-      + '<h4 class="rooms-group-title" style="font-size:1.25rem;margin-top:18px">🌐 Publics</h4>'
-      + (memberPublics.length
-          ? '<div class="grid rooms" id="memberPublicGrid">' + memberPublics.map(memberRoomCardHTML).join("") + '</div>'
-          : '<div id="memberPublicGrid">' + emptyMember + '</div>')
-      + '<h4 class="rooms-group-title" style="font-size:1.25rem;margin-top:18px">🚪 Privés</h4>'
-      + (memberPrives.length
-          ? '<div class="grid rooms" id="memberPrivateGrid">' + memberPrives.map(memberRoomCardHTML).join("") + '</div>'
-          : '<div id="memberPrivateGrid">' + emptyMember + '</div>');
-  }
+  renderMemberRooms();
   if($("publicRoomsGrid")) $("publicRoomsGrid").innerHTML = publics.map(roomCardHTML).join("");
   if($("privateRoomsGrid")) $("privateRoomsGrid").innerHTML = prives.map(roomCardHTML).join("");
   if($("adultRoomsGrid")) $("adultRoomsGrid").innerHTML = adultRooms.map(roomCardHTML).join("");
@@ -7092,6 +7119,8 @@ function dlLoadMemberRooms(){
     /* Si la vue Salons est affichée, on redessine la liste. */
     var sv = $("view-salons");
     if(sv && sv.classList.contains("active") && typeof renderRooms === "function") renderRooms();
+    /* La page « Salons des membres » se met à jour elle aussi. */
+    if(typeof renderMemberRooms === "function") renderMemberRooms();
     /* Si on est DANS un salon de membre, son image peut avoir changé. */
     if(typeof currentRoom !== "undefined" && currentRoom && currentRoom.memberRoom
        && (currentRoom.imageUrl || currentRoom.imageBoutique)){
