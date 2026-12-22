@@ -1013,6 +1013,7 @@
   .salon-presence-list .spb-person{display:flex; align-items:center; gap:8px; padding:6px 2px; border-bottom:1px solid var(--line)}
   .salon-presence-list .spb-person:last-child{border-bottom:none}
   .salon-presence-list .spb-name{font-weight:800; color:var(--txt); word-break:break-word}
+  .salon-presence-list .spb-link{background:none; border:none; padding:0; font:inherit; cursor:pointer; text-align:left}
   .msg .msg-time{color:var(--muted); font-weight:600; font-size:.74rem; margin-left:auto}
   .msg-del{display:inline-block; margin-top:7px; padding:3px 9px; font-size:.74rem; font-weight:700;
     color:var(--muted); background:none; border:1px solid var(--line); border-radius:999px; cursor:pointer}
@@ -7997,13 +7998,12 @@ function presenceBannerPeople(){
     return livePresents.filter(function(u){
       return !(typeof dlInvisible !== "undefined" && dlInvisible && dlUser && u.id === dlUser.id);
     }).map(function(u){
-      return {pseudo:u.pseudo, gem:dlGemHTML(u.diamant, u.role, 16),
-        note:roleLabel(mapServerRole(u.role)) + (u.ville ? " · " + u.ville : "") + (u.age ? " · " + u.age + " ans" : "")};
+      return {id:u.id, pseudo:u.pseudo};
     });
   }
   if(typeof roomPeople === "function"){
     return roomPeople().map(function(p){
-      return {pseudo:p.pseudo, gem:pseudoGem(p, 16), note:roleLabel(p.role || "membre") + (p.ville ? " · " + p.ville : "")};
+      return {id:(p.isMe ? "moi" : p.id), pseudo:p.pseudo};
     });
   }
   return [];
@@ -8031,8 +8031,7 @@ function fillPresenceList(){
   if(!people.length){ list.innerHTML = '<p style="color:var(--muted);margin:4px 0">Personne dans ce salon pour le moment.</p>'; return; }
   list.innerHTML = '<p style="color:var(--muted);margin:4px 0 8px"><b style="color:var(--txt)">' + people.length + ' personne' + (people.length > 1 ? 's' : '') + ' dans ce salon :</b></p>'
     + people.map(function(p){
-      return '<div class="spb-person"><span class="spb-name">' + esc(p.pseudo) + '</span> ' + p.gem
-        + '<span style="color:var(--muted)">' + esc(p.note) + '</span></div>';
+      return '<div class="spb-person"><button type="button" class="spb-name spb-link" onclick="openProfileById(\\'' + p.id + '\\')">' + esc(p.pseudo) + '</button></div>';
     }).join("");
 }
 function togglePresenceList(){
