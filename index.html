@@ -1351,9 +1351,9 @@
           <button class="btn gold" type="button" onclick="switchView('salons-membres')">💎 Voir les salons des membres →</button>
         </div>
 
-        <h3 class="section-title">🎁 Ton salon à la demande — 2 €</h3>
+        <h3 class="section-title">🎁 Ton salon à la demande — 2 € pour 1 jour</h3>
         <div class="card" id="salonDemandeCard">
-          <p style="margin-top:0;color:var(--muted);line-height:1.55">Tu veux <b style="color:var(--txt)">ton propre salon, rien qu'à toi</b> ? Demande-le ici : <b style="color:var(--txt)">Roland ou un modérateur de confiance</b> regarde ta demande, et si elle est acceptée, tu paies <b style="color:var(--txt)">2 € par PayPal</b> et l'équipe crée ton salon. Tu tiens ton salon avec des pouvoirs limités à ton salon.</p>
+          <p style="margin-top:0;color:var(--muted);line-height:1.55">Tu veux <b style="color:var(--txt)">ton propre salon, rien qu'à toi</b> ? Demande-le ici : <b style="color:var(--txt)">Roland ou un modérateur de confiance</b> regarde ta demande, et si elle est acceptée, tu paies <b style="color:var(--txt)">2 € par PayPal</b> et l'équipe crée ton salon. <b style="color:var(--txt)">Ton salon dure 1 jour (24 heures) à partir de sa création, puis il se ferme tout seul.</b> Tu tiens ton salon avec des pouvoirs limités à ton salon : <b style="color:var(--txt)">muter l'écriture d'un membre</b> et <b style="color:var(--txt)">le faire sortir de ton salon</b> — pas de bannissement ici.</p>
           <div class="filters" style="margin-bottom:12px">
             <input id="demandeSalonNom" maxlength="40" placeholder="Nom de ton salon (ex. : Le salon de Diamant75)" aria-label="Nom du salon demandé">
             <select id="demandeSalonType" aria-label="Salon public ou privé">
@@ -1825,7 +1825,7 @@
 
       <h3 class="section-title">🎁 Demandes de salon <span class="tag priv">Équipe seulement</span></h3>
       <div class="card" style="margin-bottom:18px">
-        <p style="margin-top:0;color:var(--muted);line-height:1.6">Les demandes de <b style="color:var(--txt)">salon à la demande (2 €)</b> envoyées par les membres. <b style="color:var(--txt)">Accepter</b> : le membre pourra payer par PayPal. <b style="color:var(--txt)">Refuser</b> : la demande est fermée. <b style="color:var(--txt)">Créer le salon</b> : le salon est créé tout de suite (utile quand les paiements ne sont pas connectés).</p>
+        <p style="margin-top:0;color:var(--muted);line-height:1.6">Les demandes de <b style="color:var(--txt)">salon à la demande (2 € pour 1 jour)</b> envoyées par les membres. <b style="color:var(--txt)">Accepter</b> : le membre pourra payer par PayPal. <b style="color:var(--txt)">Refuser</b> : la demande est fermée. <b style="color:var(--txt)">Créer le salon</b> : le salon est créé tout de suite (utile quand les paiements ne sont pas connectés). Le salon créé dure <b style="color:var(--txt)">1 jour (24 heures)</b> à partir de sa création, puis il se ferme tout seul.</p>
         <div id="salonDemandesStaff"><p style="color:var(--muted)">Chargement des demandes…</p></div>
       </div>
 
@@ -3339,9 +3339,17 @@ function memberRoomCardHTML(r){
     ? '<button class="btn ghost" type="button" onclick="enterRoom(\'' + r.id + '\')">'
       + esc(r.raison || "Salon pas accessible pour ton compte") + '</button>'
     : '<button class="btn" type="button" onclick="enterRoom(\'' + r.id + '\')">Entrer dans le salon →</button>';
+  /* 🎁 Salon à la demande : étiquette « 1 jour » avec la fin, ou
+     « Terminé » quand le jour est écoulé (dates venues du serveur). */
+  var demandeTag = '';
+  if(r.aLaDemande){
+    demandeTag = r.expire
+      ? ' <span class="tag">🎁 À la demande · ⏰ Terminé (1 jour)</span>'
+      : ' <span class="tag">🎁 À la demande · 1 jour' + (r.expireAt ? ' · ⏳ jusqu\u2019au ' + esc(dlFinSalonTxt(r.expireAt)) : '') + '</span>';
+  }
   var html = '<article class="card room-card"><div class="room-meta">'
     + (r.type === "public" ? '<span class="tag pub">Salon public</span>' : '<span class="tag priv">Salon privé</span>')
-    + ' <span class="tag">' + kindLabel + '</span>' + accesTag
+    + ' <span class="tag">' + kindLabel + '</span>' + accesTag + demandeTag
     + ' <span class="tag">Créé par ' + esc(r.ownerPseudo || r.owner || "un membre") + '</span>'
     + (r.ownerId && r.ownerPower !== false ? ' <span class="tag">' + gardienGemHTML(16) + '</span>' : '')
     + (mine ? ' <span class="tag">💎 Ton salon</span>' : '')
@@ -4105,9 +4113,14 @@ function refuseEntryRequest(id){
 /* ===== ⭐ Diamant Gardien : panneau du propriétaire (serveur) =====
    Dans un salon de membre, le créateur (et l'équipe) modère via le
    SERVEUR : POST /api/member-rooms/<id>/moderate (mute écriture /
-   lever le mute / bannir du salon / lever le ban). Le serveur refuse
-   toujours une cible de l'équipe. Chaque mute et chaque ban du
-   propriétaire crée une alerte pour l'équipe (vue Modération).
+   lever le mute / bannir du salon / lever le ban / faire sortir).
+   Le serveur refuse toujours une cible de l'équipe. Chaque mute,
+   chaque ban et chaque éjection du propriétaire crée une alerte
+   pour l'équipe (vue Modération).
+   🎁 SALON À LA DEMANDE : pouvoirs RÉDUITS du propriétaire —
+   mute écriture et faire sortir du salon seulement ; pas de
+   bannissement, pas de badge Diamant Gardien (panneau dédié
+   renderDemandePanel ci-dessous, le serveur refuse le reste).
    Le bouton « 🚨 Alerter l'équipe » envoie une alerte manuelle
    (POST /api/member-rooms/<id>/owner-alert, 1 par minute et par salon). */
 function gardienCanAct(){
@@ -4123,6 +4136,7 @@ function gardienModerate(targetId, action){
         toast(action === "mute" ? "🔇 Mute écriture appliqué dans ton salon."
           : action === "unmute" ? "Mute écriture levé."
           : action === "ban" ? "⛔ Membre banni de ton salon."
+          : action === "eject" ? "🚪 Membre sorti de ton salon (il peut revenir : ce n'est pas un bannissement)."
           : "Ban du salon levé.");
         dlLoadMemberRooms().then(function(){ renderPremiumPowers(); if(typeof renderLiveTiles === "function") renderLiveTiles(); });
       } else {
@@ -4148,7 +4162,51 @@ function gardienAlertTeam(){
       });
   });
 }
+/* 🎁 Panneau du propriétaire d'un SALON À LA DEMANDE : seulement
+   deux actions par personne — « 🔇 Mute écriture » (et le lever) et
+   « 🚪 Faire sortir du salon » — plus le bouton d'alerte équipe.
+   AUCUN bouton de bannissement, AUCUN badge Diamant Gardien :
+   c'est la règle de Roland (2026-12-31), le serveur refuse le ban
+   du propriétaire dans ces salons de toute façon. */
+function renderDemandePanel(box){
+  var muted = currentRoom.gardienMuted || [];
+  var mutedIds = {}; muted.forEach(function(x){ mutedIds[x.userId] = true; });
+  var html = '<div class="premium-panel"><h4>🎁 ' + (isMySalon(currentRoom) ? 'Ton salon à la demande' : 'Salon à la demande de ' + esc(currentRoom.ownerPseudo || 'un membre')) + '</h4>'
+    + '<p>Ce salon dure <b style="color:#fff">1 jour</b>'
+    + (currentRoom.expireAt ? ' : il se ferme <b style="color:#fff">jusqu\u2019au ' + esc(dlFinSalonTxt(currentRoom.expireAt)) + '</b>' : '')
+    + '. Tes pouvoirs ici, <b style="color:#fff">dans ce salon seulement</b> : <b style="color:#fff">muter l\u2019écriture</b> d\u2019un membre (il lit mais n\u2019écrit plus, jusqu\u2019à ce que tu lèves le mute) et <b style="color:#fff">le faire sortir du salon</b> (il sort tout de suite, mais il peut revenir : ce n\u2019est pas un bannissement). '
+    + '<b style="color:#fff">Pas de bannissement et pas de Diamant Gardien dans un salon à la demande</b> — ils sont réservés aux propriétaires Premium des salons ordinaires. '
+    + '<b style="color:#fff">Jamais contre l\u2019équipe : les modérateurs, les modérateurs de confiance et rdassh sont protégés.</b> '
+    + 'Chaque mute et chaque éjection envoie une alerte à l\u2019équipe.</p>'
+    + '<p><button class="btn danger" type="button" onclick="gardienAlertTeam()">🚨 Alerter l\u2019équipe</button></p>';
+  var people = (typeof livePresents !== "undefined" && livePresents) ? livePresents : [];
+  people.forEach(function(u){
+    if(dlUser && u.id === dlUser.id) return;
+    var staff = ["moderateur", "moderateur_confiance", "admin"].indexOf(u.role) >= 0;
+    html += '<div class="premium-person"><span class="who"><span>' + esc(u.pseudo)
+      + '<small>' + (staff ? '🛡 Équipe — protégé' : (mutedIds[u.id] ? '🔇 En mute écriture dans ce salon' : 'Membre')) + '</small></span></span>';
+    if(!staff){
+      html += mutedIds[u.id]
+        ? '<button class="btn small" type="button" onclick="gardienModerate(\'' + u.id + '\',\'unmute\')">Lever le mute écriture</button>'
+        : '<button class="btn ghost small" type="button" onclick="gardienModerate(\'' + u.id + '\',\'mute\')">🔇 Mute écriture</button>';
+      html += '<button class="btn small" type="button" onclick="gardienModerate(\'' + u.id + '\',\'eject\')">🚪 Faire sortir du salon</button>';
+    }
+    html += '</div>';
+  });
+  if(muted.length){
+    html += '<p style="margin-top:14px"><b style="color:#fff">En mute écriture dans ce salon :</b> '
+      + muted.map(function(x){ return esc(x.pseudo); }).join(', ') + '</p>';
+  }
+  html += '</div>';
+  box.innerHTML = html;
+}
 function renderGardienPanel(box){
+  /* 🎁 Salon à la demande : panneau réduit (mute + éjection, pas de
+     ban, pas de Gardien) pour le propriétaire comme pour l'équipe. */
+  if(currentRoom.aLaDemande && (isMySalon(currentRoom) || (typeof canModerateFromServer === "function" && canModerateFromServer()))){
+    renderDemandePanel(box);
+    return;
+  }
   var canMod = gardienCanAct();
   /* Propriétaire NON-Premium (ex. salon public au diamant gris) :
      pas de Diamant Gardien, ni mute ni ban — seulement le bouton
@@ -7460,6 +7518,11 @@ function dlLoadMemberRooms(){
         gardienMuted: (room.moderation && room.moderation.muted) || null,
         gardienBanned: (room.moderation && room.moderation.banned) || null,
         viewerMuted: room.viewerMuted === true,
+        /* 🎁 Salon à la demande (2026-12-31) : 1 jour seulement —
+           marquage, date de fin et état terminé venus du serveur. */
+        aLaDemande: room.aLaDemande === true,
+        expireAt: room.expireAt || null,
+        expire: room.expire === true,
         cameraLimit: (room.cameraLimit === undefined ? null : room.cameraLimit),
         accent: room.kind === "clash" ? "#fb7185" : room.kind === "miccam" ? "#a78bfa" : "#22d3ee",
         name: room.nom || "Salon de membre",
@@ -7467,7 +7530,8 @@ function dlLoadMemberRooms(){
         theme: room.theme || "",
         desc: (room.theme ? "Thème : " + room.theme + " · " : "")
           + "Salon créé par " + (room.ownerPseudo || "un membre") + " sur DiamantLand."
-          + (room.kind === "miccam" ? (room.cameraLimit === 0 ? " Propriétaire Premium 5 € : micros seulement, pas de caméra dans ce salon." : (typeof room.cameraLimit === "number" ? " Caméras : " + room.cameraLimit + " en même temps dans ce salon (formule du propriétaire)." : "")) : ""),
+          + (room.kind === "miccam" ? (room.cameraLimit === 0 ? " Propriétaire Premium 5 € : micros seulement, pas de caméra dans ce salon." : (typeof room.cameraLimit === "number" ? " Caméras : " + room.cameraLimit + " en même temps dans ce salon (formule du propriétaire)." : "")) : "")
+          + (room.aLaDemande ? " 🎁 Salon à la demande (2 € pour 1 jour) : il se ferme tout seul 24 heures après sa création" + (room.expireAt ? ", soit jusqu'au " + dlFinSalonTxt(room.expireAt) : "") + "." + (room.expire ? " ⏰ Il est terminé." : "") : ""),
         imageUrl: room.imageUrl ? DL_API + room.imageUrl : null,
         imageBoutique: room.imageBoutique || null,
         ownerPower: room.ownerPower !== false,
@@ -7495,6 +7559,14 @@ function dlLoadMemberRooms(){
             : "<b>Tchat d'écriture</b> : on écrit dans le tchat pour parler aux gens. Pas de micro dans ce salon.",
           R_RESPECT, R_MOD_ACCESS, R_DIAMANT, R_HUMAIN]
       };
+      /* 🎁 Salon à la demande : règle de durée et de pouvoirs réduits,
+         affichée dans la fiche du salon. */
+      if(room.aLaDemande){
+        entry.rules.push("<b>🎁 Salon à la demande — 1 jour seulement</b> : il se ferme tout seul 24 heures après sa création"
+          + (room.expireAt ? " (jusqu'au " + dlFinSalonTxt(room.expireAt) + ")" : "") + "."
+          + " Pouvoirs du propriétaire, dans ce salon seulement : <b>muter l'écriture</b> d'un membre et <b>le faire sortir du salon</b>."
+          + " Pas de bannissement et pas de Diamant Gardien ici — ils sont réservés aux propriétaires Premium des salons ordinaires.");
+      }
       if(existing){ for(var k in entry) existing[k] = entry[k]; }
       else ROOMS.push(entry);
     });
@@ -8939,18 +9011,28 @@ document.addEventListener("click", function(ev){
 
 /* =====================================================================
    🎁 SALON À LA DEMANDE (mise à jour du 2026-12-31)
-   Le membre demande un salon (2 €) ; l'équipe (admin + modérateur
-   de confiance) accepte, refuse ou crée directement ; si la demande
-   est acceptée, le membre paie par PayPal avec le même flux que le
-   Premium : create-order → page PayPal → retour → capture-order.
-   Le prix vient du serveur, jamais du client.
+   Le membre demande un salon (2 € pour 1 jour) ; l'équipe (admin +
+   modérateur de confiance) accepte, refuse ou crée directement ; si
+   la demande est acceptée, le membre paie par PayPal avec le même
+   flux que le Premium : create-order → page PayPal → retour →
+   capture-order. Le prix vient du serveur, jamais du client.
+   Le salon créé dure 1 jour (24 heures à partir de sa création),
+   puis il se ferme tout seul — la date de fin vient du serveur.
    ===================================================================== */
 var DL_DEMANDE_STATUTS = {
   "en-attente": "⏳ En attente : l'équipe regarde ta demande.",
-  "acceptee": "✅ Acceptée ! Tu peux payer les 2 € par PayPal ci-dessous.",
+  "acceptee": "✅ Acceptée ! Tu peux payer les 2 € par PayPal ci-dessous — ton salon durera 1 jour.",
   "refusee": "❌ Refusée par l'équipe.",
   "cree": "🎉 Ton salon est créé ! Tu le trouves dans « Salons des membres »."
 };
+/* Date de fin d'un salon à la demande, en français simple. */
+function dlFinSalonTxt(iso){
+  if(!iso) return "";
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"})
+    + " à " + d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
+}
 function dlLoadSalonDemandes(){
   var box = $("mesDemandesSalon");
   if(!box || !dlTokenValue()) return;
@@ -8965,8 +9047,10 @@ function dlLoadSalonDemandes(){
     box.innerHTML = "<h4 style='margin:12px 0 4px;font-size:1.1rem'>📋 Tes demandes de salon</h4>" + miennes.map(function(d){
       var html = '<div class="demande-item"><b style="color:var(--txt);font-size:1.1rem">' + dlDrapeau(d.pays) + " " + esc(d.nom) + "</b>"
         + " · " + (d.type === "prive" ? "🚪 privé" : "🌐 public")
-        + " · " + esc(d.prix || "2.00") + " €<br>"
+        + " · " + esc(d.prix || "2.00") + " € pour 1 jour<br>"
         + '<span class="demande-statut">' + esc(DL_DEMANDE_STATUTS[d.statut] || d.statut) + "</span>";
+      if(d.statut === "cree" && d.roomExpireAt)
+        html += "<br>⏳ Ton salon est ouvert <b style='color:var(--txt)'>jusqu'au " + esc(dlFinSalonTxt(d.roomExpireAt)) + "</b> (1 jour), puis il se ferme tout seul.";
       if(d.statut === "acceptee"){
         if(res.data.paiementsConnectes)
           html += '<p style="margin:10px 0 0"><button class="btn gold" type="button" style="font-size:1.1rem;padding:14px 22px" onclick="dlSalonDemandePayer(\'' + d.id + '\')">💳 Payer ' + esc(d.prix || "2.00") + " € avec PayPal</button></p>";
@@ -8989,7 +9073,7 @@ function dlDemanderSalon(){
   dlApi("POST", "/api/salon-demandes", {nom:nom, type:(typeEl && typeEl.value === "prive") ? "prive" : "public"}).then(function(res){
     if(btn) btn.disabled = false;
     if(res.ok && res.data && res.data.ok){
-      if(msg) msg.textContent = "✅ Ta demande est envoyée ! Roland ou un modérateur de confiance va la regarder. Prix : " + (res.data.prix || "2.00") + " €, à payer seulement si elle est acceptée.";
+      if(msg) msg.textContent = "✅ Ta demande est envoyée ! Roland ou un modérateur de confiance va la regarder. Prix : " + (res.data.prix || "2.00") + " € pour 1 jour, à payer seulement si elle est acceptée.";
       if(nomEl) nomEl.value = "";
       toast("🎁 Ta demande de salon est envoyée à l'équipe !");
       dlLoadSalonDemandes();
@@ -9033,7 +9117,7 @@ function dlLoadSalonDemandesStaff(){
     box.innerHTML = demandes.map(function(d){
       var html = '<div class="demande-item"><b style="color:var(--txt);font-size:1.1rem">' + dlDrapeau(d.pays) + " " + esc(d.pseudo || "") + "</b>"
         + " (" + esc(dlPaysNom(d.pays)) + ") demande le salon « <b style='color:var(--txt)'>" + esc(d.nom) + "</b> »"
-        + " · " + (d.type === "prive" ? "🚪 privé" : "🌐 public") + " · " + esc(d.prix || "2.00") + " €<br>"
+        + " · " + (d.type === "prive" ? "🚪 privé" : "🌐 public") + " · " + esc(d.prix || "2.00") + " € pour 1 jour<br>"
         + '<span class="demande-statut">' + esc(DL_DEMANDE_STATUTS[d.statut] || d.statut) + "</span>";
       if(d.statut === "en-attente" || d.statut === "acceptee"){
         html += '<p style="margin:10px 0 0;display:flex;gap:9px;flex-wrap:wrap">'
