@@ -4443,7 +4443,11 @@ if($("tradToggleBtn")){
     dlTradSetAuto(!dlTradAuto);
     toast(dlTradAuto ? "🌐 Traduction automatique activée : les messages des autres pays s'affichent traduits dans ta langue." : "🌐 Traduction automatique coupée. Le bouton 🌐 sur chaque message traduit quand même à la demande.");
   });
-  dlTradUpdateBtn();
+  /* dlTradUpdateBtn est définie plus bas, dans le bloc Traduction :
+     ne l'appeler ici que si elle existe déjà (elle est appelée juste
+     après sa définition). Un appel direct au chargement planterait
+     tout le reste de ce bloc (floodState, écouteurs des boutons…). */
+  if(typeof dlTradUpdateBtn === "function") dlTradUpdateBtn();
 }
 $("salonRulesBtn").addEventListener("click", openSalonRules);
 $("connectedToggle").addEventListener("click", function(){
@@ -8240,6 +8244,11 @@ function dlTradUpdateBtn(){
   b.textContent = dlTradAuto ? "🌐 Traduction auto : OUI" : "🌐 Traduction auto : non";
   b.setAttribute("aria-pressed", dlTradAuto ? "true" : "false");
 }
+/* Étiquette initiale du bouton Traduction : l'appel depuis le bloc
+   des salons arrive trop tôt (la fonction n'existe pas encore à ce
+   moment-là), c'est donc ici, juste après la définition, qu'on la
+   pose — sinon le bloc des salons plantait au chargement. */
+dlTradUpdateBtn();
 function dlTradFetch(text, src, dst){
   var key = src + "|" + dst + "|" + text;
   if(dlTradCache[key]) return Promise.resolve(dlTradCache[key]);
