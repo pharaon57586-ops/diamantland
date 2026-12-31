@@ -528,6 +528,24 @@
   .game-panel .gbtn:disabled{opacity:.5; cursor:default}
   .game-panel .gscore{margin-top:8px; font-size:.86rem; color:#aebedd; line-height:1.5}
   .game-panel .gbig{font-size:1.05rem; font-weight:800; margin:6px 0}
+  /* ===== Mise à jour pays / pendu / traduction / salon à la demande ===== */
+  .salon-exit-big{background:#dc2626 !important; color:#fff !important; font-size:1.15rem !important; font-weight:800; padding:14px 22px !important; border-radius:14px; border:2px solid #fff3}
+  .pays-select{font-size:1.1rem; padding:12px; border-radius:12px; width:100%}
+  .pays-bar{display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:14px 0}
+  .pays-bar label{font-size:1.1rem; font-weight:800}
+  .pays-bar select{font-size:1.1rem; padding:12px; border-radius:12px; min-width:min(320px,100%)}
+  .msg .traduit{display:block; margin-top:6px; padding:8px 10px; border-radius:10px; background:rgba(34,211,238,.13); font-size:1em}
+  .msg .trad-orig{display:block; margin-top:4px; font-size:.82em; color:var(--muted)}
+  .msg .trad-mention{font-size:.78em; color:var(--muted); font-style:italic}
+  .msg-trad{border:1px solid #3a5484; background:#1d2f52; color:#eaf2ff; border-radius:8px; padding:3px 9px; font-size:.95rem; cursor:pointer; margin-left:8px}
+  #penduPanel .pendu-mot{font-size:clamp(2rem,6vw,3.2rem); font-weight:900; letter-spacing:.18em; text-align:center; margin:12px 0; color:#fff}
+  #penduPanel .pendu-clavier{display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:12px 0}
+  #penduPanel .pendu-clavier button{width:52px; height:52px; font-size:1.3rem; font-weight:800; border-radius:12px; border:1px solid #3a5484; background:#1d2f52; color:#eaf2ff; cursor:pointer}
+  #penduPanel .pendu-clavier button:disabled{opacity:.35; cursor:default}
+  #penduPanel .pendu-mot-form{display:flex; gap:9px; flex-wrap:wrap; margin:10px 0}
+  #penduPanel .pendu-mot-form input{flex:1; min-width:200px; padding:14px; font-size:1.15rem; border-radius:12px}
+  .demande-statut{font-weight:800}
+  .demande-item{border:1px solid #2b3f66; border-radius:12px; padding:12px; margin:10px 0}
   .salon-topbar{position:sticky; top:0; z-index:45; display:flex; flex-wrap:wrap; gap:10px; align-items:center;
     padding:12px 0; margin-bottom:18px; background:rgba(6,10,28,.94); backdrop-filter:blur(10px);
     border-bottom:1px solid var(--line)}
@@ -1118,6 +1136,11 @@
           <input id="fPseudo" name="pseudo" autocomplete="nickname" maxlength="24" placeholder="Ex. : Diamant75" required aria-describedby="pseudoReservedNote">
           <p class="pseudo-reserved-note" id="pseudoReservedNote">🔒 Le pseudo <b>rdassh</b> est <b>réservé à Roland</b> : personne d'autre ne peut le prendre, et <b>même en tapant ce pseudo, personne ne rentre en admin</b>.</p>
         </div>
+        <div class="field" id="fieldPays">
+          <label for="fPays">🌍 Ton pays</label>
+          <select id="fPays" name="pays" class="pays-select" aria-label="Ton pays"></select>
+          <p class="age18-note">Choisis ton pays : tu verras les salons de ton pays, et ton drapeau s'affichera à côté de ton pseudo.</p>
+        </div>
         <div class="field" id="fieldEmail" hidden>
           <label for="fEmail">E-mail</label>
           <input id="fEmail" name="email" type="email" autocomplete="email" placeholder="Ex. : toi@exemple.fr" required>
@@ -1288,6 +1311,7 @@
         <h2 class="page">Les salons de DiamantLand</h2>
         <p class="lede"><b style="color:var(--txt)">🔞 DiamantLand est réservé aux 18 ans et plus, aucun mineur.</b> <b style="color:var(--txt)">10 salons publics et 10 salons privés</b>, plus le <b style="color:var(--txt)">salon des réunions de l'équipe</b> et des <b style="color:var(--txt)">salons spéciaux adultes séparés, en Premium uniquement</b>. Quand tu rentres dans un salon, la page est <b style="color:var(--txt)">simple</b> : <b style="color:var(--txt)">les messages en haut</b>, <b style="color:var(--txt)">les connectés à côté</b> avec leurs pseudos et diamants, et <b style="color:var(--txt)">en bas la case pour écrire avec le bouton « Envoyer »</b> juste à côté — ton message apparaît dans les messages au-dessus. Juste à côté du bouton « ENVOYER », en petit, les boutons <b style="color:var(--txt)">📷 Photo</b> et <b style="color:var(--txt)">🎵 Musique</b> — pour tout le monde <b style="color:var(--txt)">dès le diamant blanc</b> — et <b style="color:var(--txt)">🎬 Clip YouTube</b> — pour tout le monde : toi et les gens du salon, vous collez un lien YouTube et le clip se joue directement dans le salon. <b style="color:var(--txt)">Aucun bouton d'envoi de dossiers ou de fichiers dans les salons.</b> <b style="color:var(--txt)">🌐 Publics : entrée tout de suite. 🚪 Privés : d'abord rester 1 heure sur le site</b>, puis demande au propriétaire, qui accepte ou refuse. <b style="color:var(--txt)">🔞 Photos un peu osées : uniquement dans les salons spéciaux adultes Premium</b>, entre adultes consentants — interdites dans les salons normaux. <b style="color:var(--txt)">Le micro, c'est uniquement dans le Salon Clash, le Salon Karaoké et les salons micro + caméra des Premium</b> ; ailleurs, on écrit.</p>
 
+        <div id="staffPaysBar"></div>
         <div class="rooms-names" id="roomsNames" aria-label="Les noms des 10 salons publics et des 10 salons privés"></div>
         <div id="privateWaitBanner"></div>
         <h3 class="section-title" id="createRoomTitle">Créer ton propre salon <span class="tag priv">💎 Beaucoup de diamants ou Premium</span></h3>
@@ -1325,6 +1349,21 @@
           <h3 style="margin-top:0">💎 Les salons des membres ont leur page</h3>
           <p style="color:var(--muted);line-height:1.55">Pour ne pas encombrer cette page, les salons créés par les membres sont sur leur propre page : <b style="color:var(--txt)">« Salons des membres »</b>. C'est là aussi que tu crées ton salon.</p>
           <button class="btn gold" type="button" onclick="switchView('salons-membres')">💎 Voir les salons des membres →</button>
+        </div>
+
+        <h3 class="section-title">🎁 Ton salon à la demande — 2 €</h3>
+        <div class="card" id="salonDemandeCard">
+          <p style="margin-top:0;color:var(--muted);line-height:1.55">Tu veux <b style="color:var(--txt)">ton propre salon, rien qu'à toi</b> ? Demande-le ici : <b style="color:var(--txt)">Roland ou un modérateur de confiance</b> regarde ta demande, et si elle est acceptée, tu paies <b style="color:var(--txt)">2 € par PayPal</b> et l'équipe crée ton salon. Tu tiens ton salon avec des pouvoirs limités à ton salon.</p>
+          <div class="filters" style="margin-bottom:12px">
+            <input id="demandeSalonNom" maxlength="40" placeholder="Nom de ton salon (ex. : Le salon de Diamant75)" aria-label="Nom du salon demandé">
+            <select id="demandeSalonType" aria-label="Salon public ou privé">
+              <option value="public">🌐 Salon public — tout le monde peut entrer</option>
+              <option value="prive">🚪 Salon privé</option>
+            </select>
+            <button class="btn gold" id="demandeSalonBtn" type="button" style="font-size:1.1rem;padding:14px 22px">🎁 Demander mon salon</button>
+          </div>
+          <p id="demandeSalonMsg" style="margin:0 0 6px;color:var(--muted);line-height:1.55"></p>
+          <div id="mesDemandesSalon"></div>
         </div>
 
         <h3 class="rooms-group-title">🌐 Les salons publics <span class="tag pub">Entrée tout de suite, pour tout le monde</span></h3>
@@ -1391,6 +1430,8 @@
     <section class="view" id="view-salon-page" aria-label="Page du salon">
       <div class="salon-topbar">
         <button class="btn ghost" id="backRooms" type="button">← Tous les salons</button>
+        <button class="btn danger salon-exit-big" id="salonExitBtn" type="button" onclick="exitSalonTo('salons')">🚪 SORTIR DU SALON</button>
+        <button class="btn ghost" id="tradToggleBtn" type="button" aria-pressed="false" style="font-size:1.05rem;padding:12px 18px">🌐 Traduction auto : non</button>
         <span class="salon-top-name" id="salonTopName"></span>
         <span class="tag" id="salonPageTag">Salon</span>
         <span class="spacer"></span>
@@ -1410,6 +1451,27 @@
             <div class="mic-rule forbidden" id="micRule" role="note"></div>
           </div>
           <div id="salonActivity"></div>
+          <div id="penduPanel" class="game-panel" hidden>
+            <h3 style="margin:0 0 6px;font-size:1.35rem">🪢 Le Pendu — devine le mot, lettre par lettre !</h3>
+            <p style="margin:0;color:var(--muted);line-height:1.5">Appuie sur une lettre, ou propose le mot entier. <b style="color:var(--txt)">10 erreurs maximum</b> : le pendu se dessine à chaque erreur. Les points gagnés comptent pour les diamants ! <span id="penduTotalMots"></span></p>
+            <div id="penduDessin" style="text-align:center;margin:8px 0"></div>
+            <div class="pendu-mot" id="penduMasque">…</div>
+            <div class="gbig" id="penduInfo" style="text-align:center">Le jeu se prépare…</div>
+            <div class="pendu-clavier" id="penduClavier" aria-label="Lettres du pendu"></div>
+            <div class="pendu-mot-form">
+              <input id="penduMotInput" maxlength="40" placeholder="Propose le mot entier…" aria-label="Proposer le mot entier">
+              <button class="btn gold" id="penduMotBtn" type="button" style="font-size:1.1rem;padding:14px 22px">Proposer ce mot</button>
+              <button class="btn" id="penduNouveauBtn" type="button" style="font-size:1.1rem;padding:14px 22px" hidden>🔄 Nouveau mot</button>
+            </div>
+            <div class="gscore" id="penduScores" style="font-size:1rem"></div>
+          </div>
+          <div id="jeuxMicPanel" class="game-panel" hidden>
+            <h3 style="margin:0 0 6px;font-size:1.35rem">🎮 Salon Jeux — parle au micro et envoie des photos !</h3>
+            <p style="margin:0;color:var(--muted);line-height:1.5">Ici, <b style="color:var(--txt)">tout le monde peut parler au micro</b> (son seulement, pas de caméra) et <b style="color:var(--txt)">envoyer des photos</b> avec le bouton 📷 Photo sous le tchat (photos dès le diamant blanc, comme partout).</p>
+            <p style="margin:12px 0 0"><button class="btn gold" id="jeuxMicBtn" type="button" style="font-size:1.2rem;padding:16px 26px">🎤 Parler au micro</button>
+            <span id="jeuxMicNote" style="margin-left:10px"></span></p>
+            <div id="rtcGridHost"></div>
+          </div>
           <div class="salon-alerts" id="entryRequestsPanel"></div>
           <div class="live-conn" id="liveConnBanner" role="alert" hidden>Connexion au salon perdue, reconnexion en cours…</div>
           <div class="chat-log" id="chatLog" aria-live="polite" aria-label="Messages du salon"></div>
@@ -1759,6 +1821,12 @@
           <div class="card power"><h3>🔑 Mot de passe secret</h3><p><b style="color:var(--yellow)">Ne jamais donner son mot de passe à personne</b>, même à quelqu'un qui dit travailler pour DiamantLand. Roland non plus ne le donne à personne.</p></div>
         </div>
         <p style="margin:10px 0 0"><button class="btn ghost small" type="button" onclick="document.getElementById('modLog').scrollIntoView({behavior:'smooth'})">📜 Voir le journal de modération</button></p>
+      </div>
+
+      <h3 class="section-title">🎁 Demandes de salon <span class="tag priv">Équipe seulement</span></h3>
+      <div class="card" style="margin-bottom:18px">
+        <p style="margin-top:0;color:var(--muted);line-height:1.6">Les demandes de <b style="color:var(--txt)">salon à la demande (2 €)</b> envoyées par les membres. <b style="color:var(--txt)">Accepter</b> : le membre pourra payer par PayPal. <b style="color:var(--txt)">Refuser</b> : la demande est fermée. <b style="color:var(--txt)">Créer le salon</b> : le salon est créé tout de suite (utile quand les paiements ne sont pas connectés).</p>
+        <div id="salonDemandesStaff"><p style="color:var(--muted)">Chargement des demandes…</p></div>
       </div>
 
       <h3 class="section-title">Alertes harcèlement <span class="tag live" id="alertCount">0 alerte</span></h3>
@@ -2791,6 +2859,8 @@ function switchView(name){
   /* La liste des membres se recharge depuis le serveur à chaque
      ouverture de la vue Modération (GET /api/members). */
   if(name === "moderation" && typeof dlLoadMembers === "function") dlLoadMembers();
+  if(name === "moderation" && typeof dlLoadSalonDemandesStaff === "function") dlLoadSalonDemandesStaff();
+  if(name === "salons" && typeof dlLoadSalonDemandes === "function") dlLoadSalonDemandes();
 }
 
 /* ================= Ma fiche / progression ================= */
@@ -3122,6 +3192,20 @@ var ROOMS = [
      "<b>Écrire pour encourager</b> : les autres écrivent dans le tchat du salon, juste à côté des paroles.",
      "<b>Chacun son tour</b> : on laisse chanter les autres, on applaudit, on encourage.",
      R_MIC, R_HUMAIN, R_RESPECT]},
+  {id:"pendu-room", kind:"pendu", accent:"#34d399", name:"🪢 Salon Pendu", type:"public",
+   desc:"Le jeu du pendu, piloté par le serveur : un mot à deviner lettre par lettre, 100 mots qui changent chaque dimanche à midi. 10 erreurs maximum, des points à gagner et des diamants ! On écrit aussi dans le tchat pour parler aux gens.",
+   people:[],
+   rules:["<b>🪢 Le Pendu</b> : devine le mot lettre par lettre, ou propose le mot entier. 10 erreurs maximum, le pendu se dessine à chaque erreur.",
+     "<b>100 mots</b> : la liste des mots change chaque dimanche à midi.",
+     "<b>Points et diamants</b> : les bonnes lettres et les mots trouvés rapportent des points, et des diamants à gagner.",
+     R_ECRIT, R_HUMAIN, R_RESPECT]},
+  {id:"jeux-room", kind:"jeux", accent:"#facc15", name:"🎮 Salon Jeux", type:"public",
+   desc:"Le salon pour jouer et parler : micro ouvert à tout le monde (son seulement) avec le gros bouton « 🎤 Parler au micro », et envoi de photos avec le bouton 📷 Photo sous le tchat, comme dans les autres salons.",
+   people:[],
+   rules:["<b>🎤 Micro pour tout le monde</b> : appuie sur « Parler au micro » pour parler aux gens du salon (son seulement, pas de caméra).",
+     "<b>📷 Photos</b> : envoi de photos comme dans les autres salons (dès le diamant blanc).",
+     "<b>Jeux et bonne humeur</b> : on joue, on rigole, on se respecte.",
+     R_HUMAIN, R_RESPECT]},
   {id:"boudoir-diamant", kind:"chat", accent:"#fb7185", name:"🔞 Le Boudoir Diamant",
    type:"adulte", adult:true, locked:"premium",
    desc:"Salon spécial adultes séparé, Premium uniquement : photos un peu osées entre adultes consentants (18+). Avertissement avant d'entrer, entrée volontaire. Aucune photo n'est affichée ici. On écrit dans le tchat, pas de micro ici.",
@@ -3150,7 +3234,7 @@ var ROOMS = [
 ];
 var currentRoom = null, micOn = false, camOn = false;
 function isClipsRoom(r){ return !!r && (r.id==='clips' || r.id==='salon-clips'); }
-var KIND_LABELS = {chat:"Tchat", quiz:"Quiz", dessin:"Dessin", clash:"Clash", karaoke:"Karaoké", miccam:"Micro + caméra", quizmusical:"Quiz Musical"};
+var KIND_LABELS = {chat:"Tchat", quiz:"Quiz", dessin:"Dessin", clash:"Clash", karaoke:"Karaoké", miccam:"Micro + caméra", quizmusical:"Quiz Musical", pendu:"Pendu", jeux:"Jeux · micro + photos"};
 function roomTagsHTML(r){
   var tags = r.adult ? '<span class="tag adult">🔞 18+ adultes seulement</span>'
       + ' <span class="tag adult">Salon spécial séparé</span> <span class="tag">👑 Premium uniquement</span>'
@@ -3820,6 +3904,9 @@ function enterRoom(id, adultConfirmed){
   } else if(typeof dlLeaveRoom === "function"){
     dlLeaveRoom();
   }
+  /* 🪢🎮 Panneaux propres au salon (Pendu / Salon Jeux), d'après le
+     templateId renvoyé par le serveur pour ce salon. */
+  if(typeof dlRefreshSalonPanels === "function") dlRefreshSalonPanels();
 }
 function roomPeople(){
   var list = currentRoom.people.map(memberById).filter(Boolean);
@@ -3864,7 +3951,7 @@ function renderTiles(){
            : "");
     var inner = avatarHTML(p, 40)
       + '<span class="cp-main"><span class="cp-name">' + esc(p.pseudo) + (p.isMe ? " (toi)" : "")
-      + ' ' + (p.isMe && mine && !(currentRoom.memberRoom && currentRoom.ownerPower === false) ? ownerGemHTML(18) : pseudoGem(p, 18)) + statusBadge(p) + '</span>'
+      + ' ' + dlDrapeau(p.pays) + ' ' + (p.isMe && mine && !(currentRoom.memberRoom && currentRoom.ownerPower === false) ? ownerGemHTML(18) : pseudoGem(p, 18)) + statusBadge(p) + '</span>'
       + '<span class="cp-sub">' + note + '</span></span>';
     /* Appuyer sur le pseudo ouvre la fiche : rdassh y met la personne
        en modérateur ; le badge rouge BANNI n'apparaît que pour l'équipe. */
@@ -4351,6 +4438,13 @@ $("camBtn").addEventListener("click", function(){
   toast(camOn ? "Ta caméra est ouverte." : "Ta caméra est coupée.");
 });
 $("backRooms").addEventListener("click", function(){ exitSalonTo("salons"); });
+if($("tradToggleBtn")){
+  $("tradToggleBtn").addEventListener("click", function(){
+    dlTradSetAuto(!dlTradAuto);
+    toast(dlTradAuto ? "🌐 Traduction automatique activée : les messages des autres pays s'affichent traduits dans ta langue." : "🌐 Traduction automatique coupée. Le bouton 🌐 sur chaque message traduit quand même à la demande.");
+  });
+  dlTradUpdateBtn();
+}
 $("salonRulesBtn").addEventListener("click", openSalonRules);
 $("connectedToggle").addEventListener("click", function(){
   var side = $("salonSide");
@@ -4660,7 +4754,7 @@ function renderMembers(){
     return '<div class="member-card-wrap"><button class="card member-card" type="button" onclick="'
       + (p.isMe ? "openProfile(me, true)" : "openProfileById('" + p.id + "')") + '">'
       + '<span class="head">' + avatarHTML(p)
-      + '<span><h3>' + esc(p.pseudo) + (p.isMe ? ' (toi)' : '') + ' ' + pseudoGem(p,20) + statusBadge(p) + '</h3>'
+      + '<span><h3>' + esc(p.pseudo) + (p.isMe ? ' (toi)' : '') + ' ' + dlDrapeau(p.pays) + ' ' + pseudoGem(p,20) + statusBadge(p) + '</h3>'
       + '<span class="meta">' + esc(roleLabel(p.role)) + accessBadge(p) + '</span></span></span>'
       + '<span class="meta">📍 ' + esc(p.ville) + ' · ' + esc(p.dept || deptLabel(villeDept(p.ville)) || "") + ' · ' + esc(p.region)
       + (p.age ? '<br>' + p.age + ' ans · ' + (p.sexe==="F" ? "Femme" : "Homme") : '<br>Fondateur de DiamantLand')
@@ -5352,7 +5446,7 @@ function openProfile(p, isMe){
   var bigGem = rg ? gemSVG(rg.color, p.role==="admin" ? 110 : 84, rg.name) : gemSVG(LEVELS[p.level].color, 84);
   bigGem = gemWithOrnament(p, bigGem, p.role==="admin" ? 110 : 84);
   var html = '<div class="profile-head">' + avatarHTML(p)
-    + '<div><h2 style="margin:0">' + esc(p.pseudo) + ' ' + pseudoGem(p,26) + statusBadge(p) + '</h2>'
+    + '<div><h2 style="margin:0">' + esc(p.pseudo) + ' ' + dlDrapeau(p.pays) + ' ' + pseudoGem(p,26) + statusBadge(p) + '</h2>'
     + '<p style="margin:3px 0 0">' + esc(roleLabel(p.role))
     + (p.role==="admin" ? " — le diamant spécial unique, au-dessus des " + LEVELS.length + " couleurs" : "")
     + (rg && p.role!=="admin" ? " — " + esc(rg.name) : "") + accessBadge(p) + '</p></div>'
@@ -5363,6 +5457,7 @@ function openProfile(p, isMe){
         : '')
     + '<div style="margin-left:auto">' + bigGem + '</div></div>'
     + '<dl class="profile-grid">'
+    + '<div><dt>Pays</dt><dd>' + dlDrapeau(p.pays) + ' ' + esc(dlPaysNom(p.pays)) + '</dd></div>'
     + '<div><dt>Ville</dt><dd>' + esc(p.ville) + '</dd></div>'
     + '<div><dt>Département</dt><dd>' + esc(p.dept || deptLabel(villeDept(p.ville)) || "—") + '</dd></div>'
     + '<div><dt>Région</dt><dd>' + esc(p.region) + '</dd></div>'
@@ -7025,8 +7120,15 @@ var ROOM_SERVER_IDS = {
   "souvenirs-or":"souvenirs-or", "cafe-tranquille":"cafe-tranquille", "bulle-de-rires":"bulle-de-rires",
   "entraide-diamant":"entraide-diamant",
   "reunions-equipe":"reunions-equipe",
+  "pendu-room":"salon-pendu", "jeux-room":"salon-jeux",
   "boudoir-diamant":"adulte-1", "nuit-de-velours":"adulte-2", "loge-des-adultes":"adulte-3"
 };
+/* 🌍 Copie des identifiants modèles (templateId) des salons fixes :
+   pour un autre pays, le serveur nomme le salon
+   « templateId--code » (ex. salon-jeux--es). dlLoadRooms s'en sert
+   pour rebrancher ROOM_SERVER_IDS sur le pays regardé par l'équipe. */
+var DL_TEMPLATE_IDS = {};
+for(var dlTk in ROOM_SERVER_IDS) DL_TEMPLATE_IDS[dlTk] = ROOM_SERVER_IDS[dlTk];
 /* Identifiants de couleur des diamants, parallèles à LEVELS. */
 var DIAMANT_IDS = ["transparent","blanc","nacre","rose-pale","rose-vif","corail","orange","ambre",
   "jaune-citron","vert-menthe","vert-emeraude","gris","turquoise","cyan","bleu-ciel","bleu-nuit",
@@ -7063,6 +7165,95 @@ function dlApi(method, path, body){
 }
 function dlServerDownMsg(){
   return "Le serveur ne répond pas pour le moment, réessaie dans un moment.";
+}
+
+/* =====================================================================
+   🌍 PAYS (mise à jour du 2026-12-31) : porte par pays, drapeaux,
+   sélecteur de pays de l'équipe et langue du lecteur (traduction).
+   La liste vient de GET /api/pays ; repli : la France seule.
+   ===================================================================== */
+var dlPaysList = [{code:"FR", nom:"France", drapeau:"🇫🇷", langue:"fr"}];
+var dlPaysVue = null;   /* pays choisi par l'équipe dans la vue Salons */
+function dlPaysStored(){
+  try{ return window.localStorage.getItem("dl_pays") || "FR"; }catch(e){ return "FR"; }
+}
+function dlPaysSetStored(code){
+  try{ window.localStorage.setItem("dl_pays", code); }catch(e){}
+}
+function dlPaysByCode(code){
+  if(!code) return null;
+  var up = String(code).toUpperCase();
+  for(var i=0;i<dlPaysList.length;i++) if(dlPaysList[i].code === up) return dlPaysList[i];
+  return null;
+}
+/* Drapeau d'un pays : celui de la liste du serveur, sinon calculé
+   à partir du code (indicateurs régionaux). */
+function dlDrapeau(code){
+  var p = dlPaysByCode(code);
+  if(p && p.drapeau) return p.drapeau;
+  var up = String(code || "FR").toUpperCase();
+  if(!/^[A-Z]{2}$/.test(up)) return "🌍";
+  return String.fromCodePoint(0x1F1E6 + (up.charCodeAt(0) - 65), 0x1F1E6 + (up.charCodeAt(1) - 65));
+}
+function dlPaysNom(code){
+  var p = dlPaysByCode(code);
+  return p ? p.nom : String(code || "France");
+}
+function dlPaysLangue(code){
+  var p = dlPaysByCode(code);
+  return (p && p.langue) ? p.langue : "fr";
+}
+/* Langue du lecteur : celle de SON pays. */
+function dlMaLangue(){
+  return dlPaysLangue((dlUser && dlUser.pays) || (me && me.pays) || dlPaysStored());
+}
+function dlFillPaysSelect(sel, valeur){
+  if(!sel) return;
+  sel.innerHTML = dlPaysList.map(function(p){
+    return '<option value="' + esc(p.code) + '">' + esc(p.drapeau || dlDrapeau(p.code)) + " " + esc(p.nom) + "</option>";
+  }).join("");
+  sel.value = valeur || dlPaysStored();
+  if(sel.selectedIndex < 0) sel.selectedIndex = 0;
+}
+function dlLoadPays(){
+  return dlApi("GET", "/api/pays").then(function(res){
+    if(res.ok && res.data && res.data.pays && res.data.pays.length)
+      dlPaysList = res.data.pays;
+    dlFillPaysSelect($("fPays"), dlPaysStored());
+    dlRenderPaysBar();
+  }).catch(function(){
+    dlFillPaysSelect($("fPays"), dlPaysStored());
+  });
+}
+function dlSelectedPays(){
+  var sel = $("fPays");
+  var code = sel && sel.value ? sel.value : dlPaysStored();
+  dlPaysSetStored(code);
+  return code;
+}
+/* Sélecteur de pays de l'équipe (admin + modérateur de confiance) :
+   recharge les salons du pays choisi. Les autres membres ne le
+   voient pas : le serveur les garde dans leur pays de toute façon. */
+function dlIsTeamPays(){
+  return !!(dlUser && (dlUser.role === "admin" || dlUser.role === "moderateur_confiance"));
+}
+function dlRenderPaysBar(){
+  var bar = $("staffPaysBar");
+  if(!bar) return;
+  if(!dlIsTeamPays()){ bar.innerHTML = ""; return; }
+  var courant = dlPaysVue || (dlUser && dlUser.pays) || "FR";
+  bar.innerHTML = '<div class="card pays-bar"><label for="staffPaysSelect">🌍 Équipe : voir les salons d\'un pays</label>'
+    + '<select id="staffPaysSelect" aria-label="Choisir le pays des salons à voir"></select>'
+    + '<span style="color:var(--muted)">Tu peux entrer dans les salons de tous les pays pour surveiller et répondre (traduction automatique dans les salons).</span></div>';
+  var sel = $("staffPaysSelect");
+  dlFillPaysSelect(sel, courant);
+  sel.addEventListener("change", function(){
+    dlPaysVue = sel.value;
+    dlLoadRooms(dlPaysVue).then(function(){
+      if(typeof renderRooms === "function") renderRooms();
+    });
+    dlLoadMemberRooms();
+  });
 }
 
 /* ---------- État du serveur (réveil du plan gratuit) ---------- */
@@ -7106,7 +7297,7 @@ function diamantLevel(id){
 function meFromServerUser(u){
   var code = u.ville ? villeDept(u.ville) : null;
   var d = code ? deptByCode(code) : null;
-  return {id:u.id, pseudo:u.pseudo, ville:u.ville || "",
+  return {id:u.id, pseudo:u.pseudo, ville:u.ville || "", pays:u.pays || "FR",
     dept: d ? d[0] + " — " + d[1] : "",
     region: d ? d[2] : "Ta région",
     age:u.age, sexe:(u.sexe === "femme" ? "F" : "H"),
@@ -7144,9 +7335,12 @@ function dlEnterApp(u, adminUnlocked){
      pour rester le message visible. */
   if(dlPendingPremiumMsg){ dlFillPremiumMsg(); toast(dlPendingPremiumMsg); }
   dlSyncDiamant();
+  if(u.pays) dlPaysSetStored(u.pays);
+  dlRenderPaysBar();
   dlLoadRooms();
   dlLoadMemberRooms();
   dlLoadMembers();
+  if(typeof dlLoadSalonDemandes === "function") dlLoadSalonDemandes();
   /* 💎 Les salons des membres se rechargent toutes les 30 secondes :
      un salon créé, supprimé ou rejoint par quelqu'un apparaît chez
      tout le monde sans recharger la page. */
@@ -7186,14 +7380,29 @@ function dlUpdateRoomCounts(){
     if(spans[i].textContent !== txt) spans[i].textContent = txt;
   }
 }
-function dlLoadRooms(){
-  return dlApi("GET", "/api/rooms").then(function(res){
+function dlLoadRooms(pays){
+  /* 🌍 Le paramètre ?pays=XX n'est honoré par le serveur que pour
+     l'admin et les modérateurs de confiance ; sans paramètre, ce
+     sont les salons du pays du membre connecté. */
+  var path = "/api/rooms";
+  if(pays && dlIsTeamPays()) path += "?pays=" + encodeURIComponent(pays);
+  return dlApi("GET", path).then(function(res){
     if(!res.ok || !res.data) return;
     var list = res.data.rooms || res.data;
     if(!list || typeof list.length !== "number") return;
     dlRoomsMap = {};
     for(var i=0;i<list.length;i++){
       if(list[i] && list[i].id) dlRoomsMap[list[i].id] = list[i];
+    }
+    /* 🌍 Rebrancher les salons fixes sur le pays regardé : pour un
+       pays autre que la France, l'id serveur est suffixé
+       (ex. salon-jeux--es) ; on le retrouve via le templateId. */
+    var codePays = (res.data.pays && res.data.pays.code) || pays || (dlUser && dlUser.pays) || "FR";
+    for(var ck in DL_TEMPLATE_IDS){
+      var tpl = DL_TEMPLATE_IDS[ck];
+      var cand = String(codePays).toUpperCase() === "FR" ? tpl : tpl + "--" + String(codePays).toLowerCase();
+      if(dlRoomsMap[cand]) ROOM_SERVER_IDS[ck] = cand;
+      else if(dlRoomsMap[tpl]) ROOM_SERVER_IDS[ck] = tpl;
     }
     /* 👥 Dès que la liste du serveur arrive (premier chargement
        inclus), les compteurs de personnes par salon se mettent
@@ -7394,7 +7603,7 @@ function deleteMemberRoom(clientId){
 function personFromServerMember(m){
   var code = m.ville ? villeDept(m.ville) : null;
   var d = code ? deptByCode(code) : null;
-  var p = {id:m.id, pseudo:m.pseudo, ville:m.ville || "",
+  var p = {id:m.id, pseudo:m.pseudo, ville:m.ville || "", pays:m.pays || "FR",
     dept: d ? d[0] + " — " + d[1] : "",
     region: d ? d[2] : "Région inconnue",
     age:m.age, sexe:(m.sexe === "femme" ? "F" : "H"),
@@ -7742,6 +7951,7 @@ function dlGuest(){
   btn.textContent = "Entrée dans DiamantLand…";
   dlApi("POST", "/api/guest", {
     pseudo: $("fPseudo").value.trim(),
+    pays: dlSelectedPays(),
     ville: $("fVille").value.trim(),
     age: parseInt($("fAge").value, 10),
     sexe: chosenSex === "F" ? "femme" : "homme",
@@ -7768,6 +7978,7 @@ function dlRegister(){
   btn.textContent = "Création du compte sur le serveur…";
   dlApi("POST", "/api/register", {
     pseudo: $("fPseudo").value.trim(),
+    pays: dlSelectedPays(),
     email: $("fEmail").value.trim(),
     password: $("fPassword").value,
     ville: $("fVille").value.trim(),
@@ -7897,6 +8108,7 @@ function dlGemHTML(diamantId, role, size){
   var idx = diamantLevel(diamantId);
   return gemSVG(LEVELS[idx].color, size, "Diamant " + LEVELS[idx].name.toLowerCase());
 }
+var dlMsgTexts = {};   /* id de message -> {text, pays} pour la traduction */
 function dlMsgHTML(m){
   var mine = !!me && m.pseudo === me.pseudo;
   var heure = "";
@@ -7933,14 +8145,21 @@ function dlMsgHTML(m){
   if(m.userId && ((dlUser && m.userId === dlUser.id)
     || (typeof isStaff === "function" && isStaff())))
     delBtn = '<button type="button" class="msg-del" onclick="dlDeleteMessage(\'' + m.id + '\')">🗑 Supprimer</button>';
+  /* 🌐 Bouton traduire sur chaque message texte + registre du texte
+     pour la traduction automatique (voir dlTrad*). */
+  var tradBtn = "";
+  if(m.type !== "media" && m.text){
+    if(m.id != null) dlMsgTexts[m.id] = {text:String(m.text), pays:m.pays || "FR"};
+    tradBtn = '<button type="button" class="msg-trad" title="Traduire ce message dans ta langue" onclick="dlTradMsgBtn(this)">🌐</button>';
+  }
   return '<div class="msg' + (mine ? ' mine' : '') + '"'
     + (m.id != null ? ' data-msgid="' + m.id + '"' : '')
     + '><span class="who">'
-    + esc(m.pseudo) + ' ' + dlGemHTML(m.diamant, m.role, 16)
+    + esc(m.pseudo) + ' ' + dlDrapeau(m.pays) + ' ' + dlGemHTML(m.diamant, m.role, 16)
     /* ⭐ Diamant Gardien à côté des messages du créateur, dans SON salon seulement. */
     + ((typeof currentRoom !== "undefined" && currentRoom && currentRoom.memberRoom && currentRoom.ownerId && currentRoom.ownerPower !== false && m.userId === currentRoom.ownerId) ? ' ' + gardienGemHTML(16) : '')
     + heure + '</span>'
-    + body + delBtn + '</div>';
+    + body + tradBtn + delBtn + '</div>';
 }
 function dlRemoveMessage(id){
   var log = $("chatLog");
@@ -7985,12 +8204,96 @@ function dlAppendLiveMessage(m){
   if(!log) return;
   log.innerHTML += dlMsgHTML(m);
   log.scrollTop = log.scrollHeight;
+  dlTradAutoApply(m);
 }
 function dlAppendSys(text, cls){
   var log = $("chatLog");
   if(!log) return;
   log.innerHTML += '<div class="msg ' + (cls || "sys") + '">' + esc(text) + '</div>';
   log.scrollTop = log.scrollHeight;
+}
+
+/* =====================================================================
+   🌐 TRADUCTION AUTOMATIQUE (mise à jour du 2026-12-31)
+   Modèle « langue du lecteur » : la langue du lecteur est celle de
+   SON pays. Un membre étranger écrit dans sa langue → l'équipe
+   française le lit en français ; l'équipe répond en français → le
+   membre étranger lit la réponse traduite dans SA langue (c'est son
+   propre client qui traduit). Service gratuit MyMemory, traductions
+   mises en cache, échec = texte original gardé, sans blocage.
+   ===================================================================== */
+var dlTradCache = {};
+var dlTradAuto = false;
+try{ dlTradAuto = window.localStorage.getItem("dl_trad_auto") === "1"; }catch(e){}
+function dlTradSetAuto(on){
+  dlTradAuto = !!on;
+  try{ window.localStorage.setItem("dl_trad_auto", dlTradAuto ? "1" : "0"); }catch(e){}
+  dlTradUpdateBtn();
+  if(dlTradAuto){
+    /* On traduit aussi les messages déjà affichés. */
+    for(var id in dlMsgTexts) dlTradApplyById(id);
+  }
+}
+function dlTradUpdateBtn(){
+  var b = $("tradToggleBtn");
+  if(!b) return;
+  b.textContent = dlTradAuto ? "🌐 Traduction auto : OUI" : "🌐 Traduction auto : non";
+  b.setAttribute("aria-pressed", dlTradAuto ? "true" : "false");
+}
+function dlTradFetch(text, src, dst){
+  var key = src + "|" + dst + "|" + text;
+  if(dlTradCache[key]) return Promise.resolve(dlTradCache[key]);
+  var url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text)
+    + "&langpair=" + encodeURIComponent(src) + "|" + encodeURIComponent(dst);
+  return fetch(url).then(function(r){ return r.json(); }).then(function(d){
+    var t = d && d.responseData && d.responseData.translatedText;
+    if(t && typeof t === "string" && t.trim() && t.trim().toLowerCase() !== text.trim().toLowerCase()){
+      dlTradCache[key] = t;
+      return t;
+    }
+    return null;
+  }).catch(function(){ return null; });
+}
+/* Affiche (ou masque) la traduction d'un message dans le tchat. */
+function dlTradShow(el, info, force){
+  if(!el || !info || !info.text) return;
+  var deja = el.querySelector(".traduit");
+  if(deja && !force){ deja.remove(); var o = el.querySelector(".trad-orig"); if(o) o.remove(); return; }
+  if(deja) return;
+  var src = dlPaysLangue(info.pays), dst = dlMaLangue();
+  if(!src || src === dst) return;
+  dlTradFetch(info.text, src, dst).then(function(t){
+    if(!t || !el.isConnected) return;
+    if(el.querySelector(".traduit")) return;
+    var div = document.createElement("span");
+    div.className = "traduit";
+    div.innerHTML = esc(t) + ' <span class="trad-mention">(traduit)</span>';
+    el.appendChild(div);
+    var orig = document.createElement("span");
+    orig.className = "trad-orig";
+    orig.textContent = "Texte d'origine : " + info.text;
+    el.appendChild(orig);
+  });
+}
+function dlTradApplyById(id){
+  var info = dlMsgTexts[id];
+  if(!info) return;
+  var log = $("chatLog");
+  if(!log) return;
+  var el = log.querySelector('[data-msgid="' + id + '"]');
+  if(el) dlTradShow(el, info, true);
+}
+function dlTradAutoApply(m){
+  if(!dlTradAuto || !m || m.id == null) return;
+  dlTradApplyById(m.id);
+}
+/* Bouton 🌐 d'un message : traduire à la demande (même bascule éteinte). */
+function dlTradMsgBtn(btn){
+  var el = btn ? btn.closest(".msg") : null;
+  if(!el) return;
+  var id = el.getAttribute("data-msgid");
+  var info = id != null ? dlMsgTexts[id] : null;
+  if(info) dlTradShow(el, info, false);
 }
 /* 👥 Bandeau de présence en bas de la vue salon (demande de Roland,
    2026-12-22) : juste au-dessus de la case pour écrire, il dit qui est
@@ -8007,7 +8310,7 @@ function presenceBannerPeople(){
     return livePresents.filter(function(u){
       return !(typeof dlInvisible !== "undefined" && dlInvisible && dlUser && u.id === dlUser.id);
     }).map(function(u){
-      return {id:u.id, pseudo:u.pseudo};
+      return {id:u.id, pseudo:u.pseudo, pays:u.pays};
     });
   }
   if(typeof roomPeople === "function"){
@@ -8040,7 +8343,7 @@ function fillPresenceList(){
   if(!people.length){ list.innerHTML = '<p style="color:var(--muted);margin:4px 0">Personne dans ce salon pour le moment.</p>'; return; }
   list.innerHTML = '<p style="color:var(--muted);margin:4px 0 8px"><b style="color:var(--txt)">' + people.length + ' personne' + (people.length > 1 ? 's' : '') + ' dans ce salon :</b></p>'
     + people.map(function(p){
-      return '<div class="spb-person"><button type="button" class="spb-name spb-link" onclick="openProfileById(\'' + p.id + '\')">' + esc(p.pseudo) + '</button></div>';
+      return '<div class="spb-person"><button type="button" class="spb-name spb-link" onclick="openProfileById(\'' + p.id + '\')">' + dlDrapeau(p.pays) + ' ' + esc(p.pseudo) + '</button></div>';
     }).join("");
 }
 function togglePresenceList(){
@@ -8087,7 +8390,7 @@ function renderLiveTiles(){
       ? ' ' + gardienGemHTML(18) : '';
     return '<span class="connected-person">' + avatarHTML(person, 40)
       + '<span class="cp-main"><span class="cp-name">' + esc(u.pseudo) + (mine ? " (toi)" : "")
-      + ' ' + dlGemHTML(u.diamant, u.role, 18) + gardienBadge + '</span>'
+      + ' ' + dlDrapeau(u.pays) + ' ' + dlGemHTML(u.diamant, u.role, 18) + gardienBadge + '</span>'
       + '<span class="cp-sub">' + note + '</span></span></span>';
   }).join("");
   renderPresenceBanner();
@@ -8121,6 +8424,7 @@ function dlEnterLiveRoom(r){
       log.scrollTop = log.scrollHeight;
     }
     msgs.forEach(function(m){ if(m && m.id != null) liveMsgIds[m.id] = true; });
+    if(dlTradAuto) msgs.forEach(function(m){ dlTradAutoApply(m); });
     livePresents = res.data.presents || [];
     renderLiveTiles();
     if(typeof renderPremiumPowers === "function") renderPremiumPowers();
@@ -8163,6 +8467,7 @@ function dlConnectWs(sid){
     /* Jeux pilotés par le serveur (mise à jour du 2026-12-19). */
     else if(data.type.indexOf("quiz-") === 0) dlQuizEvent(data);
     else if(data.type.indexOf("clash-") === 0) dlClashEvent(data);
+    else if(data.type.indexOf("pendu-") === 0) dlPenduEvent(data);
     else if(data.type.indexOf("rtc-") === 0) dlRtcHandle(data);
   };
   ws.onclose = function(){
@@ -8202,6 +8507,12 @@ function dlLeaveRoom(){
   liveMsgIds = {};
   pendingQueue = [];
   dlHideConnBanner();
+  /* Panneaux du salon quitté : pendu réinitialisé, micro Jeux coupé
+     (dlStopReunionCameras ci-dessous envoie rtc-leave et coupe le flux). */
+  penduState = null;
+  if(typeof dlJeuxMicReset === "function") dlJeuxMicReset();
+  var pp2 = $("penduPanel"); if(pp2) pp2.hidden = true;
+  var jp2 = $("jeuxMicPanel"); if(jp2) jp2.hidden = true;
   /* Jeux : on coupe les sons en quittant le salon. */
   if(typeof dlStopReunionCameras === "function") dlStopReunionCameras();
   if(typeof quizmStopAudio === "function") quizmStopAudio();
@@ -8428,6 +8739,308 @@ document.addEventListener("change", function(ev){
 });
 
 /* =====================================================================
+   🪢 LE PENDU (mise à jour du 2026-12-31, piloté par le serveur)
+   Dans le salon dont le templateId est « salon-pendu » : le serveur
+   envoie l'état (pendu-etat), le client propose des lettres
+   (pendu-lettre), le mot entier (pendu-mot) ou un nouveau mot
+   (pendu-nouveau). 100 mots, changés chaque dimanche à midi.
+   ===================================================================== */
+var penduState = null;
+/* templateId du salon courant (via la liste du serveur, suffixe de
+   pays éventuel retiré en repli). */
+function dlTemplateId(){
+  if(!currentRoom) return "";
+  var sid = (typeof liveRoomId !== "undefined" && liveRoomId) || (typeof ROOM_SERVER_IDS !== "undefined" ? ROOM_SERVER_IDS[currentRoom.id] : null);
+  var rm = (sid && typeof dlRoomsMap !== "undefined" && dlRoomsMap) ? dlRoomsMap[sid] : null;
+  if(rm && rm.templateId) return rm.templateId;
+  return sid ? String(sid).replace(/--[a-z]{2}$/, "") : "";
+}
+/* Affiche ou cache les panneaux propres au salon courant
+   (Pendu, Salon Jeux) et branche le micro du Salon Jeux. */
+function dlRefreshSalonPanels(){
+  var tpl = dlTemplateId();
+  var pp = $("penduPanel");
+  if(pp) pp.hidden = tpl !== "salon-pendu";
+  var jp = $("jeuxMicPanel");
+  if(jp) jp.hidden = tpl !== "salon-jeux";
+  if(tpl !== "salon-jeux") dlJeuxMicReset();
+}
+/* Dessin du pendu : 10 paliers, un de plus à chaque erreur. */
+function dlPenduDessinHTML(erreurs){
+  var parts = [
+    '<line x1="20" y1="190" x2="120" y2="190"/>',
+    '<line x1="50" y1="190" x2="50" y2="20"/>',
+    '<line x1="50" y1="20" x2="140" y2="20"/>',
+    '<line x1="140" y1="20" x2="140" y2="48"/>',
+    '<circle cx="140" cy="62" r="14"/>',
+    '<line x1="140" y1="76" x2="140" y2="125"/>',
+    '<line x1="140" y1="88" x2="118" y2="104"/>',
+    '<line x1="140" y1="88" x2="162" y2="104"/>',
+    '<line x1="140" y1="125" x2="120" y2="152"/>',
+    '<line x1="140" y1="125" x2="160" y2="152"/>'
+  ];
+  var n = Math.max(0, Math.min(10, erreurs || 0));
+  var s = '<svg width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="Dessin du pendu : '
+    + n + ' erreur' + (n > 1 ? 's' : '') + ' sur 10" style="background:rgba(255,255,255,.06);border-radius:14px">'
+    + '<g stroke="#facc15" stroke-width="5" stroke-linecap="round" fill="none">';
+  for(var i=0;i<n;i++) s += parts[i];
+  s += '</g></svg>';
+  return s;
+}
+function dlPenduRender(){
+  var panel = $("penduPanel");
+  if(!panel || panel.hidden) return;
+  var d = penduState;
+  var masque = $("penduMasque"), info = $("penduInfo"), clav = $("penduClavier"),
+      scores = $("penduScores"), dessin = $("penduDessin"), nouv = $("penduNouveauBtn"),
+      total = $("penduTotalMots");
+  if(total && d && d.totalMots) total.textContent = "(" + d.totalMots + " mots, changés chaque dimanche à midi.)";
+  if(!d){
+    if(masque) masque.textContent = "…";
+    if(info) info.textContent = "Le jeu se prépare…";
+    return;
+  }
+  if(dessin) dessin.innerHTML = dlPenduDessinHTML(d.erreurs);
+  if(masque) masque.textContent = d.masque || "";
+  var essais = d.lettres || [];
+  if(info){
+    if(d.fini === "gagne") info.innerHTML = "🎉 Mot trouvé" + (d.trouvePar ? " par <b>" + esc(d.trouvePar) + "</b>" : "") + " ! Appuie sur « Nouveau mot » pour rejouer.";
+    else if(d.fini === "perdu") info.innerHTML = "🪢 Perdu ! Le pendu est complet (10 erreurs). Appuie sur « Nouveau mot » pour rejouer.";
+    else if(d.enCours) info.innerHTML = "Erreurs : <b>" + (d.erreurs || 0) + " / " + (d.maxErreurs || 10) + "</b> · " + (d.longueur || 0) + " lettres à deviner";
+    else info.textContent = "Appuie sur « Nouveau mot » pour lancer une partie !";
+  }
+  if(clav){
+    var fini = !!d.fini || !d.enCours;
+    clav.innerHTML = "";
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(L){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = L;
+      b.disabled = fini || essais.indexOf(L) >= 0;
+      b.setAttribute("aria-label", "Lettre " + L);
+      b.addEventListener("click", function(){ dlGameSend({type:"pendu-lettre", lettre:L}); });
+      clav.appendChild(b);
+    });
+  }
+  if(nouv) nouv.hidden = !(d.fini || !d.enCours || (typeof isStaff === "function" && isStaff()));
+  if(scores){
+    var html = "";
+    if(d.scores && d.scores.length)
+      html += "<b>Scores du salon :</b> " + d.scores.map(function(s){ return esc(s.pseudo) + " : " + s.points + " pts"; }).join(" · ") + "<br>";
+    html += "Tes points de Pendu : <b>" + (d.mesPoints || 0) + "</b>";
+    scores.innerHTML = html;
+  }
+}
+function dlPenduEvent(d){
+  if(d.type === "pendu-etat"){
+    penduState = d;
+    dlPenduRender();
+  }
+  else if(d.type === "pendu-points"){
+    if(penduState) penduState.mesPoints = d.total;
+    dlPenduRender();
+    toast("🪢 +" + d.points + " points de Pendu (" + (d.raison || "bonne réponse") + ") — total : " + d.total + ".");
+  }
+  else if(d.type === "pendu-diamant"){
+    /* Même traitement que quiz-diamant : la mécanique de diamants
+       du site s'applique (règle des 3, comme toujours). */
+    gainDiamond();
+    toast("💎 Pendu : tu gagnes un diamant !");
+  }
+  else if(d.type === "pendu-erreur"){
+    toast(d.erreur || "Le pendu ne peut pas faire ça pour le moment.");
+  }
+}
+document.addEventListener("click", function(ev){
+  if(!ev.target) return;
+  if(ev.target.id === "penduMotBtn"){
+    var inp = $("penduMotInput");
+    var mot = inp ? inp.value.trim() : "";
+    if(mot){ dlGameSend({type:"pendu-mot", mot:mot}); if(inp) inp.value = ""; }
+  }
+  if(ev.target.id === "penduNouveauBtn") dlGameSend({type:"pendu-nouveau"});
+});
+
+/* =====================================================================
+   🎮 SALON JEUX : MICRO POUR TOUS (mise à jour du 2026-12-31)
+   Même machinerie WebRTC que le Salon des Réunions (rtc-join /
+   rtc-peers / rtc-signal / rtc-arrive / rtc-part via dlRtcHandle),
+   mais audio seul : pas de caméra dans le Salon Jeux. L'envoi de
+   photos reste celui de tous les salons (bouton 📷 Photo).
+   ===================================================================== */
+var dlJeuxMicOn = false;
+function dlJeuxMicReset(){
+  dlJeuxMicOn = false;
+  var b = $("jeuxMicBtn");
+  if(b) b.textContent = "🎤 Parler au micro";
+  var n = $("jeuxMicNote");
+  if(n) n.textContent = "";
+}
+async function dlStartJeuxMic(){
+  if(dlTemplateId() !== "salon-jeux") return;
+  try{
+    dlRtcStream = await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(e){
+    toast("Micro refusé par l'appareil : vérifie que tu as autorisé le micro.");
+    return;
+  }
+  var grid = $("rtcGrid");
+  if(!grid){
+    grid = document.createElement("div");
+    grid.id = "rtcGrid";
+    grid.style.display = "none"; /* audio seul : rien à montrer */
+    var host = $("rtcGridHost") || $("view-salon-page") || document.body;
+    host.appendChild(grid);
+  }
+  grid.innerHTML = "";
+  grid.style.display = "none"; /* audio seul : la grille reste invisible */
+  dlRtcSend({type:"rtc-join"});
+  dlJeuxMicOn = true;
+  var b = $("jeuxMicBtn");
+  if(b) b.textContent = "🔇 Couper mon micro";
+  var n = $("jeuxMicNote");
+  if(n) n.textContent = "🎤 Ton micro est ouvert : les gens du salon t'entendent !";
+  toast("🎤 Ton micro est ouvert dans le Salon Jeux !");
+}
+function dlStopJeuxMic(){
+  dlStopReunionCameras(); /* envoie rtc-leave, ferme les pairs, coupe le flux */
+  dlJeuxMicReset();
+  toast("🔇 Ton micro est coupé.");
+}
+document.addEventListener("click", function(ev){
+  if(ev.target && ev.target.id === "jeuxMicBtn"){
+    if(dlJeuxMicOn) dlStopJeuxMic();
+    else dlStartJeuxMic();
+  }
+});
+
+/* =====================================================================
+   🎁 SALON À LA DEMANDE (mise à jour du 2026-12-31)
+   Le membre demande un salon (2 €) ; l'équipe (admin + modérateur
+   de confiance) accepte, refuse ou crée directement ; si la demande
+   est acceptée, le membre paie par PayPal avec le même flux que le
+   Premium : create-order → page PayPal → retour → capture-order.
+   Le prix vient du serveur, jamais du client.
+   ===================================================================== */
+var DL_DEMANDE_STATUTS = {
+  "en-attente": "⏳ En attente : l'équipe regarde ta demande.",
+  "acceptee": "✅ Acceptée ! Tu peux payer les 2 € par PayPal ci-dessous.",
+  "refusee": "❌ Refusée par l'équipe.",
+  "cree": "🎉 Ton salon est créé ! Tu le trouves dans « Salons des membres »."
+};
+function dlLoadSalonDemandes(){
+  var box = $("mesDemandesSalon");
+  if(!box || !dlTokenValue()) return;
+  dlApi("GET", "/api/salon-demandes").then(function(res){
+    if(!res.ok || !res.data) return;
+    var demandes = res.data.demandes || [];
+    var miennes = demandes.filter(function(d){ return dlUser && d.userId === dlUser.id; });
+    if(!miennes.length){
+      box.innerHTML = '<p style="color:var(--muted);margin:6px 0 0">Tu n\'as pas encore demandé de salon.</p>';
+      return;
+    }
+    box.innerHTML = "<h4 style='margin:12px 0 4px;font-size:1.1rem'>📋 Tes demandes de salon</h4>" + miennes.map(function(d){
+      var html = '<div class="demande-item"><b style="color:var(--txt);font-size:1.1rem">' + dlDrapeau(d.pays) + " " + esc(d.nom) + "</b>"
+        + " · " + (d.type === "prive" ? "🚪 privé" : "🌐 public")
+        + " · " + esc(d.prix || "2.00") + " €<br>"
+        + '<span class="demande-statut">' + esc(DL_DEMANDE_STATUTS[d.statut] || d.statut) + "</span>";
+      if(d.statut === "acceptee"){
+        if(res.data.paiementsConnectes)
+          html += '<p style="margin:10px 0 0"><button class="btn gold" type="button" style="font-size:1.1rem;padding:14px 22px" onclick="dlSalonDemandePayer(\'' + d.id + '\')">💳 Payer ' + esc(d.prix || "2.00") + " € avec PayPal</button></p>";
+        else
+          html += '<p style="margin:10px 0 0;color:var(--muted)">Les paiements ne sont pas encore connectés : l\'équipe peut créer ton salon directement.</p>';
+      }
+      return html + "</div>";
+    }).join("");
+  });
+}
+function dlDemanderSalon(){
+  var nomEl = $("demandeSalonNom"), typeEl = $("demandeSalonType"), msg = $("demandeSalonMsg");
+  var nom = nomEl ? nomEl.value.trim() : "";
+  if(!nom){
+    if(msg) msg.textContent = "Écris d'abord le nom de ton salon.";
+    return;
+  }
+  var btn = $("demandeSalonBtn");
+  if(btn) btn.disabled = true;
+  dlApi("POST", "/api/salon-demandes", {nom:nom, type:(typeEl && typeEl.value === "prive") ? "prive" : "public"}).then(function(res){
+    if(btn) btn.disabled = false;
+    if(res.ok && res.data && res.data.ok){
+      if(msg) msg.textContent = "✅ Ta demande est envoyée ! Roland ou un modérateur de confiance va la regarder. Prix : " + (res.data.prix || "2.00") + " €, à payer seulement si elle est acceptée.";
+      if(nomEl) nomEl.value = "";
+      toast("🎁 Ta demande de salon est envoyée à l'équipe !");
+      dlLoadSalonDemandes();
+    } else {
+      if(msg) msg.textContent = "⛔ " + ((res.data && res.data.erreur) || (res.status === 0 ? dlServerDownMsg() : "La demande n'a pas pu partir. Réessaie dans un moment."));
+    }
+  });
+}
+/* Paiement PayPal d'une demande acceptée : même flux que le Premium. */
+function dlSalonDemandePayer(demandeId){
+  dlApi("POST", "/api/salon-demandes/" + encodeURIComponent(demandeId) + "/create-order").then(function(res){
+    if(res.ok && res.data && res.data.ok && res.data.approveUrl){
+      try{ window.localStorage.setItem("dl_salon_demande_pending", demandeId); }catch(e){}
+      window.location.href = res.data.approveUrl; /* la page PayPal */
+      return;
+    }
+    if(res.ok && res.data && res.data.ok && res.data.orderId){
+      /* Pas de page PayPal à ouvrir : on capture directement. */
+      dlApi("POST", "/api/salon-demandes/" + encodeURIComponent(demandeId) + "/capture-order", {orderId:res.data.orderId}).then(function(res2){
+        if(res2.ok && res2.data && res2.data.ok){
+          toast("✅ Paiement confirmé ! L'équipe va créer ton salon.");
+          dlLoadSalonDemandes();
+        } else {
+          toast("⛔ " + dlServerErrorText(res2));
+        }
+      });
+      return;
+    }
+    toast("⛔ " + dlServerErrorText(res));
+  });
+}
+/* Équipe : liste des demandes + décisions, dans la vue Modération. */
+function dlLoadSalonDemandesStaff(){
+  var box = $("salonDemandesStaff");
+  if(!box) return;
+  if(!dlIsTeamPays()){ box.innerHTML = '<p style="color:var(--muted);margin:0">Réservé à rdassh et aux modérateurs de confiance.</p>'; return; }
+  dlApi("GET", "/api/salon-demandes").then(function(res){
+    if(!res.ok || !res.data){ box.innerHTML = '<p style="color:var(--muted);margin:0">Impossible de charger les demandes pour le moment.</p>'; return; }
+    var demandes = res.data.demandes || [];
+    if(!demandes.length){ box.innerHTML = '<p style="color:var(--muted);margin:0">Aucune demande de salon pour le moment.</p>'; return; }
+    box.innerHTML = demandes.map(function(d){
+      var html = '<div class="demande-item"><b style="color:var(--txt);font-size:1.1rem">' + dlDrapeau(d.pays) + " " + esc(d.pseudo || "") + "</b>"
+        + " (" + esc(dlPaysNom(d.pays)) + ") demande le salon « <b style='color:var(--txt)'>" + esc(d.nom) + "</b> »"
+        + " · " + (d.type === "prive" ? "🚪 privé" : "🌐 public") + " · " + esc(d.prix || "2.00") + " €<br>"
+        + '<span class="demande-statut">' + esc(DL_DEMANDE_STATUTS[d.statut] || d.statut) + "</span>";
+      if(d.statut === "en-attente" || d.statut === "acceptee"){
+        html += '<p style="margin:10px 0 0;display:flex;gap:9px;flex-wrap:wrap">'
+          + (d.statut === "en-attente" ? '<button class="btn" type="button" onclick="dlDeciderSalon(\'' + d.id + '\',\'accepter\')">✅ Accepter</button>'
+            + '<button class="btn danger" type="button" onclick="dlDeciderSalon(\'' + d.id + '\',\'refuser\')">❌ Refuser</button>' : "")
+          + '<button class="btn gold" type="button" onclick="dlDeciderSalon(\'' + d.id + '\',\'creer\')">🎉 Créer le salon</button></p>';
+      }
+      return html + "</div>";
+    }).join("");
+  });
+}
+function dlDeciderSalon(demandeId, decision){
+  dlApi("POST", "/api/salon-demandes/" + encodeURIComponent(demandeId) + "/decider", {decision:decision}).then(function(res){
+    if(res.ok && res.data && res.data.ok){
+      toast(decision === "accepter" ? "✅ Demande acceptée : le membre peut payer par PayPal."
+        : decision === "refuser" ? "❌ Demande refusée."
+        : "🎉 Le salon est créé !");
+      dlLoadSalonDemandesStaff();
+      dlLoadSalonDemandes();
+      dlLoadMemberRooms();
+    } else {
+      toast("⛔ Le serveur refuse : " + ((res.data && res.data.erreur) || "décision impossible."));
+    }
+  });
+}
+document.addEventListener("click", function(ev){
+  if(ev.target && ev.target.id === "demandeSalonBtn") dlDemanderSalon();
+});
+
+/* =====================================================================
    💳 ACHAT PREMIUM : VRAI PAYPAL VIA LE SERVEUR
    Le client n'envoie JAMAIS de prix : seulement la clé de formule
    (premium5 / premium10 / premium25), le prix est fixé côté serveur.
@@ -8539,10 +9152,25 @@ function dlHandlePaypalReturn(){
   if(!mode) return false;
   dlCleanPaypalUrl(); /* dans tous les cas, on retire paypal et token */
   if(mode === "annule"){
+    try{ window.localStorage.removeItem("dl_salon_demande_pending"); }catch(e){}
     dlPendingPremiumMsg = "Paiement annulé : rien n'a été prélevé, ton Premium n'a pas changé.";
     return false;
   }
   if(mode !== "retour" || !orderId) return false;
+  /* 🎁 Retour PayPal d'un salon à la demande : capture sur la demande
+     en attente (même flux que le Premium, endpoint dédié). */
+  var dlDemandePending = null;
+  try{ dlDemandePending = window.localStorage.getItem("dl_salon_demande_pending"); }catch(e){}
+  if(dlDemandePending){
+    try{ window.localStorage.removeItem("dl_salon_demande_pending"); }catch(e){}
+    dlApi("POST", "/api/salon-demandes/" + encodeURIComponent(dlDemandePending) + "/capture-order", {orderId:orderId}).then(function(res){
+      dlPendingPremiumMsg = (res.ok && res.data && res.data.ok)
+        ? "✅ Paiement du salon à la demande confirmé : ton salon est créé !"
+        : dlServerErrorText(res);
+      dlAutoLogin();
+    });
+    return true;
+  }
   if(isDon){
     dlApi("POST", "/api/dons/capture-order", {orderId:orderId}).then(function(res){ dlPendingPremiumMsg = res.ok ? "✅ Merci ! Ton don a été confirmé par PayPal." : dlServerErrorText(res); dlAutoLogin(); });
     return true;
@@ -8582,6 +9210,7 @@ function dlHandlePaypalReturn(){
 /* ---------- Démarrage : état du serveur + retour PayPal + reconnexion ---------- */
 (function dlInit(){
   dlPingStatus();
+  dlLoadPays();
   if(!dlHandlePaypalReturn()) dlAutoLogin();
 })();
 </script>
