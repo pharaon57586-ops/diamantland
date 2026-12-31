@@ -3249,7 +3249,9 @@ function roomTagsHTML(r){
   if(r.type === "prive" && !r.staff) tags += ' <span class="tag priv">⏳ 1 heure sur le site avant de rentrer</span>'
     + ' <span class="tag priv">🚪 Puis demande d\'entrée : le propriétaire accepte ou refuse</span>'
     + ' <span class="tag">🛡 Modérateurs, confiance + rdassh entrent toujours, sans attendre</span>';
-  tags += micAllowed(r)
+  tags += r.kind === "jeux"
+    ? ' <span class="tag live">🎤 Micro ouvert à tous</span>'
+    : micAllowed(r)
     ? ' <span class="tag live">🎙 Micro autorisé</span>'
     : ' <span class="tag pub">💬 Tchat écrit · pas de micro</span>';
   return tags;
@@ -3828,16 +3830,20 @@ function enterRoom(id, adultConfirmed){
   $("salonSide").classList.remove("open");
   $("connectedToggle").setAttribute("aria-expanded",
     window.matchMedia("(max-width: 920px)").matches ? "false" : "true");
-  /* Écrire aux gens partout ; micro UNIQUEMENT clash et karaoké.
+  /* Écrire aux gens partout ; micro UNIQUEMENT clash, karaoké, salons
+     micro + caméra Premium — et dans le Salon Jeux, où le micro est
+     ouvert à tous (bouton dédié du panneau Jeux, son seulement).
      Le bandeau et le panneau le disent clairement sur chaque page de salon. */
   var isQuiz = r.kind === "quiz";
   var canMic = micAllowed(r);
   document.body.classList.toggle("quiz-salon", isQuiz);
   $("salonLive").classList.toggle("split", ["quiz","karaoke","clash"].indexOf(r.kind) >= 0);
   var micRule = $("micRule");
-  micRule.className = "mic-rule " + (canMic ? "allowed" : "forbidden");
+  micRule.className = "mic-rule " + ((canMic || r.kind === "jeux") ? "allowed" : "forbidden");
   micRule.innerHTML = r.adult
     ? '<span aria-hidden="true">🔞</span><span><b>Adultes Premium 18+</b> : photos osées seulement ici, photos de soi avec accord. Pas de micro, on écrit.</span>'
+    : r.kind === "jeux"
+    ? '<span aria-hidden="true">🎤</span><span><b>Micro ouvert à tout le monde dans ce salon</b> (son seulement, pas de caméra) : appuie sur le gros bouton « 🎤 Parler au micro » pour parler aux gens. Tu peux aussi écrire en bas.</span>'
     : canMic
     ? '<span aria-hidden="true">🎙</span><span><b>Micro autorisé dans ce salon</b> '
       + (r.kind === "karaoke" ? "pour chanter" : r.kind === "miccam" ? "et caméra ouverte (salon micro + caméra Premium)" : r.id === "reunions-equipe" ? "et caméra ouverte — réunion de l'équipe seulement" : "pour le clash, 30 secondes par micro")
@@ -3939,13 +3945,19 @@ function renderTiles(){
   }
   var people = roomPeople();
   var canMic = micAllowed(currentRoom);
+  /* 🎮 Salon Jeux (2026-12-31) : micro ouvert à tous, mais avec son
+     propre bouton dédié (état dlJeuxMicOn). micAllowed() ne couvre pas
+     ce salon exprès — sinon la barre générique micro + caméra
+     apparaîtrait, alors que le Salon Jeux est son seulement. */
+  var jeuxRoom = currentRoom.kind === "jeux";
+  var jeuxMicOn = jeuxRoom && typeof dlJeuxMicOn !== "undefined" && dlJeuxMicOn;
   var title = $("roomMembersTitle");
   if(title) title.textContent = "👥 Connectés dans le salon (" + people.length + ")";
   if(!$("talkPeople")) return;
   $("talkPeople").innerHTML = people.map(function(p){
     var mine = isMySalon(currentRoom);
     var note = p.isMe
-      ? "toi · " + esc(p.ville || "") + (mine ? " · 💛 tu tiens ce salon" : "") + (canMic ? (micOn ? " · 🎙 micro ouvert" : " · 🔇 micro coupé") : " · ✍️ tchat écrit")
+      ? "toi · " + esc(p.ville || "") + (mine ? " · 💛 tu tiens ce salon" : "") + (canMic ? (micOn ? " · 🎙 micro ouvert" : " · 🔇 micro coupé") : jeuxRoom ? (jeuxMicOn ? " · 🎙 micro ouvert" : " · 🎤 micro") : " · ✍️ tchat écrit")
       : esc(p.ville || "") + (p.age ? " · " + p.age + " ans" : "") + " · " + esc(roleLabel(p.role))
         + (premiumMicIds[p.id] ? " · 🎙 micro donné (Premium)" + (premiumCamIds[p.id] ? " · 📷 caméra" : "")
            : "");
@@ -8910,10 +8922,12 @@ async function dlStartJeuxMic(){
   var n = $("jeuxMicNote");
   if(n) n.textContent = "🎤 Ton micro est ouvert : les gens du salon t'entendent !";
   toast("🎤 Ton micro est ouvert dans le Salon Jeux !");
+  if(typeof renderTiles === "function") renderTiles(); /* ligne « toi » : 🎙 micro ouvert */
 }
 function dlStopJeuxMic(){
   dlStopReunionCameras(); /* envoie rtc-leave, ferme les pairs, coupe le flux */
   dlJeuxMicReset();
+  if(typeof renderTiles === "function") renderTiles(); /* ligne « toi » : 🎤 micro */
   toast("🔇 Ton micro est coupé.");
 }
 document.addEventListener("click", function(ev){
